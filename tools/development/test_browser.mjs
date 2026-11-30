@@ -68,6 +68,7 @@ try {
 
     await open("hardware");
     assert.equal(await value("wps-pin"), "19");
+    assert.ok(await page.locator("#wps-enabled").isChecked());
     assert.equal(await value("power-supply"), "2");
     assert.ok(await page.locator("#power-limit").isChecked());
     await page.locator("#power-supply").fill("3");
