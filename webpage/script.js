@@ -1,40 +1,5 @@
 "use strict";
 const iro = window.iro; // require("@jaames/iro");
-(function(window, document) {
-
-	let layout = document.querySelector(".layout");
-	let menu = document.querySelector(".menu");
-	let menuLink = document.querySelector(".hamburger");
-
-	function toggleMenuEventHandler(event) {
-		// It's a link, so don't activate the link but do some JS instead
-		event.preventDefault();
-
-		const active = "active";
-		const menuIsOpen = menuLink.getAttribute("aria-expanded") === "true";
-
-		if (menuIsOpen) {
-			// Close menu
-			console.log("is open, closing");
-			menuLink.setAttribute("aria-expanded", "false");
-			menuLink.setAttribute("aria-label", i18next.t("menu.aria-show-menu"));
-			layout.classList.remove(active);
-			menu.classList.remove(active);
-		} else {
-			console.log("is closed, opening");
-			// Open menu
-			menuLink.setAttribute("aria-expanded", "true");
-			menuLink.setAttribute("aria-label", i18next.t("menu.aria-hide-menu"));
-			layout.classList.add(active);
-			menu.classList.add(active);
-		}
-	}
-
-	if (menuLink) {
-		menuLink.addEventListener("click", toggleMenuEventHandler);
-	}
-}(this, this.document));
-
 // minified.js dependency removed
 let debugMessageReconfigured = " was reconfigured.";
 let websocket;
@@ -873,6 +838,26 @@ document.addEventListener("DOMContentLoaded", function() {
 
 	const menuLinks = document.querySelectorAll(".pure-menu-link[data-navigation]");
 
+	const menu = document.getElementById("menu");
+	const moreToggle = menu.querySelector(".menu-more-toggle");
+	const moreMenu = document.getElementById("menu-extra");
+
+	function setMoreOpen(open) {
+		moreToggle.setAttribute("aria-expanded", String(open));
+		menu.classList.toggle("menu-open", open);
+	}
+
+	moreToggle.addEventListener("click", () => setMoreOpen(!menu.classList.contains("menu-open")));
+	document.addEventListener("click", event => {
+		if (!menu.contains(event.target)) setMoreOpen(false);
+	});
+	menu.addEventListener("keydown", event => {
+		if (event.key === "Escape" && menu.classList.contains("menu-open")) {
+			setMoreOpen(false);
+			moreToggle.focus();
+		}
+	});
+
 	function setActiveNavigation(navigation) {
 		menuLinks.forEach(elem => {
 			const isActive = elem.dataset.navigation === navigation;
@@ -891,8 +876,8 @@ document.addEventListener("DOMContentLoaded", function() {
 			let navigation = this.dataset.navigation;
 
 			setActiveNavigation(navigation);
-			const hamburger = document.querySelector(".hamburger");
-			if (hamburger.getAttribute("aria-expanded") === "true") hamburger.click();
+			if (menu.classList.contains("menu-open") && moreMenu.contains(this)) moreToggle.focus();
+			setMoreOpen(false);
 			if (navigation === "hardware" && websocket && websocket.readyState === WebSocket.OPEN) {
 				sendHardware("status");
 			}

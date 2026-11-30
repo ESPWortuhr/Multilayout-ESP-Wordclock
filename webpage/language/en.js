@@ -35,8 +35,7 @@ let TRANSLATION_EN_US = {
 	"title": "Wordclock",
 
 	"menu": {
-		"aria-show-menu": "Show Menu",
-		"aria-hide-menu": "Hide Menu",
+		"more": "More",
 		"language": {
 			"label": "Language",
 			"de": "🇩🇪 German",

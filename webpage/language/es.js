@@ -2,8 +2,7 @@ let TRANSLATION_ES = {
 	"title": "Reloj de Palabras",
 
 	"menu": {
-		"aria-show-menu": "Muestrame el menu",
-		"aria-hide-menu": "Ocultar el menú",
+		"more": "Más",
 		"language": {
 			"label": "Idioma",
 			"de": "🇩🇪 Alemán",

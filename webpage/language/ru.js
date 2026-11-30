@@ -2,8 +2,7 @@ let TRANSLATION_RU = {
 	"title": "Словесные часы by Ragman",
 
 	"menu": {
-		"aria-show-menu": "Покажи мне меню",
-		"aria-hide-menu": "Скрыть меню",
+		"more": "Ещё",
 		"language": {
 			"label": "Язык",
 			"de": "🇩🇪 Немецкий",
