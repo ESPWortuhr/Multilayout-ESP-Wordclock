@@ -998,6 +998,12 @@ input:checked + .slider::before {
     gap: 0.75rem;
 }
 
+.hardware-actions .pure-button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 .hardware-fields > label,
 .hardware-select {
     display: grid;
