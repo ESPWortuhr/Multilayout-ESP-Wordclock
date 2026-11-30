@@ -44,8 +44,9 @@ try {
     const value = id => page.locator("#" + id).inputValue();
     const click = action => page.locator(`[data-hardware-action="${action}"]`).click();
     const open = async item => {
-        if (page.viewportSize().width < 656) await page.locator(".hamburger").click();
-        await page.locator(`.pure-menu-link[data-navigation="${item}"]`).click();
+        const link = page.locator(`.pure-menu-link[data-navigation="${item}"]`);
+        if (!await link.isVisible()) await page.locator(".menu-more-toggle").click();
+        await link.click();
     };
     async function apply(form = "hardware") {
         await page.locator("#" + form + "-apply").click();
@@ -123,7 +124,23 @@ try {
     assert.equal(await value("ring-count"), "120");
     assert.equal(await value("front-layout"), "24");
 
-    for (const width of [390, 768, 1366]) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const more = page.locator(".menu-more-toggle");
+    await more.click();
+    assert.equal(await more.getAttribute("aria-expanded"), "true");
+    await page.keyboard.press("Escape");
+    assert.equal(await more.getAttribute("aria-expanded"), "false");
+    for (const colorScheme of ["light", "dark"]) {
+        await page.emulateMedia({ colorScheme });
+        assert.equal(await page.locator("html").evaluate(el => getComputedStyle(el).colorScheme), colorScheme);
+        await open("frontoptions");
+        assert.ok(await page.locator("#ring-form").isVisible());
+        await open("hardware");
+        assert.ok(await page.locator("#wps-pin").isVisible());
+        assert.ok(await page.locator("#power-limit").isVisible());
+    }
+
+    for (const width of [320, 390, 768, 1366]) {
         await page.setViewportSize({ width, height: 900 });
         await open("hardware");
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);

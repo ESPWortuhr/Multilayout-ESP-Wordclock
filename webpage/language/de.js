@@ -35,8 +35,7 @@ let TRANSLATION_DE_DE = {
 	"title": "Wortuhr",
 
 	"menu": {
-		"aria-show-menu": "Menü anzeigen",
-		"aria-hide-menu": "Menü ausblenden",
+		"more": "Mehr",
 		"language": {
 			"label": "Sprache",
 			"de": "🇩🇪 Deutsch",

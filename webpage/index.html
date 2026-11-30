@@ -3,7 +3,7 @@
 <head>
     <title data-i18next="title">ESPWordClock</title>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
     <!-- stylesheets -->
     <link rel="stylesheet" href="./pure-min.css">
@@ -109,27 +109,30 @@
     </symbol>
 </svg>
 
-    <a href="#menu" role="button" aria-controls="menu" aria-expanded="false" class="hamburger">
-        <img src="./icons/hamburger.svg" class="icon" alt="icon" aria-hidden="true">
-    </a>
-
-    <nav class="menu" id="menu" role="menu">
+    <nav class="menu" id="menu">
         <div class="pure-menu">
             <header>
                 <a class="pure-menu-heading title" data-navigation="main" href="#" data-i18next="title"></a>
             </header>
 
-            <ul class="pure-menu-list">
-                <li class="pure-menu-item" role="none"><a href="#" class="pure-menu-link" role="menuitem" data-navigation="main" data-i18next="colors.h1"></a></li>
-                <li class="pure-menu-item" role="none"><a href="#" class="pure-menu-link" role="menuitem" data-navigation="functions" data-i18next="functions.h1"></a></li>
-                <li class="pure-menu-item" role="none"><a href="#" class="pure-menu-link" role="menuitem" data-navigation="frontoptions" data-i18next="view.h1"></a></li>
-                <li class="pure-menu-item" role="none"><a href="#" class="pure-menu-link" role="menuitem" data-navigation="hardware" data-i18next="hardware.title"></a></li>
-                <li class="pure-menu-item" role="none"><a href="#" class="pure-menu-link" role="menuitem" data-navigation="settings" data-i18next="settings.h1"></a></li>
-                <li class="pure-menu-item" role="none"><a href="#" class="pure-menu-link" role="menuitem" data-navigation="smart-home" data-i18next="smart-home.h1"></a></li>
-                <li class="pure-menu-item" role="none"><a href="#" class="pure-menu-link" role="menuitem" data-navigation="about" data-i18next="about.h1"></a></li>
+            <ul class="pure-menu-list menu-primary">
+                <li class="pure-menu-item"><a href="#" class="pure-menu-link" data-navigation="main"><svg aria-hidden="true"><use href="#palette"/></svg><span data-i18next="colors.h1"></span></a></li>
+                <li class="pure-menu-item"><a href="#" class="pure-menu-link" data-navigation="functions"><svg aria-hidden="true"><use href="#screwdriver"/></svg><span data-i18next="functions.h1"></span></a></li>
+                <li class="pure-menu-item"><a href="#" class="pure-menu-link" data-navigation="frontoptions"><svg aria-hidden="true"><use href="#eye"/></svg><span data-i18next="view.h1"></span></a></li>
+                <li class="pure-menu-item menu-more-item">
+                    <button type="button" class="pure-menu-link menu-more-toggle" aria-controls="menu-extra" aria-expanded="false">
+                        <svg aria-hidden="true"><use href="#hamburger"/></svg><span data-i18next="menu.more"></span>
+                    </button>
+                </li>
+            </ul>
+            <ul class="pure-menu-list menu-extra" id="menu-extra">
+                <li class="pure-menu-item"><a href="#" class="pure-menu-link" data-navigation="hardware"><svg aria-hidden="true"><use href="#gear"/></svg><span data-i18next="hardware.title"></span></a></li>
+                <li class="pure-menu-item"><a href="#" class="pure-menu-link" data-navigation="settings"><svg aria-hidden="true"><use href="#gear"/></svg><span data-i18next="settings.h1"></span></a></li>
+                <li class="pure-menu-item"><a href="#" class="pure-menu-link" data-navigation="smart-home"><svg aria-hidden="true"><use href="#light-bulb"/></svg><span data-i18next="smart-home.h1"></span></a></li>
+                <li class="pure-menu-item"><a href="#" class="pure-menu-link" data-navigation="about"><svg aria-hidden="true"><use href="#info"/></svg><span data-i18next="about.h1"></span></a></li>
 
-                <li class="pure-menu-heading" role="none"><label for="language" data-i18next="menu.language.label"></label></li>
-                <li class="pure-menu-item pure-form" role="none" id="language-select-container">
+                <li class="pure-menu-heading"><label for="language" data-i18next="menu.language.label"></label></li>
+                <li class="pure-menu-item pure-form" id="language-select-container">
                     <select id="language" class="language" size="1">
                         <option value="de" data-i18next="menu.language.de"></option>
                         <option value="en" data-i18next="menu.language.en"></option>

@@ -2,8 +2,7 @@ let TRANSLATION_HU = {
 	"title": "Szövegóra",
 
 	"menu": {
-		"aria-show-menu": "Menü mutatása",
-		"aria-hide-menu": "Menü elrejtése",
+		"more": "Továbbiak",
 		"language": {
 			"label": "Nyelv",
 			"de": "🇩🇪 Német",

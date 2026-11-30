@@ -2,8 +2,7 @@ let TRANSLATION_NL = {
 	"title": "Woordklok",
 
 	"menu": {
-		"aria-show-menu": "Menu tonen",
-		"aria-hide-menu": "Menu verbergen",
+		"more": "Meer",
 		"language": {
 			"label": "Taal",
 			"de": "🇩🇪 Duits",

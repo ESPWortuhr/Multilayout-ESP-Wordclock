@@ -2,8 +2,7 @@ let TRANSLATION_IT = {
 	"title": "Orologio di parole",
 
 	"menu": {
-		"aria-show-menu": "Mostra menù",
-		"aria-hide-menu": "Nascondi menù",
+		"more": "Altro",
 		"language": {
 			"label": "Lingua",
 			"de": "🇩🇪 Tedesco",
