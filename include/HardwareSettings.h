@@ -19,10 +19,11 @@ struct Settings {
     uint16_t ringOffset = SecondsRingMapping::DefaultOffset;
     uint16_t supplyMa = 2000;
     uint16_t reserveMa = 300;
-    uint8_t flags = 0;
 #if defined(CONFIG_IDF_TARGET_ESP32)
+    uint8_t flags = WpsEnabled;
     uint8_t wpsPin = 19;
 #else
+    uint8_t flags = 0;
     uint8_t wpsPin = 255;
 #endif
     uint16_t checksum = 0;
@@ -66,14 +67,14 @@ static_assert(sizeof(Settings) == 16, "EEPROM extension size changed");
 
 inline Settings factoryDefaults() {
     Settings result;
-    result.flags = RingEnabled | PowerEnabled;
+    result.flags |= RingEnabled | PowerEnabled;
     return result.sealed();
 }
 
 inline Settings migrate(uint8_t layout) {
     Settings result;
     if (layout == 13 || layout == 18) {
-        result.flags = RingEnabled | LegacyWiring;
+        result.flags |= RingEnabled | LegacyWiring;
     }
     return result;
 }
