@@ -1,10 +1,11 @@
 #pragma once
+#include "Config.h"
 #include <stdint.h>
 
 namespace SecondsRingMapping {
-constexpr uint16_t DefaultCount = 60;
+constexpr uint16_t DefaultCount = SECONDS_RING_LED_COUNT;
 constexpr uint16_t MaxCount = 200;
-constexpr uint16_t DefaultOffset = 8;
+constexpr uint16_t DefaultOffset = SECONDS_RING_OFFSET;
 
 inline uint16_t stepOffset(uint16_t offset, uint16_t count, bool forward) {
     if (!count)

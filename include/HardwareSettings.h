@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Config.h"
 #include "SecondsRingMapping.h"
 #include <stdint.h>
 
@@ -17,11 +18,11 @@ struct Settings {
     uint32_t signature = Signature;
     uint16_t ringCount = SecondsRingMapping::DefaultCount;
     uint16_t ringOffset = SecondsRingMapping::DefaultOffset;
-    uint16_t supplyMa = 2000;
-    uint16_t reserveMa = 300;
+    uint16_t supplyMa = POWER_SUPPLY_MA;
+    uint16_t reserveMa = POWER_RESERVE_MA;
 #if defined(CONFIG_IDF_TARGET_ESP32)
-    uint8_t flags = WpsEnabled;
-    uint8_t wpsPin = 19;
+    uint8_t flags = WPS_ENABLED_ESP32 ? WpsEnabled : 0;
+    uint8_t wpsPin = WPS_PIN_ESP32;
 #else
     uint8_t flags = 0;
     uint8_t wpsPin = 255;
@@ -67,7 +68,12 @@ static_assert(sizeof(Settings) == 16, "EEPROM extension size changed");
 
 inline Settings factoryDefaults() {
     Settings result;
-    result.flags |= RingEnabled | PowerEnabled;
+    if (SECONDS_RING_ENABLED)
+        result.flags |= RingEnabled;
+    if (SECONDS_RING_REVERSE)
+        result.flags |= RingReverse;
+    if (POWER_LIMIT_ENABLED)
+        result.flags |= PowerEnabled;
     return result.sealed();
 }
 

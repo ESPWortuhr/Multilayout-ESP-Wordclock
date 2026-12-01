@@ -9,7 +9,6 @@ struct HsbColor {
     float B = 0;
 };
 
-#define DEFAULT_BRIGHTNESS 0.5f
 #define ESP8266
 #include "WordClockState.h"
 

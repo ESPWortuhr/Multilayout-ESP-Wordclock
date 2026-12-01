@@ -1,3 +1,5 @@
+#pragma once
+
 /*
  * This is the default word clock configuration. You can also change it later
  * in the settings menu on the clock's hosted website.
@@ -11,6 +13,23 @@
 #define POWER_BUTTON_PIN 255
 #define MODE_BUTTON_PIN 255
 #define SPEED_BUTTON_PIN 255
+
+// WPS button defaults for the classic ESP32.
+#define WPS_ENABLED_ESP32 true
+#define WPS_PIN_ESP32 19
+
+// Seconds ring defaults. The offset is measured in LEDs from the ring start.
+#define SECONDS_RING_ENABLED true
+#define SECONDS_RING_LED_COUNT 60
+#define SECONDS_RING_OFFSET 8
+#define SECONDS_RING_REVERSE false
+// Options: Off, FrameDot, FrameSector, FrameSectorToggle.
+#define SECONDS_RING_ANIMATION FrameSectorToggle
+
+// Power limit defaults, in milliamps.
+#define POWER_LIMIT_ENABLED true
+#define POWER_SUPPLY_MA 2000
+#define POWER_RESERVE_MA 300
 
 // ESP32: use direct pin numbers
 #define SDA_PIN_ESP32 255

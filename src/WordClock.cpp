@@ -422,7 +422,7 @@ void setup() {
         G.effectBri = 2;
         G.effectSpeed = 5;
         G.client_nr = 0;
-        G.secondVariant = SecondVariant::FrameSectorToggle;
+        G.secondVariant = SecondVariant::SECONDS_RING_ANIMATION;
         G.bitmapSymbol = BitmapSymbol::HEART;
 // C++23 #elifdef doesn't work yet
 #ifdef MINUTE_Off
