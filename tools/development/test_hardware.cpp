@@ -112,7 +112,7 @@ void testMigration() {
         expected.clockTypeDef = expectedLayout;
         eeprom::read();
         assert(!hardware.storedValid());
-        assert(eeprom::migrateHardware());
+        assert(eeprom::migrateSettings());
         assert(hardware.has(hardwareSettings::RingEnabled) == (layout != 11));
         assert(hardware.ringCount == 60 && hardware.ringOffset == 8);
         assert(hardware.wpsPin == 255);
@@ -121,14 +121,17 @@ void testMigration() {
         assert(memcmp(&expected, EEPROM.bytes, sizeof(G)) == 0);
         assert(EEPROM.bytes[511] == 2);
         eeprom::read();
-        assert(!eeprom::migrateHardware());
+        assert(!eeprom::migrateSettings());
         assert(hardware.storedValid());
 
         hardware.ringCount = 48;
         hardware.ringOffset = 5;
+        G.minuteVariant = static_cast<MinuteVariant>(2);
         assert(eeprom::write());
         eeprom::read();
-        assert(!eeprom::migrateHardware());
+        assert(eeprom::migrateSettings());
+        assert(G.minuteVariant == MinuteVariant::LED4x);
+        assert(!eeprom::migrateSettings());
         assert(hardware.ringCount == 48 && hardware.ringOffset == 5);
         EEPROM.bytes[hardwareSettings::StorageAddress + 6] ^= 1;
         eeprom::read();
@@ -142,7 +145,6 @@ void testLayouts() {
         CLOCK_TYPES_LIST
 #undef X
     };
-    G.minuteVariant = MinuteVariant::LED7x;
     for (ClockType *layout : layouts) {
         for (uint8_t resolution = 0; resolution <= 4; ++resolution) {
             G.buildTypeDef = static_cast<BuildTypeDef>(resolution);
@@ -180,50 +182,38 @@ void testLayouts() {
         }
     }
     G = {};
-    G.minuteVariant = MinuteVariant::LED7x;
+    G.minuteVariant = MinuteVariant::LED4x;
+    unsigned testedLayouts = 0;
+    for (uint8_t id = 0; id < sizeof(layouts) / sizeof(*layouts); ++id) {
+        G.clockTypeDef = hardwareSettings::canonicalLayout(id);
+        ClockType *layout = layouts[G.clockTypeDef];
+        if (layout->rowsWordMatrix() != 10 || layout->colsWordMatrix() != 11)
+            continue;
+
+        ++testedLayouts;
+        const auto ring = ledGeometry(*layout, 60, false);
+        assert(ring.ringStart == 115 && ring.installed == 175);
+        assert(ring.ringStart +
+                   SecondsRingMapping::physicalIndex(0, 60, SECONDS_RING_OFFSET,
+                                                     SECONDS_RING_REVERSE) ==
+               123);
+
+        uint16_t minutes[4]{};
+        assert(layout->supportsMinuteVariant(MinuteVariant::LED4x));
+        assert((layout->supportedMinuteVariantMask() & (1U << 2)) == 0);
+        layout->getMinuteArray(minutes, 0);
+        for (uint16_t index : minutes)
+            assert(index < ring.ringStart);
+    }
+    printf("Verified LED 116 across %u 10x11 layout entries.\n", testedLayouts);
+
     for (ClockType *layout : {layouts[12], layouts[17]}) {
         const auto legacy = ledGeometry(*layout, 60, true);
-        assert(legacy.ringStart == 114 && legacy.legacyMinutes);
-        assert(legacy.installed == 174 && legacy.transmitted == 234);
+        assert(legacy.ringStart == 115 && legacy.legacyMinutes);
+        assert(legacy.installed == 175 && legacy.transmitted == 234);
     }
     G.buildTypeDef = BuildTypeDef::DoubleRes;
     assert(ledGeometry(*layouts[12], 60, true).ringStart >= 220);
-    G = {};
-    G.clockTypeDef = Ger10x11Alternative;
-    G.minuteVariant = MinuteVariant::LED4x;
-    const auto ringWithFourMinuteLeds = ledGeometry(*layouts[12], 60, false);
-    assert(ringWithFourMinuteLeds.ringStart == 115);
-    assert(ringWithFourMinuteLeds.installed == 175);
-    assert(ringWithFourMinuteLeds.ringStart +
-               SecondsRingMapping::physicalIndex(0, 60, SECONDS_RING_OFFSET,
-                                                 SECONDS_RING_REVERSE) ==
-           123);
-    G.clockTypeDef = Ger10x11AlternativeFrame;
-    hardware = {};
-    assert(eeprom::migrateHardware());
-    assert(G.clockTypeDef == Ger10x11Alternative);
-    assert(hardware.has(hardwareSettings::LegacyWiring));
-    const auto migratedRing = ledGeometry(*layouts[12], 60, true);
-    assert(migratedRing.ringStart == 115 && migratedRing.legacyMinutes);
-    assert(migratedRing.installed == 175 && migratedRing.transmitted == 234);
-    G.clockTypeDef = Tr10x11;
-    const auto turkishRing = ledGeometry(_tr10x11, 60, false);
-    assert(turkishRing.ringStart == ringWithFourMinuteLeds.ringStart);
-    assert(turkishRing.installed == ringWithFourMinuteLeds.installed);
-    uint16_t turkishMinutes[4]{};
-    _tr10x11.getMinuteArray(turkishMinutes, 0);
-    for (uint16_t index : turkishMinutes) {
-        assert(index < turkishRing.ringStart);
-    }
-    G.minuteVariant = MinuteVariant::Off;
-    assert(ledGeometry(_tr10x11, 60, false).ringStart == 115);
-    G.minuteVariant = MinuteVariant::LED7x;
-    assert(ledGeometry(_tr10x11, 60, false).ringStart == 117);
-    G.clockTypeDef = Ger10x11Alternative;
-    G.minuteVariant = MinuteVariant::Off;
-    assert(ledGeometry(*layouts[12], 60, false).ringStart == 115);
-    G.minuteVariant = MinuteVariant::LED7x;
-    assert(ledGeometry(*layouts[12], 60, false).ringStart == 117);
 }
 
 void testRingAndPower() {

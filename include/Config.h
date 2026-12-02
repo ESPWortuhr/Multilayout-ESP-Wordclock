@@ -422,7 +422,6 @@
  */
 // #define MINUTE_Off
 #define MINUTE_LED4x
-// #define MINUTE_LED7x
 
 //--------------------------------------------------------------------------
 // Displaying Option for "It Is"

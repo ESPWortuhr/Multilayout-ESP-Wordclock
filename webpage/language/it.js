@@ -173,7 +173,6 @@ let TRANSLATION_IT = {
 			"mode": "Modalità di visualizzazione dei minuti",
 			"off": "Apagado",
 			"normal-4-leds": "Normal (4 LEDs)",
-			"normal-7-leds": "Normal (7 LEDs)",
 			"edges": "Esquinas",
 			"in-words": "En palabras"
 		},

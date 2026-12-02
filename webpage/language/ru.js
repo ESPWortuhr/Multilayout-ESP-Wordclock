@@ -160,7 +160,6 @@ let TRANSLATION_RU = {
 			"mode": "Режим визуализации по минутам",
 			"off": "Bыключен",
 			"normal-4-leds": "Нормальный (4 LEDs)",
-			"normal-7-leds": "Нормальный (7 LEDs)",
 			"edges": "Углы",
 			"in-words": "В словах"
 		},

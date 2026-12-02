@@ -52,12 +52,6 @@ public:
                 returnArr[i] = 113 + i;
                 break;
 
-            case 1:
-                // LEDs for "LED7x" minute display
-                // {112, 114, 116, 118}
-                returnArr[i] = 112 + (i * 2);
-                break;
-
             default:
                 break;
             }

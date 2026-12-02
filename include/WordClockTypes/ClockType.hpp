@@ -240,8 +240,6 @@ public:
 
     virtual const bool hasLed4x() { return true; }
 
-    virtual const bool hasLed7x() { return hasLed4x(); }
-
     virtual const bool hasMinuteCorners() { return rowsWordMatrix() == 11; }
 
     virtual const bool hasMinuteInWords() { return false; }
@@ -252,8 +250,6 @@ public:
             return true;
         case MinuteVariant::LED4x:
             return hasLed4x();
-        case MinuteVariant::LED7x:
-            return hasLed7x();
         case MinuteVariant::Corners:
             return hasMinuteCorners();
         case MinuteVariant::InWords:
@@ -342,9 +338,6 @@ public:
             switch (col) {
             case 0: // LEDs for "LED4x" minute display
                 returnArr[i] = numPixelsWordMatrix + i;
-                break;
-            case 1: // LEDs for "LED7x" minute display
-                returnArr[i] = numPixelsWordMatrix + i * 2;
                 break;
 
             default:

@@ -176,7 +176,6 @@ let TRANSLATION_NL = {
 			"mode": "Weergave",
 			"off": "Uit",
 			"normal-4-leds": "Normaal (4 LEDs)",
-			"normal-7-leds": "Normaal (7 LEDs)",
 			"edges": "Hoeken",
 			"in-words": "In woorden"
 		},

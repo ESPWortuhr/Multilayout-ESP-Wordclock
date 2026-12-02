@@ -22,9 +22,7 @@ inline LedGeometry ledGeometry(ClockType &layout, uint16_t ringLeds,
     const bool useConfiguredRingStart =
         SECONDS_RING_START_LED > 114 && layout.rowsWordMatrix() == 10 &&
         layout.colsWordMatrix() == 11 &&
-        G.buildTypeDef == BuildTypeDef::Normal && matrixEnd == 110 &&
-        (G.minuteVariant == MinuteVariant::LED4x ||
-         G.minuteVariant == MinuteVariant::Off);
+        G.buildTypeDef == BuildTypeDef::Normal && matrixEnd == 110;
 
     if (legacyWiring && matrixEnd <= 110) {
         const uint16_t start =
@@ -36,16 +34,15 @@ inline LedGeometry ledGeometry(ClockType &layout, uint16_t ringLeds,
     }
 
     uint16_t frontEnd = matrixEnd;
-    const MinuteVariant modes[] = {MinuteVariant::LED4x, MinuteVariant::LED7x,
+    const MinuteVariant modes[] = {MinuteVariant::LED4x,
                                    MinuteVariant::Corners};
-    // With four-minute wiring only its actual minute LEDs precede the ring.
-    const uint8_t reservedModes = useConfiguredRingStart ? 1 : 3;
-    for (uint8_t mode = 0; mode < reservedModes; ++mode) {
-        if (!layout.supportsMinuteVariant(modes[mode]) &&
-            !(mode == 0 && layout.hasMinuteInWords()))
+    for (const MinuteVariant mode : modes) {
+        const bool fourMinuteLeds = mode == MinuteVariant::LED4x;
+        if (!layout.supportsMinuteVariant(mode) &&
+            !(fourMinuteLeds && layout.hasMinuteInWords()))
             continue;
         uint16_t indices[4]{};
-        layout.getMinuteArray(indices, mode);
+        layout.getMinuteArray(indices, fourMinuteLeds ? 0 : 2);
         for (uint16_t index : indices) {
             const uint16_t end = index + 1;
             if (end > frontEnd)

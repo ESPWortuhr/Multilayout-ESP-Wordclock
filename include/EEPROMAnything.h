@@ -139,14 +139,20 @@ bool write() {
     return EEPROM.commit();
 }
 
-// Migrate without interpreting or rewriting any other legacy setting.
-bool migrateHardware() {
+bool migrateSettings() {
     const uint8_t canonical = hardwareSettings::canonicalLayout(G.clockTypeDef);
-    if (hardware.storedValid() && canonical == G.clockTypeDef)
-        return false;
-    hardware = hardwareSettings::migrate(G.clockTypeDef).sealed();
-    G.clockTypeDef = canonical;
-    return true;
+    const bool hardwareChanged =
+        !hardware.storedValid() || canonical != G.clockTypeDef;
+    if (hardwareChanged) {
+        hardware = hardwareSettings::migrate(G.clockTypeDef).sealed();
+        G.clockTypeDef = canonical;
+    }
+
+    const MinuteVariant minuteVariant =
+        decodeMinuteVariant(static_cast<uint8_t>(G.minuteVariant));
+    const bool minuteVariantChanged = minuteVariant != G.minuteVariant;
+    G.minuteVariant = minuteVariant;
+    return hardwareChanged || minuteVariantChanged;
 }
 
 //------------------------------------------------------------------------------

@@ -431,9 +431,6 @@ void setup() {
 #ifdef MINUTE_LED4x
         G.minuteVariant = MinuteVariant::LED4x;
 #endif
-#ifdef MINUTE_LED7x
-        G.minuteVariant = MinuteVariant::LED7x;
-#endif
         G.itIsVariant = ItIsVariant::Permanent;
         strcpy(G.openWeatherMap.cityid, "");
         strcpy(G.openWeatherMap.apikey, "");
@@ -561,7 +558,7 @@ void setup() {
         eeprom::write();
     }
 
-    if (eeprom::migrateHardware())
+    if (eeprom::migrateSettings())
         eeprom::write();
 
     usedClockType = clockWork.getPointer(G.clockTypeDef);

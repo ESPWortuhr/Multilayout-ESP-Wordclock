@@ -173,7 +173,6 @@ let TRANSLATION_HU = {
 			"mode": "Percek megjelenítése",
 			"off": "Ki",
 			"normal-4-leds": "Normál (4 LED)",
-			"normal-7-leds": "Normál (7 LED)",
 			"edges": "Szegélyek",
 			"in-words": "Szavakkal"
 		},

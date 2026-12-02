@@ -5,7 +5,7 @@
     const hours = [6, 8, 12, 16, 18, 20, 22, 24];
     const defaults = {
         clockTypeDef: 11, prog: 1, bitmapSymbol: 7, colortype: 0, buildtype: 0,
-        minuteVariant: 1, supportedMinuteVariants: 15, itIsVariant: 0,
+        minuteVariant: 1, supportedMinuteVariants: 11, itIsVariant: 0,
         ssid: "Wordclock Demo", hostname: "wordclock-demo", timeserver: "pool.ntp.org",
         timezone: "CET-1CEST,M3.5.0,M10.5.0/3", scrollingText: "WORDCLOCK DEMO",
         effectBri: 70, effectSpeed: 5, autoBrightEnabled: 0,
@@ -183,7 +183,7 @@
             const command = Number(raw.slice(0, 3));
             const values = (raw.slice(3).match(/.{3}/g) || []).map(Number);
             if (command === 200) {
-                this.reply("config", Object.assign({}, state, { hasSecondsFrame: state.enabled, secondVariant: state.animation, hasTwenty: true, supportedMinuteVariants: 15 }));
+                this.reply("config", Object.assign({}, state, { hasSecondsFrame: state.enabled, secondVariant: state.animation, hasTwenty: true, supportedMinuteVariants: 11 }));
                 return;
             }
             if (command === 201) {

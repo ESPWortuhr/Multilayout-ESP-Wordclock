@@ -147,10 +147,15 @@ inline uint8_t getLedsPerLetter(BuildTypeDef buildTypeDef) {
 enum class MinuteVariant : uint8_t {
     Off = 0,
     LED4x = 1,
-    LED7x = 2,
     Corners = 3,
     InWords = 4,
 };
+
+// Value 2 was the seven-LED minute mode in stored settings and web commands.
+inline MinuteVariant decodeMinuteVariant(uint8_t value) {
+    return value == 2 ? MinuteVariant::LED4x
+                      : static_cast<MinuteVariant>(value);
+}
 
 enum class SecondVariant : uint8_t {
     Off = 0,

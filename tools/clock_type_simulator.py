@@ -57,7 +57,6 @@ HALF_WITHOUT_OFFSET = {"FR10X11", "RU10X11"}
 MINUTE_VARIANTS = {
     "off": 0,
     "led4x": 1,
-    "led7x": 2,
     "corners": 3,
     "in-words": 4,
 }
@@ -86,8 +85,6 @@ class ClockType:
     def has(self, capability: str) -> bool:
         if capability == "hasMinuteCorners":
             return self.rows == 11
-        if capability == "hasLed7x":
-            return self.capabilities.get(capability, self.has("hasLed4x"))
         return self.capabilities.get(capability, DEFAULT_CAPABILITIES[capability])
 
     def supports_minute_variant(self, variant: str) -> bool:
@@ -95,8 +92,6 @@ class ClockType:
             return True
         if variant == "led4x":
             return self.has("hasLed4x")
-        if variant == "led7x":
-            return self.has("hasLed7x")
         if variant == "corners":
             return self.has("hasMinuteCorners")
         if variant == "in-words":
@@ -712,7 +707,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--minute-variant",
-        choices=["off", "led4x", "led7x", "corners", "in-words"],
+        choices=["off", "led4x", "corners", "in-words"],
         default="off",
         help="Minute variant for residual minutes",
     )

@@ -323,7 +323,6 @@ HTML = """<!doctype html>
         <select id="minuteVariant">
           <option value="off" data-bit="0">Aus</option>
           <option value="led4x" data-bit="1">LED4x</option>
-          <option value="led7x" data-bit="2">LED7x</option>
           <option value="corners" data-bit="3">Ecken</option>
           <option value="in-words" data-bit="4">Worte</option>
         </select>

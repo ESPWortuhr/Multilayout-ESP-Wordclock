@@ -43,10 +43,6 @@ public:
                 returnArr[i] = numPixelsWordMatrix - (7 - i);
                 break;
 
-            case 1: // LEDs for "LED7x" minute display
-                returnArr[i] = numPixelsWordMatrix - (7 - (i * 2));
-                break;
-
             case 2: // LEDs for "Corners" type minute display
                 returnArr[i] = numPixelsWordMatrix + i;
                 break;

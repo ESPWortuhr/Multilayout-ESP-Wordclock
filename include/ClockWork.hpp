@@ -729,9 +729,6 @@ uint8_t ClockWork::determineWhichMinuteVariant() {
     case MinuteVariant::LED4x:
         return 0;
         break;
-    case MinuteVariant::LED7x:
-        return 1;
-        break;
     case MinuteVariant::Corners:
         return 2;
         break;
@@ -1755,8 +1752,6 @@ void ClockWork::loop(struct tm &tm) {
 
     case COMMAND_SET_MINUTE:
         resetMinVariantIfNotAvailable();
-        initLedStrip(G.Colortype);
-        secondsFrame.reset();
         eeprom::write();
         led.clear();
         memset(frameArray, false, sizeof(frameArray));

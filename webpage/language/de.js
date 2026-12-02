@@ -235,7 +235,6 @@ let TRANSLATION_DE_DE = {
 			"mode": "Minuten Anzeigemodus",
 			"off": "Aus",
 			"normal-4-leds": "Normal (4 LEDs)",
-			"normal-7-leds": "Normal (7 LEDs)",
 			"edges": "Ecken",
 			"in-words": "In Worten"
 		},
