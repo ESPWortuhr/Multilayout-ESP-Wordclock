@@ -10,7 +10,12 @@
 
 1. **ESP32 anschließen.** Verbinde einen klassischen ESP32 (NodeMCU oder DevKit) per USB-Datenkabel mit dem Computer.
 2. **Firmware installieren.** Öffne den [Web-Installer](https://casanovaiptv.github.io/Multilayout-ESP-Wordclock/install/) in Chrome oder Edge am Computer. Klicke auf **USB verbinden & installieren** und wähle den seriellen Port deines Boards. Sichere bei einem Update deine Einstellungen und lass **Erase device** ausgeschaltet, wenn WLAN-Daten und Einstellungen erhalten bleiben sollen.
-3. **WLAN einrichten.** Verbinde dich beim ersten Start mit dem WLAN `Connect_to_Wordclock`. Öffne bei Bedarf [192.168.4.1](http://192.168.4.1/) und hinterlege dein Heim-WLAN. Danach erreichst du das Webinterface über die IP-Adresse der Uhr in deinem Netzwerk.
+3. **WLAN einrichten**
+
+   - **Per WPS.** Drücke die WPS-Taste am Router und halte direkt danach den WPS-Taster an der Wortuhr etwa **3 Sekunden** gedrückt, bis die LEDs blau leuchten. Die Uhr verbindet sich automatisch mit dem Router. Wenn die Verbindung steht, leuchten die LEDs kurz grün. Beim klassischen ESP32 ist für den WPS-Taster standardmäßig **GPIO 19** eingestellt.
+   - **Manuell, falls WPS nicht klappt.** Verbinde dich mit dem WLAN `Connect_to_Wordclock`. Öffne bei Bedarf [192.168.4.1](http://192.168.4.1/) und hinterlege dort die Zugangsdaten für dein Heim-WLAN.
+
+   Anschließend erreichst du das Webinterface über die IP-Adresse der Uhr in deinem Netzwerk.
 
 Der Web-Installer bietet die Firmware für den **klassischen ESP32** an. Für **ESP8266** und **ESP32-C3** gibt es eigene PlatformIO-Builds. Wenn dein Board beim Anschließen nicht angezeigt wird, probiere ein USB-Datenkabel, schließe andere serielle Programme und prüfe den passenden USB-Seriell-Treiber (oft CH340 oder CP210x).
 
