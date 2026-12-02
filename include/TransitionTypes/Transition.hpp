@@ -1173,6 +1173,13 @@ bool Transition::isOverwrittenByTransition(WordclockChanges changesInWordMatrix,
             lastMinute = minute;
             if (changesInWordMatrix != WordclockChanges::Minute) {
                 matrixChanged = true;
+            } else if (isIdle() && G.minuteVariant != MinuteVariant::Off) {
+                copy2Stripe(work);
+                led.setbyMinuteArray(Foreground);
+                if (G.secondVariant != SecondVariant::Off) {
+                    led.setbySecondArray(Frame);
+                }
+                led.show();
             }
             return false;
         } else {
@@ -1284,6 +1291,9 @@ void Transition::loop(struct tm &tm) {
                 }
             }
             transitionColorChange();
+            if (G.minuteVariant != MinuteVariant::Off) {
+                led.clearMinutePixels();
+            }
             copy2Stripe(work);
             if (!specialEvent) {
 

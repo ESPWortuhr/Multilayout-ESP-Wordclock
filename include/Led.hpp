@@ -410,6 +410,9 @@ void Led::setPixelForChar(uint8_t col, uint8_t row, uint8_t offsetCol,
 //------------------------------------------------------------------------------
 
 void Led::set(WordclockChanges changed) {
+    if (G.minuteVariant != MinuteVariant::Off) {
+        clearMinutePixels();
+    }
     setbyFrontMatrix(Foreground);
     setbyFrontMatrix(Background, false);
 
@@ -485,10 +488,14 @@ inline void Led::clearRow(uint8_t row) {
 
 //------------------------------------------------------------------------------
 
-inline void Led::clearMinArray() {
+inline void Led::clearMinutePixels() {
     for (uint16_t index : minutePixelArray) {
         clearPixel(index);
     }
+}
+
+inline void Led::clearMinArray() {
+    clearMinutePixels();
     minuteArray = 0;
 }
 

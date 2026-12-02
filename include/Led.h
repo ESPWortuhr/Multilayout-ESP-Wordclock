@@ -77,6 +77,7 @@ public:
     inline void clearPixel(uint8_t row, uint8_t col);
     inline void clearClock();
     inline void clearRow(uint8_t row);
+    inline void clearMinutePixels();
     inline void clearMinArray();
     inline void clearFrontExeptofFontspace(uint8_t offsetRow);
     inline void clearFrame();
