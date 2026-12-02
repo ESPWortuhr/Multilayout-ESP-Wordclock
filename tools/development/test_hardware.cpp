@@ -142,6 +142,7 @@ void testLayouts() {
         CLOCK_TYPES_LIST
 #undef X
     };
+    G.minuteVariant = MinuteVariant::LED7x;
     for (ClockType *layout : layouts) {
         for (uint8_t resolution = 0; resolution <= 4; ++resolution) {
             G.buildTypeDef = static_cast<BuildTypeDef>(resolution);
@@ -179,6 +180,7 @@ void testLayouts() {
         }
     }
     G = {};
+    G.minuteVariant = MinuteVariant::LED7x;
     for (ClockType *layout : {layouts[12], layouts[17]}) {
         const auto legacy = ledGeometry(*layout, 60, true);
         assert(legacy.ringStart == 114 && legacy.legacyMinutes);
@@ -204,6 +206,20 @@ void testLayouts() {
     const auto migratedRing = ledGeometry(*layouts[12], 60, true);
     assert(migratedRing.ringStart == 115 && migratedRing.legacyMinutes);
     assert(migratedRing.installed == 175 && migratedRing.transmitted == 234);
+    G.clockTypeDef = Tr10x11;
+    const auto turkishRing = ledGeometry(_tr10x11, 60, false);
+    assert(turkishRing.ringStart == ringWithFourMinuteLeds.ringStart);
+    assert(turkishRing.installed == ringWithFourMinuteLeds.installed);
+    uint16_t turkishMinutes[4]{};
+    _tr10x11.getMinuteArray(turkishMinutes, 0);
+    for (uint16_t index : turkishMinutes) {
+        assert(index < turkishRing.ringStart);
+    }
+    G.minuteVariant = MinuteVariant::Off;
+    assert(ledGeometry(_tr10x11, 60, false).ringStart == 115);
+    G.minuteVariant = MinuteVariant::LED7x;
+    assert(ledGeometry(_tr10x11, 60, false).ringStart == 117);
+    G.clockTypeDef = Ger10x11Alternative;
     G.minuteVariant = MinuteVariant::Off;
     assert(ledGeometry(*layouts[12], 60, false).ringStart == 115);
     G.minuteVariant = MinuteVariant::LED7x;

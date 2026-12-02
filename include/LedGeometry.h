@@ -20,7 +20,8 @@ inline LedGeometry ledGeometry(ClockType &layout, uint16_t ringLeds,
     }
     matrixEnd *= getLedsPerLetter(G.buildTypeDef);
     const bool useConfiguredRingStart =
-        SECONDS_RING_START_LED > 114 && G.clockTypeDef == Ger10x11Alternative &&
+        SECONDS_RING_START_LED > 114 && layout.rowsWordMatrix() == 10 &&
+        layout.colsWordMatrix() == 11 &&
         G.buildTypeDef == BuildTypeDef::Normal && matrixEnd == 110 &&
         (G.minuteVariant == MinuteVariant::LED4x ||
          G.minuteVariant == MinuteVariant::Off);
@@ -37,7 +38,9 @@ inline LedGeometry ledGeometry(ClockType &layout, uint16_t ringLeds,
     uint16_t frontEnd = matrixEnd;
     const MinuteVariant modes[] = {MinuteVariant::LED4x, MinuteVariant::LED7x,
                                    MinuteVariant::Corners};
-    for (uint8_t mode = 0; mode < 3; ++mode) {
+    // With four-minute wiring only its actual minute LEDs precede the ring.
+    const uint8_t reservedModes = useConfiguredRingStart ? 1 : 3;
+    for (uint8_t mode = 0; mode < reservedModes; ++mode) {
         if (!layout.supportsMinuteVariant(modes[mode]) &&
             !(mode == 0 && layout.hasMinuteInWords()))
             continue;
@@ -49,7 +52,7 @@ inline LedGeometry ledGeometry(ClockType &layout, uint16_t ringLeds,
                 frontEnd = end;
         }
     }
-    if (useConfiguredRingStart) {
+    if (useConfiguredRingStart && frontEnd < SECONDS_RING_START_LED - 1) {
         frontEnd = SECONDS_RING_START_LED - 1;
     }
     const uint16_t installed = frontEnd + ringLeds;
