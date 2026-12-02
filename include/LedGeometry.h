@@ -19,10 +19,18 @@ inline LedGeometry ledGeometry(ClockType &layout, uint16_t ringLeds,
         }
     }
     matrixEnd *= getLedsPerLetter(G.buildTypeDef);
+    const bool useConfiguredRingStart =
+        SECONDS_RING_START_LED > 114 && G.clockTypeDef == Ger10x11Alternative &&
+        G.buildTypeDef == BuildTypeDef::Normal && matrixEnd == 110 &&
+        (G.minuteVariant == MinuteVariant::LED4x ||
+         G.minuteVariant == MinuteVariant::Off);
+
     if (legacyWiring && matrixEnd <= 110) {
-        const uint16_t installed = 114 + ringLeds;
+        const uint16_t start =
+            useConfiguredRingStart ? SECONDS_RING_START_LED - 1 : 114;
+        const uint16_t installed = start + ringLeds;
         // Also send black to the end of a formerly 120-pixel legacy ring.
-        return {114, installed, installed < 234 ? uint16_t(234) : installed,
+        return {start, installed, installed < 234 ? uint16_t(234) : installed,
                 true};
     }
 
@@ -41,10 +49,7 @@ inline LedGeometry ledGeometry(ClockType &layout, uint16_t ringLeds,
                 frontEnd = end;
         }
     }
-    if (SECONDS_RING_START_LED > 114 && G.clockTypeDef == Ger10x11Alternative &&
-        G.buildTypeDef == BuildTypeDef::Normal && matrixEnd == 110 &&
-        (G.minuteVariant == MinuteVariant::LED4x ||
-         G.minuteVariant == MinuteVariant::Off)) {
+    if (useConfiguredRingStart) {
         frontEnd = SECONDS_RING_START_LED - 1;
     }
     const uint16_t installed = frontEnd + ringLeds;

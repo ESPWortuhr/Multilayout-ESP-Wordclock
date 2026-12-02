@@ -196,6 +196,14 @@ void testLayouts() {
                SecondsRingMapping::physicalIndex(0, 60, SECONDS_RING_OFFSET,
                                                  SECONDS_RING_REVERSE) ==
            123);
+    G.clockTypeDef = Ger10x11AlternativeFrame;
+    hardware = {};
+    assert(eeprom::migrateHardware());
+    assert(G.clockTypeDef == Ger10x11Alternative);
+    assert(hardware.has(hardwareSettings::LegacyWiring));
+    const auto migratedRing = ledGeometry(*layouts[12], 60, true);
+    assert(migratedRing.ringStart == 115 && migratedRing.legacyMinutes);
+    assert(migratedRing.installed == 175 && migratedRing.transmitted == 234);
     G.minuteVariant = MinuteVariant::Off;
     assert(ledGeometry(*layouts[12], 60, false).ringStart == 115);
     G.minuteVariant = MinuteVariant::LED7x;
