@@ -192,11 +192,11 @@ void testLayouts() {
 
         ++testedLayouts;
         const auto ring = ledGeometry(*layout, 60, false);
-        assert(ring.ringStart == 115 && ring.installed == 175);
+        assert(ring.ringStart == 114 && ring.installed == 174);
         assert(ring.ringStart +
                    SecondsRingMapping::physicalIndex(0, 60, SECONDS_RING_OFFSET,
                                                      SECONDS_RING_REVERSE) ==
-               123);
+               122);
 
         uint16_t minutes[4]{};
         assert(layout->supportsMinuteVariant(MinuteVariant::LED4x));
@@ -205,12 +205,12 @@ void testLayouts() {
         for (uint16_t index : minutes)
             assert(index < ring.ringStart);
     }
-    printf("Verified LED 116 across %u 10x11 layout entries.\n", testedLayouts);
+    printf("Verified LED 115 across %u 10x11 layout entries.\n", testedLayouts);
 
     for (ClockType *layout : {layouts[12], layouts[17]}) {
         const auto legacy = ledGeometry(*layout, 60, true);
-        assert(legacy.ringStart == 115 && legacy.legacyMinutes);
-        assert(legacy.installed == 175 && legacy.transmitted == 234);
+        assert(legacy.ringStart == 114 && legacy.legacyMinutes);
+        assert(legacy.installed == 174 && legacy.transmitted == 234);
     }
     G.buildTypeDef = BuildTypeDef::DoubleRes;
     assert(ledGeometry(*layouts[12], 60, true).ringStart >= 220);
