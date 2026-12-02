@@ -186,6 +186,20 @@ void testLayouts() {
     }
     G.buildTypeDef = BuildTypeDef::DoubleRes;
     assert(ledGeometry(*layouts[12], 60, true).ringStart >= 220);
+    G = {};
+    G.clockTypeDef = Ger10x11Alternative;
+    G.minuteVariant = MinuteVariant::LED4x;
+    const auto ringWithFourMinuteLeds = ledGeometry(*layouts[12], 60, false);
+    assert(ringWithFourMinuteLeds.ringStart == 115);
+    assert(ringWithFourMinuteLeds.installed == 175);
+    assert(ringWithFourMinuteLeds.ringStart +
+               SecondsRingMapping::physicalIndex(0, 60, SECONDS_RING_OFFSET,
+                                                 SECONDS_RING_REVERSE) ==
+           123);
+    G.minuteVariant = MinuteVariant::Off;
+    assert(ledGeometry(*layouts[12], 60, false).ringStart == 115);
+    G.minuteVariant = MinuteVariant::LED7x;
+    assert(ledGeometry(*layouts[12], 60, false).ringStart == 117);
 }
 
 void testRingAndPower() {

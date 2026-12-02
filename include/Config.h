@@ -21,6 +21,9 @@
 // Seconds ring defaults. The offset is measured in LEDs from the ring start.
 #define SECONDS_RING_ENABLED true
 #define SECONDS_RING_LED_COUNT 60
+// First ring LED in the chain, counted from 1, for the normal
+// Ger10x11Alternative layout with four minute LEDs. 0 uses automatic placement.
+#define SECONDS_RING_START_LED 116
 #define SECONDS_RING_OFFSET 8
 #define SECONDS_RING_REVERSE false
 // Options: Off, FrameDot, FrameSector, FrameSectorToggle.

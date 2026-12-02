@@ -41,6 +41,13 @@ inline LedGeometry ledGeometry(ClockType &layout, uint16_t ringLeds,
                 frontEnd = end;
         }
     }
+    if (SECONDS_RING_START_LED > 114 &&
+        G.clockTypeDef == Ger10x11Alternative &&
+        G.buildTypeDef == BuildTypeDef::Normal && matrixEnd == 110 &&
+        (G.minuteVariant == MinuteVariant::LED4x ||
+         G.minuteVariant == MinuteVariant::Off)) {
+        frontEnd = SECONDS_RING_START_LED - 1;
+    }
     const uint16_t installed = frontEnd + ringLeds;
     return {frontEnd, installed, installed, false};
 }

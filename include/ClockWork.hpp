@@ -1755,6 +1755,8 @@ void ClockWork::loop(struct tm &tm) {
 
     case COMMAND_SET_MINUTE:
         resetMinVariantIfNotAvailable();
+        initLedStrip(G.Colortype);
+        secondsFrame.reset();
         eeprom::write();
         led.clear();
         memset(frameArray, false, sizeof(frameArray));
