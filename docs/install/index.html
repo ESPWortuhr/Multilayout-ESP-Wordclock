@@ -12,7 +12,11 @@
 <body>
 <main>
   <header><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><div class="eyebrow">FIRMWARE CENTER</div><h1>ESP Wordclock</h1><small>Multilayout · USB Webinstaller</small></div></header>
-<section class="panel"><div class="eyebrow">FIRMWARE <span id="version">…</span></div><h2>Installiere deine Wortuhr</h2><p>Verbinde deinen Controller per USB. Aktuell verfügbar: klassischer ESP32.</p><div class="boards"><div class="board"><strong>ESP32</strong><small>NodeMCU / DevKit</small></div><div class="board"><strong>ESP32-C3</strong><small>In Vorbereitung</small></div><div class="board"><strong>ESP8266</strong><small>In Vorbereitung</small></div></div>
+<section class="panel"><div class="eyebrow">FIRMWARE <span id="version">…</span></div><h2>Installiere deine Wortuhr</h2><p>Verbinde deinen Controller per USB und wähle das passende Modell.</p>
+    <div class="boards">
+      <label class="board"><input type="radio" name="board" value="esp32" checked> <strong>ESP32</strong><small>NodeMCU / DevKit</small></label>
+      <label class="board"><input type="radio" name="board" value="esp32s3"> <strong>ESP32-S3</strong><small>N16R8 · 16 MB Flash</small></label>
+    </div>
     <p id="status" role="status">Firmware-Paket wird geprüft …</p>
     <div id="installer" hidden>
       <esp-web-install-button manifest="./manifest.json"><button slot="activate">USB verbinden &amp; installieren</button><span slot="unsupported">Bitte Chrome oder Edge am Computer verwenden.</span><span slot="not-allowed">USB-Zugriff nicht verfügbar.</span></esp-web-install-button>
@@ -22,35 +26,68 @@
   <section class="panel"><h2>Firmware-Downloads</h2><div id="downloads" class="downloads"></div><details><summary>Verbindungsprobleme? BOOT / RESET</summary><p>USB trennen, BOOT gedrückt halten, USB wieder anschließen und BOOT loslassen. Danach erneut verbinden. Alternativ BOOT halten, EN kurz drücken und BOOT loslassen. Serielle Monitore schließen.</p></details><details><summary>Browser und Sicherheit</summary><p>Chrome oder Edge am Computer verwenden. Einstellungen vor dem Flashen sichern. Neue Controller zunächst auf Testhardware prüfen.</p></details></section><footer><a href="https://github.com/casanovaiptv/Multilayout-ESP-Wordclock">GitHub · Quellcode</a></footer>
 </main>
 <script>
-(async () => {
-  const status = document.getElementById("status");
+const boards = {
+  esp32: { family: "ESP32", directory: "./", bootOffset: 0x1000 },
+  esp32s3: { family: "ESP32-S3", directory: "./esp32s3/", bootOffset: 0 }
+};
+const status = document.getElementById("status");
+const installer = document.getElementById("installer");
+const installButton = installer.querySelector("esp-web-install-button");
+const downloads = document.getElementById("downloads");
+const version = document.getElementById("version");
+let currentLoad = 0;
+
+async function loadBoard({ family, directory, bootOffset }) {
+  const request = ++currentLoad;
+  const manifestPath = directory + "manifest.json";
+  const offsets = {
+    "bootloader.bin": bootOffset, "partitions.bin": 0x8000,
+    "boot_app0.bin": 0xE000, "firmware.bin": 0x10000
+  };
+  installer.hidden = true;
+  downloads.replaceChildren();
+  version.textContent = "…";
+  status.textContent = family + " wird geprüft …";
+
   try {
-    const response = await fetch("./manifest.json", {cache:"no-store"});
+    const response = await fetch(manifestPath, { cache: "no-store" });
     if (!response.ok) throw new Error("Manifest nicht verfügbar");
     const manifest = await response.json();
-    const builds = manifest.builds;
-    if (!Array.isArray(builds) || builds.length !== 1 || builds[0].chipFamily !== "ESP32" || builds[0].parts?.length !== 4) throw new Error("ESP32-Manifest unvollständig");
-    for (const part of builds[0].parts) {
-      if (!/^[-\w]+\.bin$/.test(part.path)) throw new Error("Ungültiger Image-Pfad");
-      const file = await fetch("./" + part.path, {method:"HEAD"});
+    const build = manifest.builds?.[0];
+    const parts = build?.parts;
+    if (manifest.builds?.length !== 1 || build.chipFamily !== family ||
+        typeof manifest.version !== "string" || !Array.isArray(parts) ||
+        parts.length !== Object.keys(offsets).length ||
+        new Set(parts.map(part => part.path)).size !== parts.length ||
+        parts.some(part => !Object.hasOwn(offsets, part.path) || offsets[part.path] !== part.offset)) {
+      throw new Error("Firmware und Flash-Adressen passen nicht zum gewählten Modell");
+    }
+    await Promise.all(parts.map(async part => {
+      const file = await fetch(directory + part.path, { method: "HEAD" });
       if (!file.ok) throw new Error("Firmware-Datei fehlt: " + part.path);
+    }));
+    if (request !== currentLoad) return;
+
+    version.textContent = "v" + manifest.version;
+    for (const part of parts) {
+      const link = document.createElement("a");
+      link.href = directory + part.path;
+      link.download = "";
+      link.textContent = family + " · " + part.path;
+      downloads.appendChild(link);
     }
-    document.getElementById("version").textContent = /^\d+\.\d+\.\d+/.test(manifest.version) ? "v" + manifest.version : "Build " + manifest.version;
-    for (const build of builds) {
-      for (const part of build.parts) {
-        const link = document.createElement("a");
-        link.href = "./" + part.path;
-        link.download = "";
-        link.textContent = build.chipFamily + " · " + part.path.split("/").pop();
-        document.getElementById("downloads").appendChild(link);
-      }
-    }
-    status.textContent = "ESP32-Firmware verfügbar.";
-    document.getElementById("installer").hidden = false;
+    installButton.setAttribute("manifest", manifestPath);
+    status.textContent = family + "-Firmware verfügbar.";
+    installer.hidden = false;
   } catch (error) {
-    status.textContent = "Installation gesperrt: " + error.message + ". Zuerst das vollständige Build-Paket bereitstellen.";
+    if (request === currentLoad) status.textContent = "Installation gesperrt: " + error.message;
   }
-})();
+}
+
+for (const input of document.querySelectorAll('input[name="board"]')) {
+  input.addEventListener("change", () => loadBoard(boards[input.value]));
+}
+loadBoard(boards.esp32);
 </script>
 </body>
 </html>

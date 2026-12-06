@@ -41,16 +41,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Build ESP32 firmware
+      - name: Build ESP32 and ESP32-S3 firmware
         run: |
           python -m pip install platformio
-          pio run -e ESP32
+          pio run -e ESP32 -e ESP32S3
           python docs/install/package_esp32.py
       - name: Add installer to existing Jekyll site
         run: |
           sudo chown -R "$(id -u):$(id -g)" _site
           mkdir -p _site/install
-          cp dist/webinstaller-esp32/* _site/install/
+          cp -a dist/webinstaller-esp32/. _site/install/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
 
