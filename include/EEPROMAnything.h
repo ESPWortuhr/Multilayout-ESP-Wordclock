@@ -141,12 +141,23 @@ bool write() {
 
 bool migrateSettings() {
     const uint8_t canonical = hardwareSettings::canonicalLayout(G.clockTypeDef);
-    const bool hardwareChanged =
+    bool hardwareChanged =
         !hardware.storedValid() || canonical != G.clockTypeDef;
     if (hardwareChanged) {
         hardware = hardwareSettings::migrate(G.clockTypeDef).sealed();
         G.clockTypeDef = canonical;
     }
+
+#if defined(CONFIG_IDF_TARGET_ESP32)
+    // Older builds stored WPS off with no pin even when never configured.
+    // Keep an explicit pin assignment (including one with WPS switched off).
+    if (WPS_ENABLED_ESP32 && !hardware.has(hardwareSettings::WpsEnabled) &&
+        hardware.wpsPin == HARDWARE_PIN_DISABLED) {
+        hardware.flags |= hardwareSettings::WpsEnabled;
+        hardware.wpsPin = WPS_PIN_ESP32;
+        hardwareChanged = true;
+    }
+#endif
 
     const MinuteVariant minuteVariant =
         decodeMinuteVariant(static_cast<uint8_t>(G.minuteVariant));
