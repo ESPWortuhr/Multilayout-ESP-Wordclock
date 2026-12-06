@@ -119,13 +119,13 @@ public:
 
         case FrontWord::hour_11:
             // ON BİRİ
-            setFrontMatrixWord(7, 5, 6);
+            setFrontMatrixWord(0, 4, 5);
             setFrontMatrixWord(1, 7, 10);
             break;
 
         case FrontWord::hour_12:
             // ON İKİYİ
-            setFrontMatrixWord(7, 5, 6);
+            setFrontMatrixWord(0, 4, 5);
             setFrontMatrixWord(2, 6, 10);
             break;
 
@@ -181,13 +181,13 @@ public:
 
         case FrontWord::hour_23:
             // ON BİR
-            setFrontMatrixWord(7, 5, 6);
+            setFrontMatrixWord(0, 4, 5);
             setFrontMatrixWord(1, 8, 10);
             break;
 
         case FrontWord::hour_0:
             // ON İKİ
-            setFrontMatrixWord(7, 5, 6);
+            setFrontMatrixWord(0, 4, 5);
             setFrontMatrixWord(2, 8, 10);
             break;
 
@@ -248,11 +248,6 @@ public:
             // ELLİ BEŞ
             setFrontMatrixWord(7, 7, 10);
             setFrontMatrixWord(9, 8, 10);
-            break;
-
-        case FrontWord::uhr:
-            // TAM
-            setFrontMatrixWord(5, 5, 7);
             break;
 
         case FrontWord::nach:
