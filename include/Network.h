@@ -27,4 +27,7 @@ public:
     void setup(const char *hostname);
     void startConfigPortal();
     void loop();
+    void setPortalBlocking(bool blocking);
+    bool portalActive();
+    void stopPortal();
 };

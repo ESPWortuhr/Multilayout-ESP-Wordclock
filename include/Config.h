@@ -1,3 +1,5 @@
+#pragma once
+
 /*
  * This is the default word clock configuration. You can also change it later
  * in the settings menu on the clock's hosted website.
@@ -11,6 +13,11 @@
 #define POWER_BUTTON_PIN 255
 #define MODE_BUTTON_PIN 255
 #define SPEED_BUTTON_PIN 255
+
+// WPS button defaults for the classic ESP32. Hold the pin to GND for three
+// seconds to pair with a router. Other targets ship with WPS switched off.
+#define WPS_ENABLED_ESP32 true
+#define WPS_PIN_ESP32 19
 
 // ESP32: use direct pin numbers
 #define SDA_PIN_ESP32 255

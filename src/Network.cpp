@@ -201,7 +201,9 @@ void Network::setup(const char *hostname) {
     wifiManager.autoConnect(CP_SSID);
 #endif
     // explicitly disable AP, esp defaults to STA+AP
-    WiFi.enableAP(false);
+    if (!wifiManager.getConfigPortalActive()) {
+        WiFi.enableAP(false);
+    }
 
 #if defined(ESP8266)
     WiFi.setSleepMode(WIFI_NONE_SLEEP);
@@ -223,3 +225,15 @@ void Network::startConfigPortal() {
 }
 
 void Network::loop() { wifiManager.process(); }
+
+void Network::setPortalBlocking(bool blocking) {
+    wifiManager.setConfigPortalBlocking(blocking);
+}
+
+bool Network::portalActive() { return wifiManager.getConfigPortalActive(); }
+
+void Network::stopPortal() {
+    if (wifiManager.getConfigPortalActive()) {
+        wifiManager.stopConfigPortal();
+    }
+}

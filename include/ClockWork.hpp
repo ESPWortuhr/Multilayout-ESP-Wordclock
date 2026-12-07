@@ -1650,6 +1650,10 @@ void ClockWork::loop(struct tm &tm) {
         config["speedButtonPin"] = G.hardwarePins.speedButton;
         config["i2cSdaPin"] = G.i2cSdaPin;
         config["i2cSclPin"] = G.i2cSclPin;
+        config["wpsEnabled"] = hardware.has(hardwareSettings::WpsEnabled);
+        config["wpsPin"] = hardware.wpsPin;
+        config["wpsActive"] = hardware.has(hardwareSettings::WpsEnabled) &&
+                              wpsPinAllowed(hardware.wpsPin);
         config["autoBrightEnabled"] = G.autoBrightEnabled;
         config["isRomanLanguage"] = usedClockType->isRomanLanguage();
         config["hasDreiviertel"] = usedClockType->hasDreiviertel();
@@ -1835,6 +1839,14 @@ void ClockWork::loop(struct tm &tm) {
         initHardwareButtons();
         led.clear();
         parametersChanged = true;
+        break;
+    }
+
+    case COMMAND_SET_WPS: {
+        Serial.printf("WPS: %s, pin GPIO%u\n",
+                      hardware.has(hardwareSettings::WpsEnabled) ? "on" : "off",
+                      hardware.wpsPin);
+        eeprom::write();
         break;
     }
 

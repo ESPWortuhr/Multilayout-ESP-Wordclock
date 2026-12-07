@@ -2,6 +2,10 @@
 
 #include <stdint.h>
 
+#if defined(CONFIG_IDF_TARGET_ESP32)
+#include "Config.h"
+#endif
+
 namespace hardwareSettings {
 constexpr uint16_t StorageAddress = 480;
 constexpr uint32_t Signature = 0x57434801;
@@ -18,6 +22,13 @@ constexpr uint16_t DefaultSupplyMa = 2000;
 constexpr uint16_t DefaultReserveMa = 300;
 constexpr uint16_t MaxPowerMa = 60000;
 constexpr uint8_t PinDisabled = 255;
+#if defined(CONFIG_IDF_TARGET_ESP32)
+constexpr uint8_t DefaultFlags = WPS_ENABLED_ESP32 ? WpsEnabled : 0;
+constexpr uint8_t DefaultWpsPin = WPS_PIN_ESP32;
+#else
+constexpr uint8_t DefaultFlags = 0;
+constexpr uint8_t DefaultWpsPin = PinDisabled;
+#endif
 
 struct Settings {
     uint32_t signature = Signature;
@@ -25,8 +36,8 @@ struct Settings {
     uint16_t ringOffset = DefaultRingOffset;
     uint16_t supplyMa = DefaultSupplyMa;
     uint16_t reserveMa = DefaultReserveMa;
-    uint8_t flags = 0;
-    uint8_t wpsPin = PinDisabled;
+    uint8_t flags = DefaultFlags;
+    uint8_t wpsPin = DefaultWpsPin;
     uint16_t checksum = 0;
 
     bool has(uint8_t flag) const { return (flags & flag) != 0; }
@@ -66,6 +77,14 @@ struct Settings {
 static_assert(sizeof(Settings) == 16, "EEPROM extension size changed");
 
 inline Settings factoryDefaults() { return Settings().sealed(); }
+
+inline bool applyWpsDefault(Settings &settings, bool enabled, uint8_t pin) {
+    if (!enabled || settings.has(WpsEnabled) || settings.wpsPin != PinDisabled)
+        return false;
+    settings.flags |= WpsEnabled;
+    settings.wpsPin = pin;
+    return true;
+}
 
 inline Settings migrate(uint8_t layout) {
     (void)layout;

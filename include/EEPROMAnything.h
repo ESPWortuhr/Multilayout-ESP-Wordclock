@@ -130,11 +130,17 @@ void write() {
 
 bool migrateSettings() {
     const uint8_t canonical = hardwareSettings::canonicalLayout(G.clockTypeDef);
-    const bool changed = !hardware.storedValid() || canonical != G.clockTypeDef;
+    bool changed = !hardware.storedValid() || canonical != G.clockTypeDef;
     if (changed) {
         hardware = hardwareSettings::migrate(G.clockTypeDef).sealed();
         G.clockTypeDef = canonical;
     }
+#if defined(CONFIG_IDF_TARGET_ESP32)
+    if (hardwareSettings::applyWpsDefault(hardware, WPS_ENABLED_ESP32,
+                                          WPS_PIN_ESP32)) {
+        changed = true;
+    }
+#endif
     return changed;
 }
 
