@@ -307,6 +307,10 @@ struct GLOBAL {
 };
 extern GLOBAL G;
 extern hardwareSettings::Settings hardware;
+extern uint16_t physicalLedCount;
+extern uint32_t estimatedLedMa;
+extern bool powerLimiting;
+extern bool powerRecovering;
 
 // Brightness related variables
 extern float ledGain;
@@ -433,6 +437,7 @@ enum CommandWords : uint8_t {
     COMMAND_SET_COLORIZE = 109,
     COMMAND_SET_SECONDS_FRAME = 110,
     COMMAND_SET_FIRE = 111,
+    COMMAND_SET_POWER_LIMIT = 112,
 
     COMMAND_SPEED = 152,
 
@@ -445,6 +450,7 @@ enum CommandWords : uint8_t {
     COMMAND_REQUEST_MQTT_VALUES = 205,
     COMMAND_REQUEST_BIRTHDAYS = 206,
     COMMAND_REQUEST_I2C_SCAN = 207,
+    COMMAND_REQUEST_POWER = 208,
 
     PLACEHOLDER_MAX_REQUEST = 255,
 };

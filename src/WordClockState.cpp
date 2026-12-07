@@ -8,6 +8,10 @@
 
 GLOBAL G = {};
 hardwareSettings::Settings hardware;
+uint16_t physicalLedCount = 0;
+uint32_t estimatedLedMa = 0;
+bool powerLimiting = false;
+bool powerRecovering = false;
 
 // Brightness related variables
 float ledGain = DEFAULT_BRIGHTNESS;

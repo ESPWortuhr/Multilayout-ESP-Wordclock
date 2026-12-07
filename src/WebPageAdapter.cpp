@@ -34,6 +34,7 @@ namespace {
 constexpr size_t COLOR_PAYLOAD_LENGTH = 21;
 constexpr size_t EFFECT_PAYLOAD_LENGTH = 27;
 constexpr size_t FIRE_PAYLOAD_LENGTH = 12;
+constexpr size_t POWER_PAYLOAD_LENGTH = 16;
 constexpr size_t BRIGHTNESS_PAYLOAD_LENGTH = 30;
 constexpr size_t COMMAND_PAYLOAD_LENGTH = 3;
 constexpr size_t MQTT_TEXT_START = 11;
@@ -368,6 +369,31 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
 
             //------------------------------------------------------------------------------
 
+        case COMMAND_SET_POWER_LIMIT: {
+            if (!requirePayloadLength(length, POWER_PAYLOAD_LENGTH, "Power")) {
+                break;
+            }
+
+            auto candidate = hardware;
+            candidate.flags &= ~hardwareSettings::PowerEnabled;
+            if (split(payload, length, 3)) {
+                candidate.flags |= hardwareSettings::PowerEnabled;
+            }
+            candidate.supplyMa = split(payload, length, 6, 5);
+            candidate.reserveMa = split(payload, length, 11, 5);
+
+            if (!candidate.valid()) {
+                Serial.println("Ignoring invalid power limit settings");
+                break;
+            }
+
+            hardware = candidate;
+            G.param1 = 1;
+            break;
+        }
+
+            //------------------------------------------------------------------------------
+
         case COMMAND_SET_FIRE: {
             if (!requirePayloadLength(length, FIRE_PAYLOAD_LENGTH, "Fire")) {
                 break;
@@ -682,6 +708,7 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
         case COMMAND_REQUEST_CONFIG_VALUES:
         case COMMAND_REQUEST_COLOR_VALUES:
         case COMMAND_REQUEST_TRANSITION:
+        case COMMAND_REQUEST_POWER:
         case COMMAND_REQUEST_AUTO_BRIGHT: {
             G.client_nr = num;
             break;

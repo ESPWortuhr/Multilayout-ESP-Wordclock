@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Config.h"
 #include <stdint.h>
 
 namespace hardwareSettings {
@@ -14,8 +15,8 @@ constexpr uint8_t KnownFlags = 31;
 constexpr uint16_t DefaultRingCount = 60;
 constexpr uint16_t MaxRingCount = 200;
 constexpr uint16_t DefaultRingOffset = 0;
-constexpr uint16_t DefaultSupplyMa = 2000;
-constexpr uint16_t DefaultReserveMa = 300;
+constexpr uint16_t DefaultSupplyMa = POWER_SUPPLY_MA;
+constexpr uint16_t DefaultReserveMa = POWER_RESERVE_MA;
 constexpr uint16_t MaxPowerMa = 60000;
 constexpr uint8_t PinDisabled = 255;
 
@@ -65,7 +66,12 @@ struct Settings {
 
 static_assert(sizeof(Settings) == 16, "EEPROM extension size changed");
 
-inline Settings factoryDefaults() { return Settings().sealed(); }
+inline Settings factoryDefaults() {
+    Settings result;
+    if (POWER_LIMIT_ENABLED)
+        result.flags |= PowerEnabled;
+    return result.sealed();
+}
 
 inline Settings migrate(uint8_t layout) {
     (void)layout;
