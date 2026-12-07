@@ -1,5 +1,24 @@
 # Changelog
 
+## V5.0.1
+
+Added ESP32S3.
+
+### Added
+
+- Build target `ESP32S3` for ESP32-S3 boards (ESP32-S3-DevKitC-1, 16 MB flash, PSRAM). The default LED pin on this target is GPIO 4, because GPIO 3 is a strapping pin on the S3. The nightly build now includes the S3 firmware.
+
+### Fixed
+
+- The reference ambient light of the automatic brightness was sent with three digits but read with four by the firmware, so every value below 1000 lx fell back to 10 lx (#882).
+
+### Internal / Maintenance
+
+- Front panels and assembly templates for all layouts regenerated (#847, #848).
+- Shortened the README and added the screenshots in light and dark mode (#844).
+- Updated stylelint to version 18 (#873).
+- Bumped version in `package.json` to `5.0.1`.
+
 ## V5.0.0
 
 Version 5.0.0 is the first stable release of the 5.x line. It brings a new web interface, gradient and per-word colouring, a new render pipeline for colours and transitions, a WiFi setup portal that works without a home network, a reworked Home Assistant integration and many stability fixes. The changes in detail are listed under the release candidates rc.1 to rc.4 below.
