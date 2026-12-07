@@ -307,6 +307,12 @@ struct GLOBAL {
 };
 extern GLOBAL G;
 extern hardwareSettings::Settings hardware;
+extern hardwareSettings::Settings pendingHardware;
+extern uint16_t ringStart;
+
+inline uint16_t ringCount() {
+    return hardware.has(hardwareSettings::RingEnabled) ? hardware.ringCount : 0;
+}
 
 // Brightness related variables
 extern float ledGain;
@@ -314,7 +320,6 @@ extern bool bh1750Initialized;
 extern bool autoBrightUsingBH1750;
 
 extern uint8_t _second;
-extern uint8_t _secondFrame;
 extern uint8_t _minute;
 extern uint8_t _hour;
 extern uint8_t lastSecond;
@@ -339,8 +344,7 @@ extern uint8_t frontWordId[MAX_ROW_SIZE][MAX_COL_SIZE];
 extern uint8_t minuteArray; /* Using a byte as a per bit array */
 extern uint8_t lastMinuteArray;
 extern uint16_t minutePixelArray[4];
-constexpr uint8_t MAX_SECONDS_FRAME_LED_COUNT = 200;
-extern bool frameArray[MAX_SECONDS_FRAME_LED_COUNT];
+extern bool frameArray[hardwareSettings::MaxRingCount];
 extern bool parametersChanged;
 extern bool colorChangedByWebsite;
 extern bool webStateChanged;
@@ -433,6 +437,7 @@ enum CommandWords : uint8_t {
     COMMAND_SET_COLORIZE = 109,
     COMMAND_SET_SECONDS_FRAME = 110,
     COMMAND_SET_FIRE = 111,
+    COMMAND_SET_SECONDS_RING = 112,
 
     COMMAND_SPEED = 152,
 

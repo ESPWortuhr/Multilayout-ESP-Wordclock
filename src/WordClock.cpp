@@ -65,7 +65,7 @@ RTC_Type RTC;
 #include "Render/RenderPipeline.h"
 #include "WifiHelper.h"
 
-SecondsFrame *secondsFrame;
+SecondsFrame secondsFrame;
 Led led;
 ColorStage colorStage;
 RenderPipeline renderPipeline;
@@ -154,12 +154,7 @@ void time_is_set() {
     Serial.printf("Set new time: %02d:%02d:%02d (%s)\n", tm.tm_hour, tm.tm_min,
                   tm.tm_sec, origin.c_str());
 
-    // Calc second frame for seconds variants that use a frame
-    uint16_t numPixels = usedClockType->numPixelsFrameMatrix();
-    if (numPixels != 0) {
-        _secondFrame = (tm.tm_sec * numPixels) / 60;
-    }
-
+    secondsFrame.reset();
     G.progInit = true;
     parametersChanged = true;
 }
@@ -585,8 +580,9 @@ void setup() {
         G.fireCooling = FIRE_COOLING_DEFAULT;
         G.fireSparking = FIRE_SPARKING_DEFAULT;
         G.client_nr = 0;
-        G.secondVariant = SecondVariant::Off;
-        G.secondsFrameLedCount = 0;
+        G.color[Frame] = G.color[Foreground];
+        G.secondVariant = SecondVariant::SECONDS_RING_ANIMATION;
+        G.secondsFrameLedCount = SECONDS_RING_ENABLED ? SECONDS_RING_LED_COUNT : 0;
         G.bitmapSymbol = BitmapSymbol::HEART;
         G.minuteVariant = defaultMinuteVariant();
         G.minuteLedCount =
@@ -723,12 +719,6 @@ void setup() {
     // TODO: Get frame width from usedClockType.
     renderPipeline.resize(usedClockType->rowsWordMatrix(),
                           usedClockType->colsWordMatrix());
-
-    if (usedClockType->numPixelsFrameMatrix() != 0) {
-        secondsFrame = new SecondsFrame(usedClockType->numPixelsFrameMatrix());
-    } else {
-        secondsFrame = nullptr;
-    }
 
     //-------------------------------------
     // Initialize LEDs
@@ -904,9 +894,7 @@ void setup() {
     //-------------------------------------
     // Frame Init
     //-------------------------------------
-    if (secondsFrame) {
-        secondsFrame->initFrame();
-    }
+    secondsFrame.reset();
 
     //-------------------------------------
     // Setup Done
@@ -923,7 +911,9 @@ void loop() {
     //------------------------------------------------
     // Time
     //------------------------------------------------
-    time_t utc = time(nullptr);
+    timeval now{};
+    gettimeofday(&now, nullptr);
+    const time_t utc = now.tv_sec;
     struct tm tm;
     localtime_r(&utc, &tm);
     if (utc > 100000000) {
@@ -956,9 +946,10 @@ void loop() {
     //------------------------------------------------
     // Frame
     //------------------------------------------------
-    if (secondsFrame) {
-        secondsFrame->loop();
-    }
+    const uint32_t elapsed =
+        utc > 100000000 ? uint32_t(tm.tm_sec) * 1000 + now.tv_usec / 1000
+                        : millis() % 60000;
+    secondsFrame.loop(elapsed);
 
     //------------------------------------------------
     // Render Pipeline

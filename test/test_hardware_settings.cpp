@@ -40,7 +40,19 @@ int main() {
         raw[i] = 0xFF;
     check(!erased.storedValid(), "erased EEPROM is not stored valid");
 
-    check(migrate(5).sealed().storedValid(), "migrated record is valid");
+    check(migrate(5, 0).sealed().storedValid(), "migrated record is valid");
+    check(!migrate(5, 0).has(RingEnabled), "no legacy frame keeps ring off");
+
+    const Settings legacy = migrate(5, 60);
+    check(legacy.sealed().storedValid(), "migrated frame record is valid");
+    check(legacy.has(RingEnabled) && legacy.ringCount == 60 &&
+              legacy.ringOffset == 7,
+          "legacy 60 LED frame keeps count and its count/8 offset");
+    check(migrate(5, 200).sealed().storedValid(), "largest legacy frame");
+    check(migrate(5, 1).sealed().storedValid(), "smallest legacy frame");
+    check(!migrate(5, 201).has(RingEnabled), "implausible legacy frame ignored");
+    check(!migrate(5, 255).has(RingEnabled), "erased legacy frame ignored");
+    check(!factoryDefaults().has(RingEnabled), "ring is off by default");
     check(StorageAddress + sizeof(Settings) <= 511,
           "record fits below the power cycle counter");
     return report("test_hardware_settings");

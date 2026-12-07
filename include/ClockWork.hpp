@@ -1,6 +1,7 @@
 #include "ClockWork.h"
 #include "Font.h"
 #include "I2CBus.h"
+#include "LedGeometry.h"
 #include "NeoMultiFeature.hpp"
 #include "OpenWeatherMap.h"
 #include "SensitiveData.h"
@@ -255,24 +256,27 @@ ClockType *ClockWork::getPointer(uint8_t type) {
 
 //------------------------------------------------------------------------------
 
-void ClockWork::reallocateSecondsFrame() {
-    delete secondsFrame;
-    secondsFrame = nullptr;
-
-    if (usedClockType->numPixelsFrameMatrix() != 0) {
-        secondsFrame = new SecondsFrame(usedClockType->numPixelsFrameMatrix());
-        G.progInit = true;
-    }
+void ClockWork::resetSecondsFrame() {
+    secondsFrame.reset();
+    G.progInit = true;
 }
 
 //------------------------------------------------------------------------------
 
 void ClockWork::initLedStrip(uint8_t num) {
     NeoMultiFeature::setColortype(num);
-    const uint16_t ledCount = usedClockType->numPixelsOnStrip();
+    const LedGeometry geometry = ledGeometry(*usedClockType, ringCount());
+    const uint16_t ledCount = geometry.installed;
+    ringStart = geometry.ringStart;
 
     if (activeLedPin != G.hardwarePins.led || activeLedColorType != num ||
         activeLedCount != ledCount) {
+        if (activeLedStrip != nullptr) {
+            for (uint16_t i = 0; i < activeLedCount; ++i) {
+                activeLedStrip->clearPixel(i);
+            }
+            activeLedStrip->show();
+        }
         deleteActiveLedStrip();
         activeLedPin = G.hardwarePins.led;
         activeLedColorType = num;
@@ -378,7 +382,7 @@ void fillColorValues(JsonDocument &config) {
     config["colortype"] = G.Colortype;
     config["hasSpecialWordHappyBirthday"] =
         usedClockType->hasSpecialWordHappyBirthday();
-    config["hasSecondsFrame"] = usedClockType->hasSecondsFrame();
+    config["hasSecondsFrame"] = ringCount() != 0;
     config["prog"] = G.prog;
     config["bitmapSymbol"] = static_cast<uint8_t>(G.bitmapSymbol);
 }
@@ -1655,9 +1659,15 @@ void ClockWork::loop(struct tm &tm) {
         config["hasDreiviertel"] = usedClockType->hasDreiviertel();
         config["hasTwenty"] = usedClockType->hasTwenty();
         config["hasWeatherLayout"] = usedClockType->hasWeatherLayout();
-        config["hasSecondsFrame"] = usedClockType->hasSecondsFrame();
-        config["supportsSecondsFrame"] = usedClockType->supportsSecondsFrame();
-        config["secondsFrameLedCount"] = G.secondsFrameLedCount;
+        config["hasSecondsFrame"] = ringCount() != 0;
+        config["supportsSecondsFrame"] = true;
+        config["secondsFrameLedCount"] = ringCount();
+        config["secondsRingEnabled"] =
+            hardware.has(hardwareSettings::RingEnabled);
+        config["secondsRingCount"] = hardware.ringCount;
+        config["secondsRingOffset"] = hardware.ringOffset;
+        config["secondsRingReverse"] =
+            hardware.has(hardwareSettings::RingReverse);
         config["hasMinuteInWords"] = usedClockType->hasMinuteInWords();
         config["hasSpecialWordHappyBirthday"] =
             usedClockType->hasSpecialWordHappyBirthday();
@@ -1867,7 +1877,7 @@ void ClockWork::loop(struct tm &tm) {
         checkForValidLanguageVariant();
         eeprom::write();
 
-        reallocateSecondsFrame();
+        resetSecondsFrame();
 
         renderPipeline.resize(usedClockType->rowsWordMatrix(),
                               usedClockType->colsWordMatrix());
@@ -1876,20 +1886,25 @@ void ClockWork::loop(struct tm &tm) {
         break;
     }
 
-    case COMMAND_SET_SECONDS_FRAME: {
-        // led.clear() must run while G.secondsFrameLedCount still holds the
-        // OLD count, so a shrink clears the LEDs that are about to fall out
-        // of range - clearFrame() loops on the CURRENT count, and updating
-        // G.secondsFrameLedCount first would leave those LEDs stuck on.
+    case COMMAND_SET_SECONDS_FRAME:
+    case COMMAND_SET_SECONDS_RING: {
         led.clear();
         led.show();
         delay(10);
 
-        G.secondsFrameLedCount = G.param1;
+        const bool wasEnabled = hardware.has(hardwareSettings::RingEnabled);
+        hardware = pendingHardware;
+        G.secondsFrameLedCount = ringCount();
+        if (!wasEnabled && ringCount() &&
+            G.secondVariant == SecondVariant::Off) {
+            G.secondVariant = SecondVariant::FrameDot;
+        }
         eeprom::write();
-        Serial.printf("Seconds frame LED count: %u\n", G.secondsFrameLedCount);
+        Serial.printf("Seconds ring: %u LEDs, offset %u\n", ringCount(),
+                      hardware.ringOffset);
 
-        reallocateSecondsFrame();
+        memset(frameArray, false, sizeof(frameArray));
+        resetSecondsFrame();
 
         parametersChanged = true;
         break;

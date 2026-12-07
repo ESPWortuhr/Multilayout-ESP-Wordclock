@@ -1,3 +1,5 @@
+#pragma once
+
 /*
  * This is the default word clock configuration. You can also change it later
  * in the settings menu on the clock's hosted website.
@@ -11,6 +13,23 @@
 #define POWER_BUTTON_PIN 255
 #define MODE_BUTTON_PIN 255
 #define SPEED_BUTTON_PIN 255
+
+//--------------------------------------------------------------------------
+// Seconds ring
+//--------------------------------------------------------------------------
+/*
+ * Valid values SECONDS_RING_ENABLED [true, false]
+ * Valid values SECONDS_RING_LED_COUNT [1-200]
+ * Valid values SECONDS_RING_OFFSET [0 to SECONDS_RING_LED_COUNT - 1]
+ * Valid values SECONDS_RING_REVERSE [true, false]
+ * Valid values SECONDS_RING_ANIMATION [Off, FrameDot, FrameSector,
+ *                                      FrameSectorToggle]
+ */
+#define SECONDS_RING_ENABLED false
+#define SECONDS_RING_LED_COUNT 60
+#define SECONDS_RING_OFFSET 7
+#define SECONDS_RING_REVERSE false
+#define SECONDS_RING_ANIMATION FrameSectorToggle
 
 // ESP32: use direct pin numbers
 #define SDA_PIN_ESP32 255

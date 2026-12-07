@@ -64,7 +64,12 @@ public:
 
     //------------------------------------------------------------------------------
 
-    virtual bool supportsSecondsFrame() override { return false; }
+    virtual uint16_t minimumMatrixPixels() override {
+        const uint8_t columns = G.buildTypeDef == BuildTypeDef::DoubleResM1
+                                    ? colsWordMatrix() * 2 - 1
+                                    : colsWordMatrix();
+        return 2 * rowsWordMatrix() * columns;
+    }
 
     //------------------------------------------------------------------------------
 
