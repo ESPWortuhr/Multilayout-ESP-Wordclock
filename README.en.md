@@ -40,7 +40,7 @@ Firmware for a multilingual word clock with an ESP8266, ESP32 or ESP32-C3 and an
 
 ## Quick start
 
-1. Flash the matching firmware from the [releases page](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/releases) or build it yourself.
+1. Flash the matching firmware from the [releases page](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/releases) or build it yourself. For the classic ESP32 you can also flash straight from the browser with the [web installer](https://espwortuhr.github.io/Multilayout-ESP-Wordclock/install/).
 2. Connect to the WiFi network `Connect_to_Wordclock` and enter your home WiFi in the portal, or set time, colour and front there without WiFi.
 3. Open the web interface at the IP address the clock shows.
 
