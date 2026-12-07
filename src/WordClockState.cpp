@@ -8,6 +8,8 @@
 
 GLOBAL G = {};
 hardwareSettings::Settings hardware;
+hardwareSettings::Settings pendingHardware;
+uint16_t ringStart = 0;
 
 // Brightness related variables
 float ledGain = DEFAULT_BRIGHTNESS;
@@ -15,7 +17,6 @@ bool bh1750Initialized = false;
 bool autoBrightUsingBH1750 = false;
 
 uint8_t _second = 0;
-uint8_t _secondFrame = 0;
 uint8_t _minute = 0;
 uint8_t _hour = 0;
 uint8_t lastSecond = 0;
@@ -27,7 +28,7 @@ uint8_t frontWordId[MAX_ROW_SIZE][MAX_COL_SIZE] = {{WORD_ID_NONE}};
 uint8_t minuteArray = 0; /* Using a byte as a per bit array */
 uint8_t lastMinuteArray = 0;
 uint16_t minutePixelArray[4] = {0};
-bool frameArray[MAX_SECONDS_FRAME_LED_COUNT] = {false};
+bool frameArray[hardwareSettings::MaxRingCount] = {false};
 bool parametersChanged = false;
 bool colorChangedByWebsite = false;
 bool webStateChanged = false;

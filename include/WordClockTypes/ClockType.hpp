@@ -87,12 +87,6 @@ public:
 
     virtual LanguageAbbreviation usedLang() = 0;
 
-    virtual bool supportsSecondsFrame() { return true; }
-
-    virtual inline uint8_t numPixelsFrameMatrix() {
-        return supportsSecondsFrame() ? G.secondsFrameLedCount : 0;
-    }
-
     virtual inline uint8_t rowsWordMatrix() { return 10; }
 
     virtual inline uint8_t colsWordMatrix() { return 11; }
@@ -106,13 +100,11 @@ public:
                                                        : MINUTE_LEDS_WIRED_4;
     }
 
-    virtual uint16_t getFrameMatrixIndex(uint16_t index) {
-        return numPixelsWordMatrixAdjusted() + numPixelsMinuteMatrix() + index;
-    }
+    virtual uint16_t minimumMatrixPixels() { return 0; }
 
-    uint16_t numPixelsOnStrip() {
+    uint16_t numPixelsMatrixCells() {
         const uint8_t ledsPerLetter = getLedsPerLetter(G.buildTypeDef);
-        uint16_t pixelCount = 0;
+        uint16_t pixelCount = minimumMatrixPixels() * ledsPerLetter;
 
         for (uint8_t row = 0; row < rowsWordMatrix(); row++) {
             for (uint8_t col = 0; col < colsWordMatrix(); col++) {
@@ -124,6 +116,19 @@ public:
             }
         }
 
+        return pixelCount;
+    }
+
+    uint16_t firstRingPixel() {
+        const uint16_t afterMinutes =
+            numPixelsWordMatrixAdjusted() + numPixelsMinuteMatrix();
+        const uint16_t cellsEnd = numPixelsMatrixCells();
+        return afterMinutes > cellsEnd ? afterMinutes : cellsEnd;
+    }
+
+    uint16_t numPixelsFront() {
+        uint16_t pixelCount = numPixelsMatrixCells();
+
         if (hasMinuteLeds()) {
             for (MinuteVariant variant :
                  {MinuteVariant::LED4x, MinuteVariant::LED7x}) {
@@ -134,14 +139,6 @@ public:
                         pixelCount = minutePixels[i] + 1;
                     }
                 }
-            }
-        }
-
-        if (numPixelsFrameMatrix() > 0) {
-            const uint16_t behindFrame =
-                getFrameMatrixIndex(numPixelsFrameMatrix() - 1) + 1;
-            if (behindFrame > pixelCount) {
-                pixelCount = behindFrame;
             }
         }
 
@@ -179,10 +176,6 @@ public:
     virtual bool hasOnlyQuarterLayout() { return false; }
 
     virtual bool hasWeatherLayout() { return false; }
-
-    virtual bool hasSecondsFrame() {
-        return supportsSecondsFrame() && G.secondsFrameLedCount > 0;
-    }
 
     virtual bool hasDaytimeWords() { return false; }
 

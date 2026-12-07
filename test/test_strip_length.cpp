@@ -4,15 +4,16 @@
  * The strip used to be allocated with a fixed 300 * ledsPerLetter pixels.
  * NeoPixelBus silently drops SetPixelColor() beyond its pixel count, so any
  * layout that reached further - a large matrix, ExtraLedPerRow, or a seconds
- * frame configured up to MAX_SECONDS_FRAME_LED_COUNT - simply stayed dark.
+ * frame configured up to the maximum ring size - simply stayed dark.
  *
- * numPixelsOnStrip() now sizes the strip, so this walks every layout through
+ * ledGeometry() now sizes the strip, so this walks every layout through
  * every geometry the web UI can produce and asserts that the letter, minute
  * and frame indices all fall below it.
  */
 
 #include "WordClockState.h"
 
+#include "LedGeometry.h"
 #include "WordClockTypes/ClockType.hpp"
 
 // Globals the layouts expect from the unity build.
@@ -48,14 +49,15 @@ const MinuteVariant MINUTE_VARIANTS[] = {
     MinuteVariant::Off, MinuteVariant::LED4x, MinuteVariant::LED7x,
     MinuteVariant::InWords};
 
-const uint8_t FRAME_COUNTS[] = {0, 1, 60, MAX_SECONDS_FRAME_LED_COUNT};
+const uint16_t FRAME_COUNTS[] = {0, 1, 60, hardwareSettings::MaxRingCount};
 
 const uint8_t MINUTE_WIRINGS[] = {MINUTE_LEDS_WIRED_4, MINUTE_LEDS_WIRED_7};
 
 char message[160];
 
-uint16_t countOutOfRange(ClockType *layout) {
-    const uint16_t pixelCount = layout->numPixelsOnStrip();
+uint16_t countOutOfRange(ClockType *layout, uint16_t ringLeds) {
+    const LedGeometry geometry = ledGeometry(*layout, ringLeds);
+    const uint16_t pixelCount = geometry.installed;
     const uint8_t ledsPerLetter = getLedsPerLetter(G.buildTypeDef);
     uint16_t outOfRange = 0;
 
@@ -83,8 +85,8 @@ uint16_t countOutOfRange(ClockType *layout) {
         }
     }
 
-    for (uint16_t i = 0; i < layout->numPixelsFrameMatrix(); i++) {
-        if (layout->getFrameMatrixIndex(i) >= pixelCount) {
+    for (uint16_t i = 0; i < ringLeds; i++) {
+        if (geometry.ringStart + i >= pixelCount) {
             outOfRange++;
         }
     }
@@ -101,17 +103,17 @@ void checkLayout(ClockType *layout, const char *name) {
         for (BuildTypeDef buildType : BUILD_TYPES) {
             for (uint8_t variantBits = 0; variantBits < 8; variantBits++) {
                 for (MinuteVariant minuteVariant : MINUTE_VARIANTS) {
-                    for (uint8_t frameCount : FRAME_COUNTS) {
+                    for (uint16_t frameCount : FRAME_COUNTS) {
                         G.buildTypeDef = buildType;
                         G.layoutVariant[FlipHorzVert] = variantBits & 1;
                         G.layoutVariant[ExtraLedPerRow] = variantBits & 2;
                         G.layoutVariant[MeanderRows] = variantBits & 4;
                         G.minuteVariant = minuteVariant;
-                        G.secondsFrameLedCount = frameCount;
 
-                        outOfRange += countOutOfRange(layout);
+                        outOfRange += countOutOfRange(layout, frameCount);
 
-                        const uint16_t pixelCount = layout->numPixelsOnStrip();
+                        const uint16_t pixelCount =
+                            ledGeometry(*layout, frameCount).installed;
                         if (pixelCount > largestStrip) {
                             largestStrip = pixelCount;
                         }

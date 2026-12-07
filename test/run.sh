@@ -14,7 +14,7 @@ CXX="${CXX:-c++}"
 # indexing a buffer that belongs to a previous front matrix geometry, and that
 # is invisible without them.
 SAN="${SAN:--fsanitize=address,undefined -fno-omit-frame-pointer}"
-OUT="$(mktemp -d)"
+OUT="$(mktemp -d "${TMPDIR:-/tmp}/wordclock-tests.XXXXXX")"
 trap 'rm -rf "$OUT"' EXIT
 
 # Layout list, globbed exactly like extra_scripts.py does for the firmware, so a

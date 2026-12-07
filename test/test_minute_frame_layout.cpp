@@ -14,6 +14,7 @@
 
 #include "WordClockState.h"
 
+#include "LedGeometry.h"
 #include "WordClockTypes/ClockType.hpp"
 
 // Globals the layouts expect from the unity build.
@@ -69,7 +70,6 @@ char message[200];
 
 void setUp(uint8_t wiring, MinuteVariant variant) {
     G.buildTypeDef = BuildTypeDef::Normal;
-    G.secondsFrameLedCount = 60;
     G.minuteLedCount = wiring;
     G.minuteVariant = variant;
 }
@@ -134,8 +134,9 @@ void minuteLedsAndFrameDoNotOverlap() {
                 const uint16_t firstMinute = minutePixel[0];
                 const uint16_t lastMinute = minutePixel[3];
 
-                for (uint16_t f = 0; f < layout->numPixelsFrameMatrix(); f++) {
-                    const uint16_t framePixel = layout->getFrameMatrixIndex(f);
+                const uint16_t ringStartPixel = layout->firstRingPixel();
+                for (uint16_t f = 0; f < 60; f++) {
+                    const uint16_t framePixel = ringStartPixel + f;
 
                     snprintf(message, sizeof(message),
                              "%s/%s/%u wired: frame LED %u (pixel %u) is "
@@ -157,8 +158,8 @@ void stripGeometryIgnoresTheMinuteVariant() {
             ClockType *layout = LAYOUTS[i];
 
             setUp(wiring, ledVariantFor(wiring));
-            const uint16_t frameStart = layout->getFrameMatrixIndex(0);
-            const uint16_t stripLength = layout->numPixelsOnStrip();
+            const uint16_t frameStart = layout->firstRingPixel();
+            const uint16_t stripLength = ledGeometry(*layout, 60).installed;
 
             for (MinuteVariant variant : VARIANTS) {
                 if (variant == MinuteVariant::LED4x ||
@@ -171,15 +172,15 @@ void stripGeometryIgnoresTheMinuteVariant() {
                          "%s/%s after %s: frame stays at %u (got %u)",
                          LAYOUT_NAMES[i], variantName(variant),
                          variantName(ledVariantFor(wiring)), frameStart,
-                         layout->getFrameMatrixIndex(0));
-                check(layout->getFrameMatrixIndex(0) == frameStart, message);
+                         layout->firstRingPixel());
+                check(layout->firstRingPixel() == frameStart, message);
 
                 snprintf(message, sizeof(message),
                          "%s/%s after %s: strip length stays %u (got %u)",
                          LAYOUT_NAMES[i], variantName(variant),
                          variantName(ledVariantFor(wiring)), stripLength,
-                         layout->numPixelsOnStrip());
-                check(layout->numPixelsOnStrip() == stripLength, message);
+                         ledGeometry(*layout, 60).installed);
+                check(ledGeometry(*layout, 60).installed == stripLength, message);
             }
         }
     }
@@ -191,8 +192,7 @@ void offKeepsTheFrameBehindSevenWiredLeds() {
 
         setUp(minuteLedCountFor(MinuteVariant::Off, MINUTE_LEDS_WIRED_7),
               MinuteVariant::Off);
-        if (!layout->supportsSecondsFrame() ||
-            !layout->supportsMinuteVariant(MinuteVariant::LED7x)) {
+        if (!layout->supportsMinuteVariant(MinuteVariant::LED7x)) {
             continue;
         }
 
@@ -202,9 +202,9 @@ void offKeepsTheFrameBehindSevenWiredLeds() {
         snprintf(message, sizeof(message),
                  "%s: minutes off after LED7x - frame (pixel %u) stays "
                  "behind the last minute LED %u",
-                 LAYOUT_NAMES[i], layout->getFrameMatrixIndex(0),
+                 LAYOUT_NAMES[i], layout->firstRingPixel(),
                  minutePixel[3]);
-        check(layout->getFrameMatrixIndex(0) > minutePixel[3], message);
+        check(layout->firstRingPixel() > minutePixel[3], message);
     }
 }
 
@@ -240,9 +240,6 @@ void frameStartsBehindTheWordMatrix() {
             ClockType *layout = LAYOUTS[i];
 
             setUp(wiring, MinuteVariant::Off);
-            if (!layout->supportsSecondsFrame()) {
-                continue;
-            }
 
             const uint16_t wordMatrixPixels =
                 layout->rowsWordMatrix() * layout->colsWordMatrix();
@@ -250,7 +247,7 @@ void frameStartsBehindTheWordMatrix() {
             snprintf(message, sizeof(message),
                      "%s/%u wired: frame starts behind the word matrix",
                      LAYOUT_NAMES[i], wiring);
-            check(layout->getFrameMatrixIndex(0) >= wordMatrixPixels, message);
+            check(layout->firstRingPixel() >= wordMatrixPixels, message);
         }
     }
 }

@@ -4,6 +4,7 @@
 #include "Font.h"
 #include "LedStripInterface.h"
 #include "NeoMultiFeature.hpp"
+#include "SecondsRingMapping.h"
 #include "Symbols.h"
 #include "WordClockState.h"
 #include "WordClockTypes/ClockType.hpp"
@@ -378,6 +379,8 @@ void Led::setbyMinuteArray(ColorPosition colorPosition) {
         /* Bitwise check whether Pixel bit is set */
         if ((minuteArray >> i) & 1U) {
             setPixel(minutePixelArray[i], displayedColor);
+        } else {
+            clearPixel(minutePixelArray[i]);
         }
     }
 }
@@ -389,22 +392,15 @@ void Led::setbySecondArray(ColorPosition colorPosition) {
     HsbColor displayedColor =
         getColorbyPositionWithAppliedBrightness(colorPosition);
 
-    const uint8_t offesetSecondsFrame =
-        (usedClockType->numPixelsFrameMatrix() / 8);
-
-    for (uint8_t i = 0; i < usedClockType->numPixelsFrameMatrix(); i++) {
+    for (uint16_t i = 0; i < ringCount(); ++i) {
+        const uint16_t index =
+            ringStart + SecondsRingMapping::physicalIndex(
+                            i, ringCount(), hardware.ringOffset,
+                            hardware.has(hardwareSettings::RingReverse));
         if (frameArray[i]) {
-            if (i <
-                usedClockType->numPixelsFrameMatrix() - offesetSecondsFrame) {
-                setPixel(usedClockType->getFrameMatrixIndex(i) +
-                             offesetSecondsFrame,
-                         displayedColor);
-            } else {
-                setPixel(usedClockType->getFrameMatrixIndex(i) -
-                             usedClockType->numPixelsFrameMatrix() +
-                             offesetSecondsFrame,
-                         displayedColor);
-            }
+            setPixel(index, displayedColor);
+        } else {
+            clearPixel(index);
         }
     }
 }
@@ -605,8 +601,8 @@ void Led::clearFrontExeptofFontspace(uint8_t offsetRow) {
 //------------------------------------------------------------------------------
 
 void Led::clearFrame() {
-    for (uint16_t i = 0; i < usedClockType->numPixelsFrameMatrix(); i++) {
-        clearPixel(usedClockType->getFrameMatrixIndex(i));
+    for (uint16_t i = 0; i < ringCount(); i++) {
+        clearPixel(ringStart + i);
     }
 }
 

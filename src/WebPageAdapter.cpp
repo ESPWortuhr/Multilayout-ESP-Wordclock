@@ -35,6 +35,7 @@ constexpr size_t COLOR_PAYLOAD_LENGTH = 21;
 constexpr size_t EFFECT_PAYLOAD_LENGTH = 27;
 constexpr size_t FIRE_PAYLOAD_LENGTH = 12;
 constexpr size_t BRIGHTNESS_PAYLOAD_LENGTH = 30;
+constexpr size_t SECONDS_RING_PAYLOAD_LENGTH = 15;
 constexpr size_t COMMAND_PAYLOAD_LENGTH = 3;
 constexpr size_t MQTT_TEXT_START = 11;
 constexpr size_t MQTT_TEXT_FIELDS = 5;
@@ -355,14 +356,45 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
             //------------------------------------------------------------------------------
 
         case COMMAND_SET_SECONDS_FRAME: {
-            // Staged in G.param1 rather than written straight into
-            // G.secondsFrameLedCount: the ClockWork handler needs the OLD
-            // count still in place when it clears the frame, so that
-            // shrinking the count doesn't leave the now out-of-range LEDs
-            // permanently lit.
-            const uint32_t ledCount = split(payload, length, 3);
-            G.param1 = static_cast<uint8_t>(min(
-                ledCount, static_cast<uint32_t>(MAX_SECONDS_FRAME_LED_COUNT)));
+            const uint32_t ledCount = clampToRange(
+                split(payload, length, 3), 0, hardwareSettings::MaxRingCount);
+            pendingHardware = hardware;
+            if (ledCount == 0) {
+                pendingHardware.flags &= ~hardwareSettings::RingEnabled;
+            } else {
+                pendingHardware.flags |= hardwareSettings::RingEnabled;
+                if (ledCount != hardware.ringCount) {
+                    pendingHardware.ringCount = ledCount;
+                    pendingHardware.ringOffset = ledCount / 8;
+                }
+            }
+            break;
+        }
+
+            //------------------------------------------------------------------------------
+
+        case COMMAND_SET_SECONDS_RING: {
+            if (!requirePayloadLength(length, SECONDS_RING_PAYLOAD_LENGTH,
+                                      "Seconds ring")) {
+                pendingHardware = hardware;
+                break;
+            }
+
+            pendingHardware = hardware;
+            pendingHardware.flags &=
+                ~(hardwareSettings::RingEnabled | hardwareSettings::RingReverse);
+            if (split(payload, length, 3)) {
+                pendingHardware.flags |= hardwareSettings::RingEnabled;
+            }
+            pendingHardware.ringCount = split(payload, length, 6);
+            pendingHardware.ringOffset = split(payload, length, 9);
+            if (split(payload, length, 12)) {
+                pendingHardware.flags |= hardwareSettings::RingReverse;
+            }
+            if (!pendingHardware.valid()) {
+                Serial.println("Ignoring invalid seconds ring settings");
+                pendingHardware = hardware;
+            }
             break;
         }
 

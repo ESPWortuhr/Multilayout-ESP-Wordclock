@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Config.h"
 #include <stdint.h>
 
 namespace hardwareSettings {
@@ -11,9 +12,9 @@ constexpr uint8_t LegacyWiring = 4;
 constexpr uint8_t PowerEnabled = 8;
 constexpr uint8_t WpsEnabled = 16;
 constexpr uint8_t KnownFlags = 31;
-constexpr uint16_t DefaultRingCount = 60;
+constexpr uint16_t DefaultRingCount = SECONDS_RING_LED_COUNT;
 constexpr uint16_t MaxRingCount = 200;
-constexpr uint16_t DefaultRingOffset = 0;
+constexpr uint16_t DefaultRingOffset = SECONDS_RING_OFFSET;
 constexpr uint16_t DefaultSupplyMa = 2000;
 constexpr uint16_t DefaultReserveMa = 300;
 constexpr uint16_t MaxPowerMa = 60000;
@@ -65,11 +66,24 @@ struct Settings {
 
 static_assert(sizeof(Settings) == 16, "EEPROM extension size changed");
 
-inline Settings factoryDefaults() { return Settings().sealed(); }
+inline Settings factoryDefaults() {
+    Settings result;
+    if (SECONDS_RING_ENABLED)
+        result.flags |= RingEnabled;
+    if (SECONDS_RING_REVERSE)
+        result.flags |= RingReverse;
+    return result.sealed();
+}
 
-inline Settings migrate(uint8_t layout) {
+inline Settings migrate(uint8_t layout, uint8_t legacyRingLeds) {
     (void)layout;
-    return Settings();
+    Settings result;
+    if (legacyRingLeds > 0 && legacyRingLeds <= MaxRingCount) {
+        result.flags |= RingEnabled;
+        result.ringCount = legacyRingLeds;
+        result.ringOffset = legacyRingLeds / 8;
+    }
+    return result;
 }
 
 inline uint8_t canonicalLayout(uint8_t layout) { return layout; }

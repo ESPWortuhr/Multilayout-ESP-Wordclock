@@ -132,7 +132,8 @@ bool migrateSettings() {
     const uint8_t canonical = hardwareSettings::canonicalLayout(G.clockTypeDef);
     const bool changed = !hardware.storedValid() || canonical != G.clockTypeDef;
     if (changed) {
-        hardware = hardwareSettings::migrate(G.clockTypeDef).sealed();
+        hardware = hardwareSettings::migrate(G.clockTypeDef, G.secondsFrameLedCount)
+                       .sealed();
         G.clockTypeDef = canonical;
     }
     return changed;
