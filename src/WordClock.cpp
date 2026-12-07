@@ -64,6 +64,7 @@ RTC_Type RTC;
 #include "Render/ColorStage.h"
 #include "Render/RenderPipeline.h"
 #include "WifiHelper.h"
+#include "WpsButton.h"
 
 SecondsFrame *secondsFrame;
 Led led;
@@ -498,6 +499,66 @@ void ensureWeatherData() {
 // Start setup()
 //------------------------------------------------------------------------------
 
+WpsButton wpsButton;
+bool webServerStarted = false;
+bool waitingForFallback = false;
+uint32_t fallbackSince = 0;
+
+void startWebServer() {
+    if (!webServerStarted) {
+        webSocket.begin();
+        webServerStarted = true;
+    }
+}
+
+void startWpsFallbackPortal() {
+    if (webServerStarted) {
+        webSocket.close();
+        webServerStarted = false;
+    }
+    network.setPortalBlocking(false);
+    network.startConfigPortal();
+}
+
+bool updateWpsDisplay() {
+    static WpsButton::State displayed = WpsButton::State::Idle;
+    const auto state = wpsButton.update();
+    if (state != displayed) {
+        displayed = state;
+        led.clear();
+        if (state == WpsButton::State::Idle) {
+            G.progInit = true;
+            parametersChanged = true;
+        } else {
+            const float hue = state == WpsButton::State::Success  ? 0.33f
+                              : state == WpsButton::State::Failed ? 0.f
+                                                                  : 0.66f;
+            for (uint8_t row = 0; row < usedClockType->rowsWordMatrix();
+                 ++row) {
+                for (uint8_t col = 0; col < usedClockType->colsWordMatrix();
+                     ++col) {
+                    led.setPixel(row, col, HsbColor(hue, 1.f, 0.2f));
+                }
+            }
+            led.show();
+        }
+    }
+
+    if (wpsButton.needsPortal()) {
+        waitingForFallback = true;
+        fallbackSince = millis();
+    }
+    if (waitingForFallback && state == WpsButton::State::Idle) {
+        if (WiFi.status() == WL_CONNECTED || network.portalActive()) {
+            waitingForFallback = false;
+        } else if (millis() - fallbackSince >= 20000) {
+            waitingForFallback = false;
+            startWpsFallbackPortal();
+        }
+    }
+    return state != WpsButton::State::Idle;
+}
+
 void setup() {
     //-------------------------------------
     // Start serial interface if required
@@ -783,6 +844,9 @@ void setup() {
     if (G.bootShowWifi) {
         led.setBitmapSymbol(WLAN100, HsbColor(0.66f, 1.0f, 0.2f));
     }
+    wpsButton.begin(network);
+    network.setPortalBlocking(!(hardware.has(hardwareSettings::WpsEnabled) &&
+                                wpsPinAllowed(hardware.wpsPin)));
     network.setup(G.hostname);
 #if WIFI_VERBOSE
     int strength = network.getQuality();
@@ -826,8 +890,10 @@ void setup() {
 #if WEB_PROTECTED
     webSocket.setAuthorization(WEB_USER, WEB_PASSWORD);
 #endif
-    webSocket.begin();
     webSocket.onEvent(webSocketEvent);
+    if (!network.portalActive()) {
+        startWebServer();
+    }
 
     Serial.println("Websocket started");
 
@@ -944,7 +1010,16 @@ void loop() {
     //------------------------------------------------
     // Websocket
     //------------------------------------------------
-    webSocket.loop();
+    if (!network.portalActive()) {
+        startWebServer();
+    }
+    if (webServerStarted) {
+        webSocket.loop();
+    }
+
+    if (updateWpsDisplay()) {
+        return;
+    }
 
     //------------------------------------------------
     // MQTT

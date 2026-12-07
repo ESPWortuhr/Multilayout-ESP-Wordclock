@@ -3,6 +3,7 @@
 #include "Render/ColorContext.h"        // Colorize
 #include "Transitions/TransitionType.h" // isValidTransitionType()
 #include "WordClock.h"                  // sendMQTTUpdate()
+#include "WpsButton.h"                  // wpsPinAllowed()
 #include <Arduino.h>
 
 const char favicon[] PROGMEM = {
@@ -36,6 +37,7 @@ constexpr size_t EFFECT_PAYLOAD_LENGTH = 27;
 constexpr size_t FIRE_PAYLOAD_LENGTH = 12;
 constexpr size_t BRIGHTNESS_PAYLOAD_LENGTH = 30;
 constexpr size_t COMMAND_PAYLOAD_LENGTH = 3;
+constexpr size_t WPS_PAYLOAD_LENGTH = 9;
 constexpr size_t MQTT_TEXT_START = 11;
 constexpr size_t MQTT_TEXT_FIELDS = 5;
 constexpr size_t MQTT_PAYLOAD_LENGTH =
@@ -502,6 +504,36 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
             G.hardwarePins.speedButton = split(payload, length, 12);
             G.i2cSdaPin = split(payload, length, 15);
             G.i2cSclPin = split(payload, length, 18);
+            break;
+        }
+
+            //------------------------------------------------------------------------------
+
+        case COMMAND_SET_WPS: {
+            if (!requirePayloadLength(length, WPS_PAYLOAD_LENGTH, "WPS")) {
+                break;
+            }
+
+            const uint32_t enabled = split(payload, length, 3);
+            const uint32_t pin = split(payload, length, 6);
+            if (enabled > 1 || pin > UINT8_MAX ||
+                (enabled && !wpsPinAllowed(static_cast<uint8_t>(pin)))) {
+                Serial.printf("Ignoring invalid WPS settings: %lu %lu\n",
+                              static_cast<unsigned long>(enabled),
+                              static_cast<unsigned long>(pin));
+                break;
+            }
+
+            if (enabled) {
+                hardware.flags |= hardwareSettings::WpsEnabled;
+            } else {
+                hardware.flags &= ~hardwareSettings::WpsEnabled;
+            }
+            if (pin != HARDWARE_PIN_DISABLED) {
+                hardware.wpsPin = static_cast<uint8_t>(pin);
+            } else if (hardware.wpsPin == HARDWARE_PIN_DISABLED) {
+                hardware.wpsPin = hardwareSettings::DefaultWpsPin;
+            }
             break;
         }
 
