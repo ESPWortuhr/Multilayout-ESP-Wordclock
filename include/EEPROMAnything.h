@@ -8,10 +8,9 @@ namespace eeprom {
 /*
  * Legacy raw-config storage.
  *
- * The public read()/write() API intentionally remains unchanged for now: the
- * complete global config struct G is persisted byte-for-byte. Future storage
- * work should migrate this to a versioned config format or a packed config
- * struct with explicit migration logic.
+ * The complete global config struct G is persisted byte-for-byte at address
+ * zero. New settings live in a separately versioned record below the
+ * power-cycle byte.
  */
 
 namespace detail {
@@ -125,13 +124,25 @@ template <class T> int readAnything(int ee, T &value) {
 
 void write() {
     writeAnything(0, G);
+    writeAnything(hardwareSettings::StorageAddress, hardware.sealed());
     EEPROM.commit();
+}
+
+bool migrateSettings() {
+    const uint8_t canonical = hardwareSettings::canonicalLayout(G.clockTypeDef);
+    const bool changed = !hardware.storedValid() || canonical != G.clockTypeDef;
+    if (changed) {
+        hardware = hardwareSettings::migrate(G.clockTypeDef).sealed();
+        G.clockTypeDef = canonical;
+    }
+    return changed;
 }
 
 //------------------------------------------------------------------------------
 
 void read() {
     readAnything(0, G);
+    readAnything(hardwareSettings::StorageAddress, hardware);
 
 #if GENERAL_VERBOSE
     detail::printConfig();

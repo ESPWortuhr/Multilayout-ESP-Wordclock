@@ -1,5 +1,6 @@
 #pragma once
 #include "Arduino.h"
+#include "HardwareSettings.h"
 #include "NumberFont.h"
 #include "version.gen.h"
 #include <NeoPixelBus.h> // HsbColor
@@ -305,6 +306,7 @@ struct GLOBAL {
     uint8_t minuteLedCount;
 };
 extern GLOBAL G;
+extern hardwareSettings::Settings hardware;
 
 // Brightness related variables
 extern float ledGain;
