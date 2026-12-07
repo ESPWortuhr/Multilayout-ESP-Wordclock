@@ -33,3 +33,5 @@ jobs:
         pip install --upgrade platformio
     - name: Run PlatformIO
       run: pio run
+    - name: Validate installer firmware package
+      run: python docs/install/package_esp32.py

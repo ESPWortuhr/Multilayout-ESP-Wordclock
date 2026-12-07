@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ESP Wordclock – Webinstaller</title>
+  <script type="module" src="https://unpkg.com/esp-web-tools@10.1.0/dist/web/install-button.js" integrity="sha384-KNZyMDjvJcDrtg+1A2eSQzBj/eyUxAayaV95JwH3R5M+NRvMYykZH2zjzh5XzMQt" crossorigin="anonymous"></script>
+  <style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#eaf3ff;background:#080e19}*{box-sizing:border-box}body{margin:0;padding:clamp(16px,5vw,48px);background:radial-gradient(ellipse at top,#16334b,transparent 65%);min-height:100vh}main{max-width:760px;margin:auto}header{display:flex;align-items:center;gap:18px;margin:20px 0 32px}.logo{display:grid;grid-template-columns:repeat(5,8px);gap:5px;padding:15px;border:1px solid #36536a;border-radius:18px;background:#111e30}.logo i{width:8px;height:8px;border-radius:2px;background:#294052}.logo i:nth-child(3n),.logo i:nth-child(5n){background:#5eead4;box-shadow:0 0 8px #5eead466}h1{font-size:clamp(24px,5vw,38px);margin:0;letter-spacing:-1px}p{line-height:1.6;color:#b5c6da}.eyebrow{font-size:11px;letter-spacing:3px;color:#5eead4;font-weight:700}.panel{background:#111c2c;border:1px solid #2b4258;border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 20px 60px #0004;margin-bottom:20px}small{color:#a8bbd1}a{color:#80d9f4}button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:15px 24px;background:#5eead4;color:#09202a;width:100%}esp-web-install-button{display:block;margin:20px 0}details{border-top:1px solid #30465c;padding:16px 0}summary{cursor:pointer;font-weight:600}#status{border-left:3px solid #5eead4;padding-left:12px}.downloads a{display:block;padding:8px 0}footer{font-size:13px;color:#a8bbd1;text-align:center} [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><div class="eyebrow">FIRMWARE CENTER</div><h1>ESP Wordclock</h1><small>Multilayout · USB Webinstaller</small></div></header>
+<section class="panel"><div class="eyebrow">FIRMWARE <span id="version">…</span></div><h2>Installiere deine Wortuhr</h2><p>Verbinde einen klassischen ESP32 (NodeMCU / DevKit) per USB-Datenkabel. Für ESP8266 und ESP32-C3 gibt es die Firmware auf der Release-Seite.</p>
+    <p id="status" role="status">Firmware-Paket wird geprüft …</p>
+    <div id="installer" hidden>
+      <esp-web-install-button manifest="./manifest.json"><button slot="activate">USB verbinden &amp; installieren</button><span slot="unsupported">Bitte Chrome oder Edge am Computer verwenden.</span><span slot="not-allowed">USB-Zugriff nicht verfügbar.</span></esp-web-install-button>
+    </div>
+    <small>Nur in einem kompatiblen Chromium-Browser über HTTPS oder localhost. Lass beim normalen Update „Erase device“ ausgeschaltet. Eine vollständige Löschung entfernt WLAN-Daten und Uhr-Einstellungen.</small>
+  </section>
+  <section class="panel"><h2>Firmware-Downloads</h2><div id="downloads" class="downloads"></div><details><summary>Verbindungsprobleme? BOOT / RESET</summary><p>USB trennen, BOOT gedrückt halten, USB wieder anschließen und BOOT loslassen. Danach erneut verbinden. Alternativ BOOT halten, EN kurz drücken und BOOT loslassen. Serielle Monitore schließen.</p></details><details><summary>Browser und Sicherheit</summary><p>Chrome oder Edge am Computer verwenden. Einstellungen vor dem Flashen sichern.</p></details></section><footer><a href="https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock">GitHub · Quellcode</a></footer>
+</main>
+<script>
+const board = { family: "ESP32", directory: "./", bootOffset: 0x1000 };
+const status = document.getElementById("status");
+const installer = document.getElementById("installer");
+const downloads = document.getElementById("downloads");
+const version = document.getElementById("version");
+
+async function loadBoard({ family, directory, bootOffset }) {
+  const manifestPath = directory + "manifest.json";
+  const offsets = {
+    "bootloader.bin": bootOffset, "partitions.bin": 0x8000,
+    "boot_app0.bin": 0xE000, "firmware.bin": 0x10000
+  };
+  try {
+    const response = await fetch(manifestPath, { cache: "no-store" });
+    if (!response.ok) throw new Error("Manifest nicht verfügbar");
+    const manifest = await response.json();
+    const build = manifest.builds?.[0];
+    const parts = build?.parts;
+    if (manifest.builds?.length !== 1 || build.chipFamily !== family ||
+        typeof manifest.version !== "string" || !Array.isArray(parts) ||
+        parts.length !== Object.keys(offsets).length ||
+        new Set(parts.map(part => part.path)).size !== parts.length ||
+        parts.some(part => !Object.hasOwn(offsets, part.path) || offsets[part.path] !== part.offset)) {
+      throw new Error("Firmware und Flash-Adressen passen nicht zum Modell");
+    }
+    await Promise.all(parts.map(async part => {
+      const file = await fetch(directory + part.path, { method: "HEAD" });
+      if (!file.ok) throw new Error("Firmware-Datei fehlt: " + part.path);
+    }));
+    version.textContent = "v" + manifest.version;
+    for (const part of parts) {
+      const link = document.createElement("a");
+      link.href = directory + part.path;
+      link.download = "";
+      link.textContent = family + " · " + part.path;
+      downloads.appendChild(link);
+    }
+    status.textContent = family + "-Firmware verfügbar.";
+    installer.hidden = false;
+  } catch (error) {
+    status.textContent = "Installation gesperrt: " + error.message;
+  }
+}
+
+loadBoard(board);
+</script>
+</body>
+</html>
