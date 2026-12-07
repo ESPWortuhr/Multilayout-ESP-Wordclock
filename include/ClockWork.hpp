@@ -270,6 +270,7 @@ void ClockWork::reallocateSecondsFrame() {
 void ClockWork::initLedStrip(uint8_t num) {
     NeoMultiFeature::setColortype(num);
     const uint16_t ledCount = usedClockType->numPixelsOnStrip();
+    physicalLedCount = ledCount;
 
     if (activeLedPin != G.hardwarePins.led || activeLedColorType != num ||
         activeLedCount != ledCount) {
@@ -317,6 +318,18 @@ void ClockWork::initLedStrip(uint8_t num) {
 
 uint32_t ClockWork::num32BitWithOnesAccordingToColumns() {
     return (1U << usedClockType->colsWordMatrix()) - 1;
+}
+
+//------------------------------------------------------------------------------
+
+void fillPowerValues(JsonDocument &doc) {
+    doc["command"] = "power";
+    doc["limit"] = hardware.has(hardwareSettings::PowerEnabled);
+    doc["supply"] = hardware.supplyMa;
+    doc["reserve"] = hardware.reserveMa;
+    doc["ledMa"] = estimatedLedMa;
+    doc["limiting"] = powerLimiting;
+    doc["recovering"] = powerRecovering;
 }
 
 //------------------------------------------------------------------------------
@@ -1597,7 +1610,7 @@ void ClockWork::loop(struct tm &tm) {
     }
 
     case COMMAND_REQUEST_CONFIG_VALUES: {
-        DynamicJsonDocument config(1280);
+        DynamicJsonDocument config(1408);
         config["command"] = "config";
         config["ssid"] = network.getSSID();
         config["timeserver"] = G.timeserver;
@@ -1664,6 +1677,9 @@ void ClockWork::loop(struct tm &tm) {
         config["numOfRows"] = usedClockType->rowsWordMatrix();
         config["fireCooling"] = G.fireCooling;
         config["fireSparking"] = G.fireSparking;
+        config["powerLimit"] = hardware.has(hardwareSettings::PowerEnabled);
+        config["powerSupplyMa"] = hardware.supplyMa;
+        config["powerReserveMa"] = hardware.reserveMa;
 
         sendJsonToClient(G.client_nr, config);
         break;
@@ -1683,6 +1699,13 @@ void ClockWork::loop(struct tm &tm) {
             config[string2Send] = dateString;
         }
 
+        sendJsonToClient(G.client_nr, config);
+        break;
+    }
+
+    case COMMAND_REQUEST_POWER: {
+        DynamicJsonDocument config(256);
+        fillPowerValues(config);
         sendJsonToClient(G.client_nr, config);
         break;
     }
@@ -1892,6 +1915,17 @@ void ClockWork::loop(struct tm &tm) {
         reallocateSecondsFrame();
 
         parametersChanged = true;
+        break;
+    }
+
+    case COMMAND_SET_POWER_LIMIT: {
+        if (G.param1) {
+            eeprom::write();
+            Serial.printf("Power limit: %s, supply %u mA, reserve %u mA\n",
+                          hardware.has(hardwareSettings::PowerEnabled) ? "on"
+                                                                       : "off",
+                          hardware.supplyMa, hardware.reserveMa);
+        }
         break;
     }
 
