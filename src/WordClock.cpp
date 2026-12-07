@@ -113,8 +113,11 @@ constexpr uint8_t MAX_HARDWARE_PIN = 39;
 #endif
 } // namespace
 
-static_assert(sizeof(G) < EEPROM_SIZE,
-              "Configuration data is too large for reserved EEPROM storage");
+static_assert(sizeof(G) <= hardwareSettings::StorageAddress,
+              "Legacy configuration overlaps the hardware settings");
+static_assert(hardwareSettings::StorageAddress + sizeof(hardware) <=
+                  POWER_CYCLE_COUNT_ADDRESS,
+              "Hardware settings overlap the power cycle counter");
 
 uint16_t powerCycleCount = 0; // Variable to store power cycle count
 
@@ -512,6 +515,7 @@ void setup() {
 
     EEPROM.begin(EEPROM_SIZE);
     eeprom::read();
+    const bool settingsMigrated = eeprom::migrateSettings();
     ensureHardwarePins();
     ensureI2CPins();
     ensureTimezone();
@@ -562,6 +566,7 @@ void setup() {
         }
         EEPROM.commit();
 
+        hardware = hardwareSettings::factoryDefaults();
         G.sernr = SERNR;
         G.prog = COMMAND_MODE_WORD_CLOCK;
         G.param1 = 0;
@@ -679,6 +684,9 @@ void setup() {
 
         eeprom::write();
         Serial.println("EEPROM written");
+    } else if (settingsMigrated) {
+        eeprom::write();
+        Serial.println("Hardware settings migrated");
     }
 
     ensureWeatherData();

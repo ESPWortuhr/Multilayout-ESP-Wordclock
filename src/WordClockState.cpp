@@ -7,6 +7,7 @@
 // includes the header links against the same objects.
 
 GLOBAL G = {};
+hardwareSettings::Settings hardware;
 
 // Brightness related variables
 float ledGain = DEFAULT_BRIGHTNESS;
