@@ -6,7 +6,11 @@
 //--------------------------------------------------------------------------
 // PIN Configuration
 //--------------------------------------------------------------------------
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
+#define LED_PIN 4
+#else
 #define LED_PIN 3 // Use direct pin number (ESP8266 currently unsupported)
+#endif
 // Use GPIO 0-39, or 255 to disable an individual hardware button.
 #define POWER_BUTTON_PIN 255
 #define MODE_BUTTON_PIN 255
