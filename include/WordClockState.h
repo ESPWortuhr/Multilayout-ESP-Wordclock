@@ -287,7 +287,6 @@ struct GLOBAL {
     uint8_t transitionType;
     uint8_t transitionDuration;
     uint8_t colorize;
-    uint8_t transitionDemo;
 
     bool bootLedBlink;
     bool bootLedSweep;
@@ -443,6 +442,9 @@ enum CommandWords : uint8_t {
     COMMAND_REQUEST_MQTT_VALUES = 205,
     COMMAND_REQUEST_BIRTHDAYS = 206,
     COMMAND_REQUEST_I2C_SCAN = 207,
+
+    COMMAND_TRANSITION_PREVIEW = 230,
+    COMMAND_TRANSITION_TIME_CYCLE = 231,
 
     PLACEHOLDER_MAX_REQUEST = 255,
 };

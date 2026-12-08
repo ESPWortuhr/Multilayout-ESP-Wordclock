@@ -110,9 +110,10 @@ let TRANSLATION_RU = {
 				"medium": "средняя",
 				"long": "длинная"
 			},
-			"demo": {
-				"label": "Демо"
-			}
+			"time-cycle": {
+				"label": "Показать все времена"
+			},
+			"preview": "Предпросмотр"
 		},
 		"settings": {
 			"h2": "Настройки",

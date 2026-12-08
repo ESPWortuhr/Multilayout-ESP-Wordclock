@@ -126,13 +126,11 @@ void RenderPipeline::scheduleType(struct tm &tm) {
 //------------------------------------------------------------------------------
 
 bool RenderPipeline::transitionSettingsChanged() {
-    if ((m_type == m_lastType) && (G.transitionDuration == m_lastDuration) &&
-        (G.transitionDemo == m_lastDemo)) {
+    if ((m_type == m_lastType) && (G.transitionDuration == m_lastDuration)) {
         return false;
     }
     m_lastType = m_type;
     m_lastDuration = G.transitionDuration;
-    m_lastDemo = G.transitionDemo;
     return true;
 }
 
@@ -257,38 +255,8 @@ void RenderPipeline::applyDisplayAction(const DisplayAction &action,
 
 //------------------------------------------------------------------------------
 
-void RenderPipeline::demoMode(uint8_t &_hour, uint8_t &_minute,
-                              uint8_t _second) {
-    static uint8_t test_second = _second;
-    static uint8_t test_minute = _minute;
-    static uint8_t test_hour = _hour;
-
-    if (!G.transitionDemo) {
-        return;
-    }
-
-    // Increment every other second, but only once the animation is done.
-    const bool idle = (m_transition == nullptr) || m_transition->isIdle();
-    if (idle && ((_second % 2) == 0) && (test_second != _second)) {
-        if (usedClockType != nullptr) {
-            if (usedClockType->hasOnlyQuarterLayout()) {
-                test_minute += 15;
-            } else if (usedClockType->has60MinuteLayout()) {
-                test_minute += 1;
-            } else {
-                test_minute += 5;
-            }
-        }
-        if (test_minute >= 60) {
-            test_minute %= 60;
-            test_hour = (test_hour + 1) % 24;
-        }
-        Serial.printf("Demo time: %02d:%02d\n", test_hour, test_minute);
-    }
-
-    _hour = test_hour;
-    _minute = test_minute;
-    test_second = _second;
+bool RenderPipeline::transitionRunning() const {
+    return (m_transition != nullptr) && !m_transition->isIdle();
 }
 
 //------------------------------------------------------------------------------

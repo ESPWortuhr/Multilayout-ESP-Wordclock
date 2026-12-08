@@ -178,6 +178,13 @@ public:
 
     virtual bool hasOnlyQuarterLayout() { return false; }
 
+    uint8_t minuteStep() {
+        if (hasOnlyQuarterLayout()) {
+            return 15;
+        }
+        return has60MinuteLayout() ? 1 : 5;
+    }
+
     virtual bool hasWeatherLayout() { return false; }
 
     virtual bool hasSecondsFrame() {

@@ -110,9 +110,10 @@ let TRANSLATION_HU = {
 				"medium": "Közepes",
 				"long": "Hosszú"
 			},
-			"demo": {
-				"label": "Bemutató"
-			}
+			"time-cycle": {
+				"label": "Összes időpont végigjátszása"
+			},
+			"preview": "Előnézet"
 		},
 		"settings": {
 			"h2": "Beállítások",

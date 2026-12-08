@@ -29,7 +29,7 @@ let autoBrightPeak = 750;
 let transitionType = 0;
 let transitionDuration = 1;
 let colorize = 1;
-let transitionDemo = false;
+let transitionTimeCycle = false;
 
 const CMD = {
 	// Modes
@@ -85,7 +85,11 @@ const CMD = {
 	REQ_TRANSITION: 204,
 	REQ_MQTT_VALUES: 205,
 	REQ_BIRTHDAYS: 206,
-	REQ_I2C_SCAN: 207
+	REQ_I2C_SCAN: 207,
+
+	// Actions
+	TRANSITION_PREVIEW: 230,
+	TRANSITION_TIME_CYCLE: 231
 };
 
 /**
@@ -168,7 +172,7 @@ function initConfigValues() {
 	transitionType = 0;
 	transitionDuration = 1;
 	colorize = 1;
-	transitionDemo = false;
+	transitionTimeCycle = false;
 }
 
 function debugMessage(debugMessage, someObject) {
@@ -477,7 +481,7 @@ function initWebsocket() {
 			case "transition":
 				transitionType = data.transitionType;
 				transitionDuration = data.transitionDuration;
-				transitionDemo = data.transitionDemo;
+				transitionTimeCycle = data.transitionTimeCycle;
 				colorize = data.colorize;
 				setElementsForFunctionsMenu();
 				break;
@@ -706,8 +710,8 @@ function setElementsForFunctionsMenu() {
 	if (colorizeModeEl) colorizeModeEl.value = colorize;
 	applyColorizeMode();
 
-	const transitionDemoEl = document.getElementById("transition-demo");
-	if (transitionDemoEl) transitionDemoEl.checked = transitionDemo;
+	const transitionTimeCycleEl = document.getElementById("transition-time-cycle");
+	if (transitionTimeCycleEl) transitionTimeCycleEl.checked = transitionTimeCycle;
 }
 
 function updateManualTimeInput() {
@@ -1150,16 +1154,26 @@ document.addEventListener("DOMContentLoaded", function() {
 		});
 	});
 
-	["transition-types", "transition-duration", "transition-demo"].forEach(id => {
+	["transition-types", "transition-duration"].forEach(id => {
 		document.getElementById(id).addEventListener("change", function() {
 			transitionType = document.getElementById("transition-types").value;
 			transitionDuration = document.getElementById("transition-duration").value;
-			transitionDemo = document.getElementById("transition-demo").checked;
 
-			sendCmd(CMD.MODE_TRANSITION, nstr(transitionType) + nstr(transitionDuration) + nstr(transitionDemo ? 1 : 0));
+			sendCmd(CMD.MODE_TRANSITION, nstr(transitionType) + nstr(transitionDuration));
 			debugMessage(`Transition${debugMessageReconfigured}`);
 			setElementsForFunctionsMenu();
 		});
+	});
+
+	document.getElementById("transition-time-cycle").addEventListener("change", function() {
+		transitionTimeCycle = this.checked;
+		sendCmd(CMD.TRANSITION_TIME_CYCLE, nstr(transitionTimeCycle ? 1 : 0));
+		debugMessage(`Transition time cycle${debugMessageReconfigured}`);
+	});
+
+	document.getElementById("transition-preview-button").addEventListener("click", function() {
+		sendCmd(CMD.TRANSITION_PREVIEW);
+		debugMessage("Transition preview");
 	});
 
 	const initValsBtn = document.getElementById("initial-values-button");
