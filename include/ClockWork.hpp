@@ -390,7 +390,7 @@ void fillTransitionValues(JsonDocument &config) {
     config["command"] = "transition";
     config["transitionType"] = G.transitionType;
     config["transitionDuration"] = G.transitionDuration;
-    config["transitionDemo"] = G.transitionDemo;
+    config["transitionTimeCycle"] = transitionPreview.timeCycle();
     config["colorize"] = G.colorize;
 }
 
@@ -1513,8 +1513,11 @@ void ClockWork::loop(struct tm &tm) {
     previousMillis = currentMillis;
     loopHardwareButtons();
 
-    // Faster runtime for demo
-    renderPipeline.demoMode(_hour, _minute, _second);
+    if (usedClockType != nullptr) {
+        transitionPreview.apply(
+            _hour, _minute, _second, usedClockType->minuteStep(),
+            renderPipeline.transitionRunning(), currentMillis);
+    }
 
     //------------------------------------------------
     // Seconds and LDR Routine
@@ -1719,6 +1722,17 @@ void ClockWork::loop(struct tm &tm) {
         DynamicJsonDocument config(256);
         fillTransitionValues(config);
         sendJsonToClient(G.client_nr, config);
+        break;
+    }
+
+    case COMMAND_TRANSITION_PREVIEW: {
+        transitionPreview.playOnce(millis());
+        break;
+    }
+
+    case COMMAND_TRANSITION_TIME_CYCLE: {
+        transitionPreview.setTimeCycle(G.param1 != 0);
+        webStateChanged = true;
         break;
     }
 

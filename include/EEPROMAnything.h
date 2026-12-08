@@ -68,7 +68,6 @@ void printConfig() {
     Serial.printf("transitionDuration    : %u\n", G.transitionDuration);
     Serial.printf("transitionType    : %u\n", G.transitionType);
     Serial.printf("colorize    : %u\n", G.colorize);
-    Serial.printf("transitionDemo    : %u\n", G.transitionDemo);
 
     Serial.printf("bootLedBlink    : %u\n", G.bootLedBlink);
     Serial.printf("bootLedSweep    : %u\n", G.bootLedSweep);

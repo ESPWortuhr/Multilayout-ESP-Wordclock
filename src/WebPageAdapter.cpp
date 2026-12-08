@@ -271,7 +271,13 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
                               static_cast<unsigned long>(transitionType));
             }
             G.transitionDuration = split(payload, length, 6);
-            G.transitionDemo = split(payload, length, 9);
+            break;
+        }
+
+            //------------------------------------------------------------------------------
+
+        case COMMAND_TRANSITION_TIME_CYCLE: {
+            G.param1 = split(payload, length, 3) ? 1 : 0;
             break;
         }
 

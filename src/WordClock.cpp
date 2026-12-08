@@ -63,12 +63,14 @@ RTC_Type RTC;
 #include "PortalSettings.h"
 #include "Render/ColorStage.h"
 #include "Render/RenderPipeline.h"
+#include "Transitions/TransitionPreview.h"
 #include "WifiHelper.h"
 
 SecondsFrame *secondsFrame;
 Led led;
 ColorStage colorStage;
 RenderPipeline renderPipeline;
+TransitionPreview transitionPreview;
 ClockWork clockWork;
 Mqtt mqtt(clockWork);
 Network network;
@@ -652,7 +654,6 @@ void setup() {
         G.transitionType = 0; // Transition::NO_TRANSITION;
         G.transitionDuration = 2;
         G.colorize = 0;
-        G.transitionDemo = false;
 
         for (uint8_t i = 0; i < MAX_BIRTHDAY_COUNT; i++) {
             G.birthday[i].day = 0;

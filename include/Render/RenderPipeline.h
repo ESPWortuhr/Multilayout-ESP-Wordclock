@@ -28,7 +28,7 @@ public:
     //--------------------------------------------------------------------------
 
     void loop(struct tm &tm);
-    void demoMode(uint8_t &hour, uint8_t &minute, uint8_t second);
+    bool transitionRunning() const;
 
 private:
     bool geometryMatchesClockType() const;
@@ -70,7 +70,6 @@ private:
     uint8_t m_lastMinute = 100;
     bool m_minuteChanged = false;
     Transition_t m_lastType = NO_TRANSITION;
-    uint8_t m_lastDemo = 0;
     uint8_t m_lastDuration = 0;
 };
 

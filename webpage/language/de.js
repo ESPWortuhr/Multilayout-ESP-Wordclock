@@ -110,9 +110,10 @@ let TRANSLATION_DE_DE = {
 				"medium": "mittel",
 				"long": "lang"
 			},
-			"demo": {
-				"label": "Demo"
-			}
+			"time-cycle": {
+				"label": "Alle Uhrzeiten durchlaufen"
+			},
+			"preview": "Vorschau"
 		},
 		"settings": {
 			"h2": "Einstellungen",
