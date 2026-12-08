@@ -101,7 +101,8 @@ let TRANSLATION_EN_US = {
 				"balls": "Balls",
 				"firework": "Firework",
 				"snake": "Snake",
-				"random": "Random"
+				"random": "Random",
+				"rotation": "In sequence"
 			},
 			"duration": {
 				"label": "Duration",

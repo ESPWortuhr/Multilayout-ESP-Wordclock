@@ -101,7 +101,8 @@ let TRANSLATION_NL = {
 				"balls": "Ballen",
 				"firework": "Vuurwerk",
 				"snake": "Slang",
-				"random": "Willekeurig"
+				"random": "Willekeurig",
+				"rotation": "Op volgorde"
 			},
 			"duration": {
 				"label": "Duur",

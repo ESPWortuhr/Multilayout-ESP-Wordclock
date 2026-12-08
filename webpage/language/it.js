@@ -101,7 +101,8 @@ let TRANSLATION_IT = {
 				"balls": "Palle",
 				"firework": "Fuoco d'artificio",
 				"snake": "Serpente",
-				"random": "Casuale"
+				"random": "Casuale",
+				"rotation": "In sequenza"
 			},
 			"duration": {
 				"label": "Lasso di tempo",
