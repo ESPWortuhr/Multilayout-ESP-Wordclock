@@ -75,10 +75,6 @@ env["ENV"]["PIO_WEBPAGE_TEMP"] = for_grunt(os.path.join(build_dir, "webpage"))
 
 env.Prepend(CPPPATH=[build_dir])
 
-legacy = os.path.join("include", "WebPageContent.gen.inc")
-if os.path.exists(legacy):
-    os.remove(legacy)
-
 grunt_build = env.Command(
     target=web_page_content,
     source="Gruntfile.js",

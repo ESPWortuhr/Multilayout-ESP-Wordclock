@@ -5,15 +5,6 @@
 
 namespace eeprom {
 
-/*
- * Legacy raw-config storage.
- *
- * The public read()/write() API intentionally remains unchanged for now: the
- * complete global config struct G is persisted byte-for-byte. Future storage
- * work should migrate this to a versioned config format or a packed config
- * struct with explicit migration logic.
- */
-
 namespace detail {
 
 template <size_t sourceSize>
