@@ -1,6 +1,7 @@
 #include "Modes/ModeEffects.h"
 
 #include "support/check.h"
+#include <math.h>
 
 GLOBAL G;
 
@@ -151,6 +152,131 @@ void checkOversizedGeometryIsClamped() {
           "a geometry beyond the buffers is clamped to them");
 }
 
+HsbColor colorTemperature(uint16_t kelvin, float brightness) {
+    const float t = kelvin / 100.f;
+    float red = 255.f;
+    float green;
+    float blue;
+
+    if (t <= 66.f) {
+        green = 99.4708025861f * logf(t) - 161.1195681661f;
+    } else {
+        red = 329.698727446f * powf(t - 60.f, -0.1332047592f);
+        green = 288.1221695283f * powf(t - 60.f, -0.0755148492f);
+    }
+
+    if (t >= 66.f) {
+        blue = 255.f;
+    } else if (t <= 19.f) {
+        blue = 0.f;
+    } else {
+        blue = 138.5177312231f * logf(t - 10.f) - 305.0447927307f;
+    }
+
+    const float r = fminf(fmaxf(red, 0.f), 255.f) / 255.f;
+    const float g = fminf(fmaxf(green, 0.f), 255.f) / 255.f;
+    const float b = fminf(fmaxf(blue, 0.f), 255.f) / 255.f;
+    const float maximum = fmaxf(r, fmaxf(g, b));
+    const float delta = maximum - fminf(r, fminf(g, b));
+
+    float hue = 0.f;
+    if (delta > 0.f) {
+        if (maximum == r) {
+            hue = (g - b) / delta;
+        } else if (maximum == g) {
+            hue = (b - r) / delta + 2.f;
+        } else {
+            hue = (r - g) / delta + 4.f;
+        }
+        hue = hue < 0.f ? hue / 6.f + 1.f : hue / 6.f;
+    }
+
+    return HsbColor(hue, maximum > 0.f ? delta / maximum : 0.f, brightness);
+}
+
+void checkColorTemperature() {
+    const HsbColor warm = colorTemperature(2700, 1.f);
+    const HsbColor daylight = colorTemperature(6500, 1.f);
+    check(warm.H > 0.05f && warm.H < 0.12f, "2700 K is a warm orange white");
+    check(warm.S > 0.4f && warm.S < 0.8f, "2700 K is clearly tinted");
+    check(daylight.S < 0.05f, "6500 K is close to neutral white");
+
+    bool matches = true;
+    for (uint16_t warmth = 0; warmth <= 255; warmth++) {
+        const uint16_t kelvin = static_cast<uint16_t>(
+            StarfieldEffect::WARM_KELVIN +
+            (StarfieldEffect::COOL_KELVIN - StarfieldEffect::WARM_KELVIN) *
+                warmth / 255u);
+        const HsbColor exact = colorTemperature(kelvin, 1.f);
+        const HsbColor table =
+            StarfieldEffect::white(static_cast<uint8_t>(warmth), 1.f);
+        matches = matches && fabsf(table.S - exact.S) < 0.02f &&
+                  (exact.S < 0.05f || fabsf(table.H - exact.H) < 0.02f);
+    }
+    check(matches, "the white table follows the colour temperature curve");
+}
+
+void checkStarfieldLooksLikeStars() {
+    const HsbColor warmest = StarfieldEffect::white(0, 1.f);
+    const uint8_t geometries[][2] = {{8, 8}, {10, 11}, {22, 18}};
+    char message[96];
+
+    for (const auto &geometry : geometries) {
+        StarfieldEffect effect;
+        EffectState state;
+        start(effect, state, geometry[0], geometry[1]);
+
+        bool white = true;
+        bool belowMax = true;
+        uint32_t litCells = 0;
+        uint32_t samples = 0;
+        float dimmest = 1.f;
+        float brightest = 0.f;
+
+        for (uint16_t frame = 0; frame < 2000; frame++) {
+            advance(effect, state, 0.6f);
+            if (frame < 300) {
+                continue;
+            }
+            for (uint8_t row = 0; row < state.rows; row++) {
+                for (uint8_t col = 0; col < state.cols; col++) {
+                    const HsbColor c =
+                        effect.color(state, row, col, settingsAt(0.6f));
+                    samples++;
+                    if (c.B <= 0.f) {
+                        continue;
+                    }
+                    litCells++;
+                    white = white && c.S <= warmest.S + 1e-3f &&
+                            (c.S < 0.05f || (c.H > 0.03f && c.H < 0.14f));
+                    belowMax = belowMax && c.B <= 0.6f + 1e-5f;
+                    dimmest = c.B < dimmest ? c.B : dimmest;
+                    brightest = c.B > brightest ? c.B : brightest;
+                }
+            }
+        }
+
+        const float litShare = static_cast<float>(litCells) / samples;
+        snprintf(message, sizeof message,
+                 "starfield %ux%u: every star is a white between %u and %u K",
+                 geometry[0], geometry[1], StarfieldEffect::WARM_KELVIN,
+                 StarfieldEffect::COOL_KELVIN);
+        check(white, message);
+        snprintf(message, sizeof message,
+                 "starfield %ux%u: no star exceeds the set brightness",
+                 geometry[0], geometry[1]);
+        check(belowMax, message);
+        snprintf(message, sizeof message,
+                 "starfield %ux%u: star brightness spreads from dim to bright",
+                 geometry[0], geometry[1]);
+        check(dimmest < 0.05f && brightest > 0.45f, message);
+        snprintf(message, sizeof message,
+                 "starfield %ux%u: about a tenth of the front is lit (%.3f)",
+                 geometry[0], geometry[1], litShare);
+        check(litShare > 0.05f && litShare < 0.15f, message);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -159,5 +285,7 @@ int main() {
     checkZeroBrightnessIsDark();
     checkEffectsMove();
     checkOversizedGeometryIsClamped();
+    checkColorTemperature();
+    checkStarfieldLooksLikeStars();
     return report("mode effects");
 }

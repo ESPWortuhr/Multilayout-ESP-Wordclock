@@ -16,27 +16,28 @@ public:
 
         for (uint8_t col = 0; col < state.cols; col++) {
             for (uint8_t cell = 0; cell < rows; cell++) {
-                state.cell[cell][col] =
-                    cool(state.cell[cell][col], random(cooling));
+                state.data.fire.heat[cell][col] =
+                    cool(state.data.fire.heat[cell][col], random(cooling));
             }
 
             for (uint8_t cell = rows - 1; cell >= 2; cell--) {
-                const uint16_t below =
-                    state.cell[cell - 1][col] + 2u * state.cell[cell - 2][col];
-                state.cell[cell][col] = static_cast<uint8_t>(below / 3u);
+                const uint16_t below = state.data.fire.heat[cell - 1][col] +
+                                       2u * state.data.fire.heat[cell - 2][col];
+                state.data.fire.heat[cell][col] =
+                    static_cast<uint8_t>(below / 3u);
             }
 
             if (random(256) < settings.fireSparking) {
                 const uint8_t cell = static_cast<uint8_t>(random(sparkRows));
-                state.cell[cell][col] =
-                    ignite(state.cell[cell][col], random(160, 256));
+                state.data.fire.heat[cell][col] =
+                    ignite(state.data.fire.heat[cell][col], random(160, 256));
             }
         }
     }
 
     HsbColor color(const EffectState &state, uint8_t row, uint8_t col,
                    const EffectSettings &settings) const override {
-        const uint8_t heat = state.cell[state.rows - 1 - row][col];
+        const uint8_t heat = state.data.fire.heat[state.rows - 1 - row][col];
         const float yellow = 60.f / 360.f;
         const float brightness = settings.brightness;
 

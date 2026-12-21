@@ -13,23 +13,50 @@ struct EffectSettings {
     uint8_t fireSparking;
 };
 
+constexpr uint8_t MAX_STARS = 48;
+
+struct FireState {
+    uint8_t heat[MAX_ROW_SIZE][MAX_COL_SIZE];
+};
+
+struct MatrixState {
+    uint8_t trail[MAX_ROW_SIZE][MAX_COL_SIZE];
+    int8_t head[MAX_COL_SIZE];
+    uint8_t pace[MAX_COL_SIZE];
+    uint8_t wait[MAX_COL_SIZE];
+};
+
+struct Star {
+    uint8_t row;
+    uint8_t col;
+    uint8_t level;
+    uint8_t peak;
+    uint8_t warmth;
+    uint8_t speed;
+    bool rising;
+};
+
+struct StarfieldState {
+    Star stars[MAX_STARS];
+};
+
+union EffectData {
+    FireState fire;
+    MatrixState matrix;
+    StarfieldState starfield;
+};
+
 struct EffectState {
     uint8_t rows = 0;
     uint8_t cols = 0;
     uint32_t frame = 0;
-    uint8_t cell[MAX_ROW_SIZE][MAX_COL_SIZE];
-    int8_t head[MAX_COL_SIZE];
-    uint8_t pace[MAX_COL_SIZE];
-    uint8_t wait[MAX_COL_SIZE];
+    EffectData data;
 
     void reset(uint8_t newRows, uint8_t newCols) {
         rows = newRows > MAX_ROW_SIZE ? MAX_ROW_SIZE : newRows;
         cols = newCols > MAX_COL_SIZE ? MAX_COL_SIZE : newCols;
         frame = 0;
-        memset(cell, 0, sizeof(cell));
-        memset(head, 0, sizeof(head));
-        memset(pace, 0, sizeof(pace));
-        memset(wait, 0, sizeof(wait));
+        memset(&data, 0, sizeof(data));
     }
 };
 
