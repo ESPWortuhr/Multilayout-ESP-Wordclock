@@ -11,6 +11,7 @@
 
 #define PROGMEM
 #define pgm_read_byte(addr) (*reinterpret_cast<const uint8_t *>(addr))
+#define pgm_read_word(addr) (*reinterpret_cast<const uint16_t *>(addr))
 #define F(x) (x)
 
 inline unsigned long millis() {

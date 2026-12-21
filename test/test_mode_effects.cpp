@@ -277,6 +277,129 @@ void checkStarfieldLooksLikeStars() {
     }
 }
 
+float referencePlasmaHue(const EffectState &state, uint32_t frame, uint8_t row,
+                         uint8_t col) {
+    const float t = frame * 0.08f;
+    const float x = normalizedCol(state, col);
+    const float y = normalizedRow(state, row);
+    const float dx = x - 5.5f + 3.f * sinf(t * 0.37f);
+    const float dy = y - 5.f + 3.f * cosf(t * 0.29f);
+    const float value = sinf(x * 0.55f + t) + sinf(y * 0.45f - t * 1.3f) +
+                        sinf((x + y) * 0.32f + t * 0.7f) +
+                        sinf(sqrtf(dx * dx + dy * dy) * 0.7f - t * 1.1f);
+    return unitPhase(value / 8.f + t * 0.02f);
+}
+
+HsbColor referenceAurora(const EffectState &state, uint32_t frame, uint8_t row,
+                         uint8_t col, float &distanceToCurtain) {
+    const float t = frame * 0.048f;
+    const float rows = state.rows;
+    const float x = normalizedCol(state, col);
+    const float curtain = rows * (0.3f + 0.12f * sinf(x * 0.5f + t) +
+                                  0.06f * sinf(x * 1.3f - t * 1.7f));
+    const float distance = row - curtain;
+    distanceToCurtain = distance;
+    const float glow = distance < 0.f ? expf(distance * 9.f / rows)
+                                      : expf(-distance / (rows * 0.45f));
+    const float shimmer =
+        0.55f + 0.45f * sinf(x * 0.9f + t * 2.3f) * sinf(x * 0.31f - t * 0.8f);
+    const float hue = distance < 0.f
+                          ? 0.8f
+                          : 0.36f + 0.1f * sinf(x * 0.25f + t * 0.4f) +
+                                0.08f * distance / rows;
+    return HsbColor(unitPhase(hue), 1.f, clampUnit(glow * clampUnit(shimmer)));
+}
+
+float hueDistance(float a, float b) {
+    const float d = fabsf(a - b);
+    return d > 0.5f ? 1.f - d : d;
+}
+
+void checkSineTable() {
+    float worst = 0.f;
+    for (int i = -4000; i <= 4000; i++) {
+        const float turns = i * 0.00137f;
+        const float error = fabsf(sinTurns(turns) - sinf(turns * 6.2831853f));
+        worst = error > worst ? error : worst;
+    }
+    check(worst < 2e-4f, "the sine table stays within 0.0002 of sinf");
+    check(fabsf(cosTurns(0.f) - 1.f) < 1e-4f, "cosTurns(0) is 1");
+}
+
+void checkPrecomputedEffectsLookAsBefore() {
+    const uint8_t geometries[][2] = {{10, 11}, {22, 18}};
+    PlasmaEffect plasma;
+    AuroraEffect aurora;
+    bool plasmaSame = true;
+    bool auroraSame = true;
+
+    for (const auto &geometry : geometries) {
+        EffectState plasmaState;
+        EffectState auroraState;
+        start(plasma, plasmaState, geometry[0], geometry[1]);
+        start(aurora, auroraState, geometry[0], geometry[1]);
+
+        for (uint32_t frame = 0; frame < 2000; frame++) {
+            plasma.step(plasmaState, settingsAt(1.f));
+            aurora.step(auroraState, settingsAt(1.f));
+            for (uint8_t row = 0; row < geometry[0]; row++) {
+                for (uint8_t col = 0; col < geometry[1]; col++) {
+                    const HsbColor p =
+                        plasma.color(plasmaState, row, col, settingsAt(1.f));
+                    plasmaSame =
+                        plasmaSame &&
+                        hueDistance(p.H, referencePlasmaHue(plasmaState, frame,
+                                                            row, col)) < 2e-3f;
+
+                    const HsbColor a =
+                        aurora.color(auroraState, row, col, settingsAt(1.f));
+                    float distance;
+                    const HsbColor r =
+                        referenceAurora(auroraState, frame, row, col, distance);
+                    const bool onCurtainEdge = fabsf(distance) < 0.01f;
+                    auroraSame = auroraSame &&
+                                 (r.B < 0.02f || onCurtainEdge ||
+                                  hueDistance(a.H, r.H) < 2e-3f) &&
+                                 fabsf(a.B - r.B) < 3e-3f;
+                }
+            }
+        }
+    }
+
+    check(plasmaSame, "plasma looks as it did with sinf per pixel");
+    check(auroraSame, "aurora looks as it did with sinf per pixel");
+}
+
+void checkLongRunsKeepPhasesBounded() {
+    PlasmaEffect plasma;
+    AuroraEffect aurora;
+    EffectState plasmaState;
+    EffectState auroraState;
+    start(plasma, plasmaState, 10, 11);
+    start(aurora, auroraState, 10, 11);
+
+    for (uint32_t frame = 0; frame < 3000000; frame++) {
+        plasma.step(plasmaState, settingsAt(1.f));
+        aurora.step(auroraState, settingsAt(1.f));
+    }
+
+    bool bounded = true;
+    for (float phase : plasmaState.data.plasma.phase) {
+        bounded = bounded && phase >= 0.f && phase < 1.f;
+    }
+    for (float phase : auroraState.data.aurora.phase) {
+        bounded = bounded && phase >= 0.f && phase < 1.f;
+    }
+    check(bounded, "after three million frames every phase is still a turn");
+
+    const HsbColor before = plasma.color(plasmaState, 4, 5, settingsAt(1.f));
+    plasma.step(plasmaState, settingsAt(1.f));
+    const HsbColor after = plasma.color(plasmaState, 4, 5, settingsAt(1.f));
+    const float change = hueDistance(before.H, after.H);
+    check(change > 0.f && change < 0.05f,
+          "after three million frames plasma still moves smoothly");
+}
+
 } // namespace
 
 int main() {
@@ -287,5 +410,8 @@ int main() {
     checkOversizedGeometryIsClamped();
     checkColorTemperature();
     checkStarfieldLooksLikeStars();
+    checkSineTable();
+    checkPrecomputedEffectsLookAsBefore();
+    checkLongRunsKeepPhasesBounded();
     return report("mode effects");
 }

@@ -40,10 +40,30 @@ struct StarfieldState {
     Star stars[MAX_STARS];
 };
 
+struct PlasmaState {
+    float phase[7];
+    float diagonal;
+    float radial;
+    float hue;
+    float offsetX;
+    float offsetY;
+    float colWave[MAX_COL_SIZE];
+    float rowWave[MAX_ROW_SIZE];
+};
+
+struct AuroraState {
+    float phase[5];
+    float curtain[MAX_COL_SIZE];
+    float shimmer[MAX_COL_SIZE];
+    float hueBase[MAX_COL_SIZE];
+};
+
 union EffectData {
     FireState fire;
     MatrixState matrix;
     StarfieldState starfield;
+    PlasmaState plasma;
+    AuroraState aurora;
 };
 
 struct EffectState {
@@ -74,6 +94,13 @@ public:
     virtual HsbColor color(const EffectState &state, uint8_t row, uint8_t col,
                            const EffectSettings &settings) const = 0;
 };
+
+inline void advancePhases(float *phase, const float *step, uint8_t count) {
+    for (uint8_t i = 0; i < count; i++) {
+        phase[i] += step[i];
+        phase[i] -= floorf(phase[i]);
+    }
+}
 
 inline float unitPhase(float value) { return value - floorf(value); }
 
