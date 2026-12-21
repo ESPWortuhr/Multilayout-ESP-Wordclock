@@ -461,8 +461,7 @@ void ClockWork::runModeEffect(IModeEffect &effect) {
     const uint8_t rows = usedClockType->rowsWordMatrix();
     const uint8_t cols = usedClockType->colsWordMatrix();
 
-    if (rows != effectState.rows || cols != effectState.cols) {
-        effectState.reset(rows, cols);
+    if (effectState.select(G.prog, rows, cols)) {
         effect.begin(effectState);
     }
 
@@ -1856,6 +1855,10 @@ void ClockWork::loop(struct tm &tm) {
 
     broadcastWebState();
 
+    if (modeEffectFor(G.prog) == nullptr) {
+        effectState.release();
+    }
+
     switch (G.prog) {
 
     case COMMAND_MODE_SECONDS: {
@@ -1913,11 +1916,6 @@ void ClockWork::loop(struct tm &tm) {
             effectSpeedIntervalMillis(G.effectSpeed);
         if (G.progInit) {
             countMillisSpeed = effectInterval;
-            effectState.reset(usedClockType->rowsWordMatrix(),
-                              usedClockType->colsWordMatrix());
-            if (IModeEffect *effect = modeEffectFor(G.prog)) {
-                effect->begin(effectState);
-            }
             clearClockByProgInit();
         }
 

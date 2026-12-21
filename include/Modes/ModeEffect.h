@@ -67,16 +67,38 @@ union EffectData {
 };
 
 struct EffectState {
+    uint8_t prog = COMMAND_IDLE;
     uint8_t rows = 0;
     uint8_t cols = 0;
     uint32_t frame = 0;
     EffectData data;
 
     void reset(uint8_t newRows, uint8_t newCols) {
-        rows = newRows > MAX_ROW_SIZE ? MAX_ROW_SIZE : newRows;
-        cols = newCols > MAX_COL_SIZE ? MAX_COL_SIZE : newCols;
+        rows = clampedRows(newRows);
+        cols = clampedCols(newCols);
         frame = 0;
         memset(&data, 0, sizeof(data));
+    }
+
+    bool select(uint8_t newProg, uint8_t newRows, uint8_t newCols) {
+        if (newProg == prog && clampedRows(newRows) == rows &&
+            clampedCols(newCols) == cols) {
+            return false;
+        }
+        reset(newRows, newCols);
+        prog = newProg;
+        return true;
+    }
+
+    void release() { prog = COMMAND_IDLE; }
+
+private:
+    static uint8_t clampedRows(uint8_t value) {
+        return value > MAX_ROW_SIZE ? MAX_ROW_SIZE : value;
+    }
+
+    static uint8_t clampedCols(uint8_t value) {
+        return value > MAX_COL_SIZE ? MAX_COL_SIZE : value;
     }
 };
 

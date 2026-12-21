@@ -400,6 +400,89 @@ void checkLongRunsKeepPhasesBounded() {
           "after three million frames plasma still moves smoothly");
 }
 
+void checkSelectRestartsOnlyOnChange() {
+    EffectState state;
+    check(state.select(COMMAND_MODE_FIRE, 10, 11),
+          "selecting the first effect starts it");
+    state.frame = 42;
+    check(!state.select(COMMAND_MODE_FIRE, 10, 11) && state.frame == 42,
+          "selecting the running effect again keeps it going");
+    check(state.select(COMMAND_MODE_PLASMA, 10, 11) && state.frame == 0,
+          "selecting another effect restarts");
+    state.frame = 7;
+    check(state.select(COMMAND_MODE_PLASMA, 11, 11) && state.frame == 0,
+          "a new front size restarts the effect");
+    check(!state.select(COMMAND_MODE_PLASMA, 11, 11),
+          "the same front size does not");
+    check(state.select(COMMAND_MODE_PLASMA, 200, 200) &&
+              state.rows == MAX_ROW_SIZE && state.cols == MAX_COL_SIZE,
+          "an oversized front is clamped to the buffers");
+    check(!state.select(COMMAND_MODE_PLASMA, 201, 199),
+          "two oversized fronts clamp to the same geometry");
+    state.release();
+    check(state.select(COMMAND_MODE_PLASMA, 200, 200),
+          "coming back from another mode restarts the effect");
+}
+
+float rowBrightness(IModeEffect &effect, const EffectState &state,
+                    uint8_t row) {
+    float sum = 0.f;
+    for (uint8_t col = 0; col < state.cols; col++) {
+        sum += effect.color(state, row, col, settingsAt(1.f)).B;
+    }
+    return sum;
+}
+
+void checkFireBurnsFromTheBottom() {
+    FireEffect fire;
+    EffectState state;
+    state.select(COMMAND_MODE_FIRE, 10, 11);
+    fire.begin(state);
+
+    float bottom = 0.f;
+    float top = 0.f;
+    for (uint16_t frame = 0; frame < 500; frame++) {
+        advance(fire, state, 1.f);
+        bottom += rowBrightness(fire, state, state.rows - 1);
+        top += rowBrightness(fire, state, 0);
+    }
+
+    check(bottom > 0.f, "the fire burns");
+    check(bottom > 4.f * top, "the fire is hottest at the bottom row");
+}
+
+bool upperHalfIsDark(IModeEffect &effect, const EffectState &state) {
+    for (uint8_t row = 0; row < state.rows / 2; row++) {
+        if (rowBrightness(effect, state, row) > 0.f) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void checkSwitchingLeavesNothingBehind() {
+    StarfieldEffect starfield;
+    FireEffect fire;
+    EffectState state;
+    state.select(COMMAND_MODE_STARFIELD, 10, 11);
+    starfield.begin(state);
+    for (uint16_t frame = 0; frame < 300; frame++) {
+        advance(starfield, state, 1.f);
+    }
+
+    EffectState stale = state;
+    advance(fire, stale, 1.f);
+    check(!upperHalfIsDark(fire, stale),
+          "stars read as heat would light the upper rows of the fire");
+
+    check(state.select(COMMAND_MODE_FIRE, 10, 11),
+          "switching from the starfield to the fire restarts");
+    fire.begin(state);
+    advance(fire, state, 1.f);
+    check(upperHalfIsDark(fire, state),
+          "the first fire frame after the starfield shows no stars");
+}
+
 } // namespace
 
 int main() {
@@ -413,5 +496,8 @@ int main() {
     checkSineTable();
     checkPrecomputedEffectsLookAsBefore();
     checkLongRunsKeepPhasesBounded();
+    checkSelectRestartsOnlyOnChange();
+    checkFireBurnsFromTheBottom();
+    checkSwitchingLeavesNothingBehind();
     return report("mode effects");
 }
