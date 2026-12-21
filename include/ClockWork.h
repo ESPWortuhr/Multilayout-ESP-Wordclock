@@ -40,6 +40,7 @@ private:
         bool onlyDigits = true;
     };
 
+    bool effectFrameDue();
     void runModeEffect(IModeEffect &effect);
     bool getStaticScrollingTextInfo(const char *buf, StaticScrollingText &info);
     void displayStaticScrollingText(const char *buf,

@@ -457,6 +457,22 @@ void sendI2CScanResult(uint8_t client_nr, uint8_t sdaPin, uint8_t sclPin) {
 // Front Effect Functions
 //------------------------------------------------------------------------------
 
+bool ClockWork::effectFrameDue() {
+    const uint16_t effectInterval = effectSpeedIntervalMillis(G.effectSpeed);
+    if (G.progInit) {
+        countMillisSpeed = effectInterval;
+        clearClockByProgInit();
+    }
+
+    if (countMillisSpeed < effectInterval) {
+        return false;
+    }
+    countMillisSpeed = 0;
+    return true;
+}
+
+//------------------------------------------------------------------------------
+
 void ClockWork::runModeEffect(IModeEffect &effect) {
     const uint8_t rows = usedClockType->rowsWordMatrix();
     const uint8_t cols = usedClockType->colsWordMatrix();
@@ -1855,7 +1871,8 @@ void ClockWork::loop(struct tm &tm) {
 
     broadcastWebState();
 
-    if (modeEffectFor(G.prog) == nullptr) {
+    IModeEffect *const effect = modeEffectFor(G.prog);
+    if (effect == nullptr) {
         effectState.release();
     }
 
@@ -1903,41 +1920,16 @@ void ClockWork::loop(struct tm &tm) {
         break;
     }
 
-    case COMMAND_MODE_SCROLLINGTEXT:
-    case COMMAND_MODE_RAINBOWCYCLE:
-    case COMMAND_MODE_RAINBOW:
-    case COMMAND_MODE_FIRE:
-    case COMMAND_MODE_PLASMA:
-    case COMMAND_MODE_STARFIELD:
-    case COMMAND_MODE_AURORA:
-    case COMMAND_MODE_MATRIX:
-    case COMMAND_MODE_SYMBOL: {
-        const uint16_t effectInterval =
-            effectSpeedIntervalMillis(G.effectSpeed);
-        if (G.progInit) {
-            countMillisSpeed = effectInterval;
-            clearClockByProgInit();
+    case COMMAND_MODE_SCROLLINGTEXT: {
+        if (effectFrameDue()) {
+            scrollingText(G.scrollingText);
         }
+        break;
+    }
 
-        if (countMillisSpeed >= effectInterval) {
-            IModeEffect *effect = modeEffectFor(G.prog);
-            if (effect != nullptr) {
-                runModeEffect(*effect);
-            } else {
-                switch (G.prog) {
-                case COMMAND_MODE_SCROLLINGTEXT: {
-                    scrollingText(G.scrollingText);
-                    break;
-                }
-                case COMMAND_MODE_SYMBOL: {
-                    displaySymbols(G.bitmapSymbol);
-                    break;
-                }
-                default:
-                    break;
-                }
-            }
-            countMillisSpeed = 0;
+    case COMMAND_MODE_SYMBOL: {
+        if (effectFrameDue()) {
+            displaySymbols(G.bitmapSymbol);
         }
         break;
     }
@@ -1993,6 +1985,9 @@ void ClockWork::loop(struct tm &tm) {
         G.prog = COMMAND_IDLE;
     }
     default:
+        if (effect != nullptr && effectFrameDue()) {
+            runModeEffect(*effect);
+        }
         break;
     }
 

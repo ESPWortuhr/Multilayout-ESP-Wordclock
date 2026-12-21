@@ -1,5 +1,6 @@
 #include "WebPageAdapter.h"
 
+#include "Modes/ModeEffects.h"
 #include "Render/ColorContext.h"        // Colorize
 #include "Transitions/TransitionType.h" // isValidTransitionType()
 #include "WordClock.h"                  // sendMQTTUpdate()
@@ -115,20 +116,15 @@ bool modeNeedsInit(uint8_t command, uint8_t *payload, size_t length) {
     case COMMAND_MODE_DIGITAL_CLOCK:
     case COMMAND_MODE_COLOR:
         return G.prog != command;
-    case COMMAND_MODE_RAINBOW:
-    case COMMAND_MODE_RAINBOWCYCLE:
-    case COMMAND_MODE_FIRE:
-    case COMMAND_MODE_PLASMA:
-    case COMMAND_MODE_STARFIELD:
-    case COMMAND_MODE_AURORA:
-    case COMMAND_MODE_MATRIX:
     case COMMAND_MODE_SCROLLINGTEXT:
     case COMMAND_MODE_SYMBOL:
         return G.prog != command || compareEffBriAndSpeedToOld(payload, length);
     case COMMAND_MODE_TRANSITION:
         return true;
     default:
-        return false;
+        return modeEffectFor(command) != nullptr &&
+               (G.prog != command ||
+                compareEffBriAndSpeedToOld(payload, length));
     }
 }
 
