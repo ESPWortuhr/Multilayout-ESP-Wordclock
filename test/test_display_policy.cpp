@@ -131,7 +131,9 @@ void thePipelineWaitsForACalculatedFace() {
         COMMAND_MODE_SECONDS,      COMMAND_MODE_SCROLLINGTEXT,
         COMMAND_MODE_RAINBOWCYCLE, COMMAND_MODE_RAINBOW,
         COMMAND_MODE_COLOR,        COMMAND_MODE_DIGITAL_CLOCK,
-        COMMAND_MODE_SYMBOL};
+        COMMAND_MODE_SYMBOL,       COMMAND_MODE_FIRE,
+        COMMAND_MODE_PLASMA,       COMMAND_MODE_STARFIELD,
+        COMMAND_MODE_AURORA,       COMMAND_MODE_MATRIX};
 
     for (uint8_t prog : OTHER_MODES) {
         check(!pipelineMayRender(prog, true),

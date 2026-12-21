@@ -1,6 +1,7 @@
 #include "ClockWork.h"
 #include "Font.h"
 #include "I2CBus.h"
+#include "Modes/ModeEffects.h"
 #include "NeoMultiFeature.hpp"
 #include "OpenWeatherMap.h"
 #include "SensitiveData.h"
@@ -125,6 +126,8 @@ void ClockWork::nextHardwareButtonMode() {
         COMMAND_MODE_WORD_CLOCK,    COMMAND_MODE_SECONDS,
         COMMAND_MODE_SCROLLINGTEXT, COMMAND_MODE_RAINBOWCYCLE,
         COMMAND_MODE_RAINBOW,       COMMAND_MODE_FIRE,
+        COMMAND_MODE_PLASMA,        COMMAND_MODE_STARFIELD,
+        COMMAND_MODE_AURORA,        COMMAND_MODE_MATRIX,
         COMMAND_MODE_COLOR,         COMMAND_MODE_DIGITAL_CLOCK,
         COMMAND_MODE_SYMBOL};
 
@@ -566,6 +569,32 @@ void ClockWork::fire() {
             led.setPixel(
                 mirroredRow(static_cast<uint8_t>(rows - 1 - cell), rows),
                 mirroredCol(col, cols), heatColor(heat[cell][col], brightness));
+        }
+    }
+
+    led.show();
+}
+
+//------------------------------------------------------------------------------
+
+void ClockWork::runModeEffect(IModeEffect &effect) {
+    const uint8_t rows = usedClockType->rowsWordMatrix();
+    const uint8_t cols = usedClockType->colsWordMatrix();
+
+    if (rows != effectState.rows || cols != effectState.cols) {
+        effectState.reset(rows, cols);
+        effect.begin(effectState);
+    }
+
+    const EffectSettings settings = {G.effectBri / 100.f, G.fireCooling,
+                                     G.fireSparking};
+    effect.step(effectState, settings);
+    effectState.frame++;
+
+    for (uint8_t row = 0; row < effectState.rows; row++) {
+        for (uint8_t col = 0; col < effectState.cols; col++) {
+            led.setPixel(mirroredRow(row, rows), mirroredCol(col, cols),
+                         effect.color(effectState, row, col, settings));
         }
     }
 
@@ -1995,38 +2024,52 @@ void ClockWork::loop(struct tm &tm) {
     case COMMAND_MODE_RAINBOWCYCLE:
     case COMMAND_MODE_RAINBOW:
     case COMMAND_MODE_FIRE:
+    case COMMAND_MODE_PLASMA:
+    case COMMAND_MODE_STARFIELD:
+    case COMMAND_MODE_AURORA:
+    case COMMAND_MODE_MATRIX:
     case COMMAND_MODE_SYMBOL: {
         const uint16_t effectInterval =
             effectSpeedIntervalMillis(G.effectSpeed);
         if (G.progInit) {
             countMillisSpeed = effectInterval;
+            effectState.reset(usedClockType->rowsWordMatrix(),
+                              usedClockType->colsWordMatrix());
+            if (IModeEffect *effect = modeEffectFor(G.prog)) {
+                effect->begin(effectState);
+            }
             clearClockByProgInit();
         }
 
         if (countMillisSpeed >= effectInterval) {
-            switch (G.prog) {
-            case COMMAND_MODE_SCROLLINGTEXT: {
-                scrollingText(G.scrollingText);
-                break;
-            }
-            case COMMAND_MODE_RAINBOWCYCLE: {
-                rainbowCycle();
-                break;
-            }
-            case COMMAND_MODE_RAINBOW: {
-                rainbow();
-                break;
-            }
-            case COMMAND_MODE_FIRE: {
-                fire();
-                break;
-            }
-            case COMMAND_MODE_SYMBOL: {
-                displaySymbols(G.bitmapSymbol);
-                break;
-            }
-            default:
-                break;
+            IModeEffect *effect = modeEffectFor(G.prog);
+            if (effect != nullptr) {
+                runModeEffect(*effect);
+            } else {
+                switch (G.prog) {
+                case COMMAND_MODE_SCROLLINGTEXT: {
+                    scrollingText(G.scrollingText);
+                    break;
+                }
+                case COMMAND_MODE_RAINBOWCYCLE: {
+                    rainbowCycle();
+                    break;
+                }
+                case COMMAND_MODE_RAINBOW: {
+                    rainbow();
+                    break;
+                }
+                case COMMAND_MODE_FIRE: {
+                    fire();
+                    break;
+                }
+                case COMMAND_MODE_SYMBOL: {
+                    displaySymbols(G.bitmapSymbol);
+                    break;
+                }
+                default:
+                    break;
+                }
             }
             countMillisSpeed = 0;
         }

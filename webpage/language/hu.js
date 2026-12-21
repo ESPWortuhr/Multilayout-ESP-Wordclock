@@ -61,6 +61,10 @@ let TRANSLATION_HU = {
 			"rainbow": "Szivárvány",
 			"color-change": "Szín megváltoztatása",
 			"fire": "Tűz",
+			"plasma": "Plazma",
+			"starfield": "Csillagos ég",
+			"aurora": "Sarki fény",
+			"matrix": "Mátrix",
 			"symbol": "Szimbólum"
 		},
 		"birthdays": {

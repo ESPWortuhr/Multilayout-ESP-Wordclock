@@ -61,6 +61,10 @@ let TRANSLATION_EN_US = {
 			"rainbow": "Rainbow",
 			"color-change": "Color Change",
 			"fire": "Fire",
+			"plasma": "Plasma",
+			"starfield": "Starry sky",
+			"aurora": "Aurora",
+			"matrix": "Matrix",
 			"symbol": "Symbol"
 		},
 		"birthdays": {

@@ -375,6 +375,18 @@ bool Mqtt::processEffect(const JsonDocument &doc) {
         } else if (!strcmp("Fire", effect)) {
             G.prog = COMMAND_MODE_FIRE;
             effectChanged = true;
+        } else if (!strcmp("Plasma", effect)) {
+            G.prog = COMMAND_MODE_PLASMA;
+            effectChanged = true;
+        } else if (!strcmp("Starfield", effect)) {
+            G.prog = COMMAND_MODE_STARFIELD;
+            effectChanged = true;
+        } else if (!strcmp("Aurora", effect)) {
+            G.prog = COMMAND_MODE_AURORA;
+            effectChanged = true;
+        } else if (!strcmp("Matrix", effect)) {
+            G.prog = COMMAND_MODE_MATRIX;
+            effectChanged = true;
         } else if (!strcmp("Color", effect)) {
             G.prog = COMMAND_MODE_COLOR;
             effectChanged = true;
@@ -412,6 +424,14 @@ const char *Mqtt::getEffectName() {
         return "Rainbow";
     case COMMAND_MODE_FIRE:
         return "Fire";
+    case COMMAND_MODE_PLASMA:
+        return "Plasma";
+    case COMMAND_MODE_STARFIELD:
+        return "Starfield";
+    case COMMAND_MODE_AURORA:
+        return "Aurora";
+    case COMMAND_MODE_MATRIX:
+        return "Matrix";
     case COMMAND_MODE_COLOR:
         return "Color";
     case COMMAND_MODE_SYMBOL:
@@ -1086,6 +1106,10 @@ void Mqtt::publishDiscoveryConfigs() {
     effectList.add("Rainbowcycle");
     effectList.add("Rainbow");
     effectList.add("Fire");
+    effectList.add("Plasma");
+    effectList.add("Starfield");
+    effectList.add("Aurora");
+    effectList.add("Matrix");
     effectList.add("Color");
     effectList.add("Symbol");
     publishJsonStream(discoveryTopic("light", discoveryNode), doc);

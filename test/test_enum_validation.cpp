@@ -25,5 +25,12 @@ int main() {
     check(buildTypeIsValid(4), "build type QuadRes is valid");
     check(!buildTypeIsValid(5), "build type 5 is rejected");
 
+    check(isValidModeCommand(COMMAND_MODE_PLASMA), "mode Plasma is valid");
+    check(isValidModeCommand(COMMAND_MODE_MATRIX), "mode Matrix is valid");
+    check(!isValidModeCommand(COMMAND_MODE_MATRIX + 1),
+          "mode after Matrix is rejected");
+    check(COMMAND_MODE_MATRIX < PLACEHOLDER_MAX_MODE,
+          "new modes stay below the mode placeholder");
+
     return report("enum_validation");
 }

@@ -61,6 +61,10 @@ let TRANSLATION_RU = {
 			"rainbow": "Радуга",
 			"color-change": "Изменение цвета",
 			"fire": "Огонь",
+			"plasma": "Плазма",
+			"starfield": "Звёздное небо",
+			"aurora": "Северное сияние",
+			"matrix": "Матрица",
 			"symbol": "Символ"
 		},
 		"birthdays": {

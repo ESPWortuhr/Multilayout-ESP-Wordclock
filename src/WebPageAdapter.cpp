@@ -118,6 +118,10 @@ bool modeNeedsInit(uint8_t command, uint8_t *payload, size_t length) {
     case COMMAND_MODE_RAINBOW:
     case COMMAND_MODE_RAINBOWCYCLE:
     case COMMAND_MODE_FIRE:
+    case COMMAND_MODE_PLASMA:
+    case COMMAND_MODE_STARFIELD:
+    case COMMAND_MODE_AURORA:
+    case COMMAND_MODE_MATRIX:
     case COMMAND_MODE_SCROLLINGTEXT:
     case COMMAND_MODE_SYMBOL:
         return G.prog != command || compareEffBriAndSpeedToOld(payload, length);

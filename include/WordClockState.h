@@ -396,6 +396,10 @@ enum CommandWords : uint8_t {
     COMMAND_MODE_SYMBOL = 8,
     COMMAND_MODE_FIRE = 9,
     COMMAND_MODE_TRANSITION = 10,
+    COMMAND_MODE_PLASMA = 11,
+    COMMAND_MODE_STARFIELD = 12,
+    COMMAND_MODE_AURORA = 13,
+    COMMAND_MODE_MATRIX = 14,
 
     PLACEHOLDER_MAX_MODE = 19,
 
@@ -474,6 +478,10 @@ inline bool isValidModeCommand(uint16_t command) {
     case COMMAND_MODE_SYMBOL:
     case COMMAND_MODE_FIRE:
     case COMMAND_MODE_TRANSITION:
+    case COMMAND_MODE_PLASMA:
+    case COMMAND_MODE_STARFIELD:
+    case COMMAND_MODE_AURORA:
+    case COMMAND_MODE_MATRIX:
         return true;
     default:
         return false;

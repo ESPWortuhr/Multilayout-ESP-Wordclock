@@ -1,6 +1,7 @@
 #pragma once
 
 #include "HardwareButtonController.h"
+#include "Modes/ModeEffect.h"
 #include <NeoPixelBus.h>
 
 class ClockWork {
@@ -9,6 +10,7 @@ private:
     uint32_t previousMillis = 0;
     uint32_t lux = 0;
     HardwareButtonController hardwareButtonController;
+    EffectState effectState;
 
 private:
     //------------------------------------------------------------------------------
@@ -41,6 +43,7 @@ private:
     void rainbow();
     void rainbowCycle();
     void fire();
+    void runModeEffect(IModeEffect &effect);
     bool getStaticScrollingTextInfo(const char *buf, StaticScrollingText &info);
     void displayStaticScrollingText(const char *buf,
                                     const StaticScrollingText &info);
