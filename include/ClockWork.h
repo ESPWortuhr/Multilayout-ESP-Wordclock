@@ -40,9 +40,6 @@ private:
         bool onlyDigits = true;
     };
 
-    void rainbow();
-    void rainbowCycle();
-    void fire();
     void runModeEffect(IModeEffect &effect);
     bool getStaticScrollingTextInfo(const char *buf, StaticScrollingText &info);
     void displayStaticScrollingText(const char *buf,

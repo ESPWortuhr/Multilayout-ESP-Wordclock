@@ -11,7 +11,10 @@ struct NamedMode {
     const char *name;
 };
 
-const NamedMode MODES[] = {{COMMAND_MODE_PLASMA, "plasma"},
+const NamedMode MODES[] = {{COMMAND_MODE_RAINBOWCYCLE, "rainbow"},
+                           {COMMAND_MODE_RAINBOW, "colour change"},
+                           {COMMAND_MODE_FIRE, "fire"},
+                           {COMMAND_MODE_PLASMA, "plasma"},
                            {COMMAND_MODE_STARFIELD, "starfield"},
                            {COMMAND_MODE_AURORA, "aurora"},
                            {COMMAND_MODE_MATRIX, "matrix"}};

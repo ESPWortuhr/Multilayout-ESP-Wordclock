@@ -1,18 +1,30 @@
 #pragma once
 
 #include "Modes/Effects/AuroraEffect.h"
+#include "Modes/Effects/FireEffect.h"
 #include "Modes/Effects/MatrixEffect.h"
 #include "Modes/Effects/PlasmaEffect.h"
+#include "Modes/Effects/RainbowCycleEffect.h"
+#include "Modes/Effects/RainbowEffect.h"
 #include "Modes/Effects/StarfieldEffect.h"
 #include "Modes/ModeEffect.h"
 
 inline IModeEffect *modeEffectFor(uint8_t prog) {
+    static RainbowCycleEffect rainbowCycle;
+    static RainbowEffect rainbow;
+    static FireEffect fire;
     static PlasmaEffect plasma;
     static StarfieldEffect starfield;
     static AuroraEffect aurora;
     static MatrixEffect matrix;
 
     switch (prog) {
+    case COMMAND_MODE_RAINBOWCYCLE:
+        return &rainbowCycle;
+    case COMMAND_MODE_RAINBOW:
+        return &rainbow;
+    case COMMAND_MODE_FIRE:
+        return &fire;
     case COMMAND_MODE_PLASMA:
         return &plasma;
     case COMMAND_MODE_STARFIELD:
