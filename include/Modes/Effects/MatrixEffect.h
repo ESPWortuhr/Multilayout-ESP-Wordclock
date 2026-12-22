@@ -17,7 +17,7 @@ public:
         for (uint8_t row = 0; row < state.rows; row++) {
             for (uint8_t col = 0; col < state.cols; col++) {
                 uint8_t &trail = state.data.matrix.trail[row][col];
-                trail = trail <= 36 ? 0 : static_cast<uint8_t>(trail - 36);
+                trail = dimmed(trail, 36);
             }
         }
 

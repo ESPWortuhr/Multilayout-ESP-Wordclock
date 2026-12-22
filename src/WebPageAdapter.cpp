@@ -694,12 +694,10 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
             break;
         }
 
-        if (command < PLACEHOLDER_MAX_MODE) {
-            if (isValidModeCommand(command)) {
-                G.prog = command;
-            } else {
-                Serial.printf("Ignoring unknown mode command: %u\n", command);
-            }
+        if (isValidModeCommand(command)) {
+            G.prog = command;
+        } else if (command < PLACEHOLDER_MAX_MODE) {
+            Serial.printf("Ignoring unknown mode command: %u\n", command);
         } else if (command < PLACEHOLDER_MAX_SET) {
             G.conf = command;
         } else if (command < PLACEHOLDER_MAX_REQUEST) {

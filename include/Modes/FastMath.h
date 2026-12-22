@@ -50,3 +50,19 @@ inline float sinTurns(float turns) {
 }
 
 inline float cosTurns(float turns) { return sinTurns(turns + 0.25f); }
+
+inline float turnsTowards(float dRow, float dCol) {
+    const float rows = fabsf(dRow);
+    const float cols = fabsf(dCol);
+    const float longer = rows > cols ? rows : cols;
+    if (longer == 0.f) {
+        return 0.f;
+    }
+
+    const float ratio = (rows > cols ? cols : rows) / longer;
+    const float octant =
+        ratio * (0.125f + (1.f - ratio) * (0.0390f + 0.0106f * ratio));
+    const float quadrant = rows > cols ? 0.25f - octant : octant;
+    const float half = dCol < 0.f ? 0.5f - quadrant : quadrant;
+    return dRow < 0.f ? wrapTurns(1.f - half) : half;
+}

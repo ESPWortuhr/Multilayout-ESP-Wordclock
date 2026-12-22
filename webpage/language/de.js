@@ -67,6 +67,15 @@ let TRANSLATION_DE_DE = {
 			"matrix": "Matrix",
 			"firework": "Feuerwerk",
 			"snake": "Snake",
+			"candle": "Kerze",
+			"radar": "Radar",
+			"spiral": "Spirale",
+			"water-drops": "Wassertropfen",
+			"ocean": "Meereswellen",
+			"lava-lamp": "Lavalampe",
+			"thunderstorm": "Gewitter",
+			"knight-rider": "Knight Rider",
+			"ecg": "EKG",
 			"symbol": "Symbol"
 		},
 		"birthdays": {

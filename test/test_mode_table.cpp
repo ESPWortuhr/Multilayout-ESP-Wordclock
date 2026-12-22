@@ -17,6 +17,15 @@ const ModeEntry EXPECTED[] = {{COMMAND_MODE_WORD_CLOCK, "Wordclock"},
                               {COMMAND_MODE_MATRIX, "Matrix"},
                               {COMMAND_MODE_FIREWORK, "Firework"},
                               {COMMAND_MODE_SNAKE, "Snake"},
+                              {COMMAND_MODE_CANDLE, "Candle"},
+                              {COMMAND_MODE_RADAR, "Radar"},
+                              {COMMAND_MODE_SPIRAL, "Spiral"},
+                              {COMMAND_MODE_WATER_DROPS, "Waterdrops"},
+                              {COMMAND_MODE_OCEAN, "Ocean"},
+                              {COMMAND_MODE_LAVA_LAMP, "Lavalamp"},
+                              {COMMAND_MODE_THUNDERSTORM, "Thunderstorm"},
+                              {COMMAND_MODE_KNIGHT_RIDER, "Knightrider"},
+                              {COMMAND_MODE_ECG, "Ecg"},
                               {COMMAND_MODE_COLOR, "Color"},
                               {COMMAND_MODE_DIGITAL_CLOCK, "Digitalclock"},
                               {COMMAND_MODE_SYMBOL, "Symbol"}};
@@ -67,15 +76,17 @@ void testValidity() {
                               command == COMMAND_MODE_TRANSITION ||
                               isExpected(command);
         check(isValidModeCommand(command) == expected, "mode validity");
-        if (command < COMMAND_SET_INITIAL_VALUES &&
+        if (command <= UINT8_MAX &&
             modeEffectFor(static_cast<uint8_t>(command)) != nullptr) {
             check(findModeByCommand(command) != nullptr,
                   "every effect is in the table");
         }
     }
     for (const ModeEntry &mode : modeTable()) {
-        check(mode.command < PLACEHOLDER_MAX_MODE,
-              "modes stay below the mode placeholder");
+        check(mode.command < PLACEHOLDER_MAX_MODE ||
+                  (mode.command > COMMAND_SET_TIME &&
+                   mode.command < COMMAND_SET_BIRTHDAYS),
+              "modes stay out of the settings and requests");
     }
 }
 

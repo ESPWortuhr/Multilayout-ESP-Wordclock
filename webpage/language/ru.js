@@ -67,6 +67,15 @@ let TRANSLATION_RU = {
 			"matrix": "Матрица",
 			"firework": "Фейерверк",
 			"snake": "Змейка",
+			"candle": "Свеча",
+			"radar": "Радар",
+			"spiral": "Спираль",
+			"water-drops": "Капли воды",
+			"ocean": "Морские волны",
+			"lava-lamp": "Лавовая лампа",
+			"thunderstorm": "Гроза",
+			"knight-rider": "Knight Rider",
+			"ecg": "ЭКГ",
 			"symbol": "Символ"
 		},
 		"birthdays": {

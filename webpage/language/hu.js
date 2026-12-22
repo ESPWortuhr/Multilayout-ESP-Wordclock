@@ -67,6 +67,15 @@ let TRANSLATION_HU = {
 			"matrix": "Mátrix",
 			"firework": "Tűzijáték",
 			"snake": "Snake",
+			"candle": "Gyertya",
+			"radar": "Radar",
+			"spiral": "Spirál",
+			"water-drops": "Vízcseppek",
+			"ocean": "Tenger hullámai",
+			"lava-lamp": "Lávalámpa",
+			"thunderstorm": "Zivatar",
+			"knight-rider": "Knight Rider",
+			"ecg": "EKG",
 			"symbol": "Szimbólum"
 		},
 		"birthdays": {

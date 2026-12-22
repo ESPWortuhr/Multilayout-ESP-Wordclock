@@ -17,7 +17,7 @@ public:
         for (uint8_t col = 0; col < state.cols; col++) {
             for (uint8_t cell = 0; cell < rows; cell++) {
                 state.data.fire.heat[cell][col] =
-                    cool(state.data.fire.heat[cell][col], random(cooling));
+                    dimmed(state.data.fire.heat[cell][col], random(cooling));
             }
 
             for (uint8_t cell = rows - 1; cell >= 2; cell--) {
@@ -52,10 +52,6 @@ public:
 
 private:
     enum : uint8_t { SPARK_ROWS = 3 };
-
-    static uint8_t cool(uint8_t heat, uint8_t amount) {
-        return heat > amount ? static_cast<uint8_t>(heat - amount) : 0;
-    }
 
     static uint8_t ignite(uint8_t heat, uint8_t amount) {
         const uint16_t sum = static_cast<uint16_t>(heat) + amount;

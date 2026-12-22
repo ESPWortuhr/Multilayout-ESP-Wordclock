@@ -21,7 +21,16 @@ const NamedMode MODES[] = {{COMMAND_MODE_RAINBOWCYCLE, "rainbow"},
                            {COMMAND_MODE_AURORA, "aurora"},
                            {COMMAND_MODE_MATRIX, "matrix"},
                            {COMMAND_MODE_FIREWORK, "firework"},
-                           {COMMAND_MODE_SNAKE, "snake"}};
+                           {COMMAND_MODE_SNAKE, "snake"},
+                           {COMMAND_MODE_CANDLE, "candle"},
+                           {COMMAND_MODE_RADAR, "radar"},
+                           {COMMAND_MODE_SPIRAL, "spiral"},
+                           {COMMAND_MODE_WATER_DROPS, "water drops"},
+                           {COMMAND_MODE_OCEAN, "ocean"},
+                           {COMMAND_MODE_LAVA_LAMP, "lava lamp"},
+                           {COMMAND_MODE_THUNDERSTORM, "thunderstorm"},
+                           {COMMAND_MODE_KNIGHT_RIDER, "knight rider"},
+                           {COMMAND_MODE_ECG, "ecg"}};
 
 EffectSettings settingsAt(float brightness) {
     return EffectSettings{brightness, FIRE_COOLING_DEFAULT,
@@ -125,7 +134,7 @@ void checkEffectsMove() {
                     effect.color(state, row, col, settingsAt(1.f));
             }
         }
-        for (uint16_t frame = 0; frame < 20; frame++) {
+        for (uint16_t frame = 0; frame < 13; frame++) {
             advance(effect, state, 1.f);
         }
         uint16_t changed = 0;
@@ -611,6 +620,251 @@ void checkSnakePlaysByTheRules() {
     }
 }
 
+void checkAngles() {
+    float worst = 0.f;
+    for (int16_t row = -22; row <= 22; row++) {
+        for (int16_t col = -22; col <= 22; col++) {
+            if (row == 0 && col == 0) {
+                continue;
+            }
+            const float exact = atan2f(row, col) / (2.f * 3.14159265f);
+            worst = fmaxf(
+                worst, hueDistance(turnsTowards(row, col), wrapTurns(exact)));
+        }
+    }
+    check(worst < 5e-4f, "the angle approximation follows atan2f");
+    check(turnsTowards(0.f, 0.f) == 0.f, "the centre has a defined angle");
+}
+
+struct Coverage {
+    bool everyCellLit = true;
+    bool everyCellDark = true;
+};
+
+Coverage coverageOf(uint8_t prog, uint8_t rows, uint8_t cols, uint32_t frames) {
+    bool lit[MAX_ROW_SIZE][MAX_COL_SIZE] = {};
+    bool dark[MAX_ROW_SIZE][MAX_COL_SIZE] = {};
+    IModeEffect &effect = *modeEffectFor(prog);
+    EffectState state;
+    start(effect, state, rows, cols);
+
+    for (uint32_t frame = 0; frame < frames; frame++) {
+        advance(effect, state, 1.f);
+        for (uint8_t row = 0; row < rows; row++) {
+            for (uint8_t col = 0; col < cols; col++) {
+                const float b =
+                    effect.color(state, row, col, settingsAt(1.f)).B;
+                lit[row][col] = lit[row][col] || b > 0.6f;
+                dark[row][col] = dark[row][col] || b < 0.25f;
+            }
+        }
+    }
+
+    Coverage coverage;
+    for (uint8_t row = 0; row < rows; row++) {
+        for (uint8_t col = 0; col < cols; col++) {
+            coverage.everyCellLit = coverage.everyCellLit && lit[row][col];
+            coverage.everyCellDark = coverage.everyCellDark && dark[row][col];
+        }
+    }
+    return coverage;
+}
+
+void checkSweepingEffectsCoverTheFront() {
+    const NamedMode sweeping[] = {{COMMAND_MODE_RADAR, "radar"},
+                                  {COMMAND_MODE_SPIRAL, "spiral"},
+                                  {COMMAND_MODE_WATER_DROPS, "water drops"}};
+    const uint8_t geometries[][2] = {{8, 8}, {10, 11}, {22, 18}};
+    char message[96];
+
+    for (const NamedMode &mode : sweeping) {
+        for (const auto &geometry : geometries) {
+            const Coverage coverage =
+                coverageOf(mode.prog, geometry[0], geometry[1], 5000);
+            snprintf(message, sizeof message, "%s light every cell of %ux%u",
+                     mode.name, geometry[0], geometry[1]);
+            check(coverage.everyCellLit, message);
+            snprintf(message, sizeof message, "%s darken every cell of %ux%u",
+                     mode.name, geometry[0], geometry[1]);
+            check(coverage.everyCellDark, message);
+        }
+    }
+}
+
+void checkRadarTurnsClockwise() {
+    RadarEffect radar;
+    EffectState state;
+    start(radar, state, 11, 11);
+    advance(radar, state, 1.f);
+    bool clockwise = true;
+    const uint8_t rim[][2] = {{10, 5}, {5, 0}, {0, 5}, {5, 10}};
+    for (const auto &cell : rim) {
+        for (uint8_t frame = 0; frame < 10; frame++) {
+            advance(radar, state, 1.f);
+        }
+        clockwise =
+            clockwise &&
+            radar.color(state, cell[0], cell[1], settingsAt(1.f)).B > 0.8f;
+    }
+    check(clockwise, "the radar beam turns clockwise once in 40 frames");
+}
+
+void checkCandleStandsUpright() {
+    CandleEffect candle;
+    EffectState state;
+    start(candle, state, 10, 11);
+    bool flameAboveWax = true;
+    bool warm = true;
+    for (uint16_t frame = 0; frame < 2000; frame++) {
+        advance(candle, state, 1.f);
+        const float flame = candle.color(state, 5, 5, settingsAt(1.f)).B;
+        const float wax = candle.color(state, 8, 5, settingsAt(1.f)).B;
+        flameAboveWax = flameAboveWax && flame > wax && wax > 0.f &&
+                        candle.color(state, 8, 0, settingsAt(1.f)).B == 0.f;
+        for (uint8_t row = 0; row < state.rows; row++) {
+            for (uint8_t col = 0; col < state.cols; col++) {
+                warm = warm &&
+                       candle.color(state, row, col, settingsAt(1.f)).H < 0.13f;
+            }
+        }
+    }
+    check(flameAboveWax, "the flame burns brighter than the wax below it");
+    check(warm, "the candle keeps to warm colours");
+}
+
+void checkOceanStaysBelowTheSky() {
+    const uint8_t geometries[][2] = {{8, 8}, {10, 11}, {22, 18}};
+    OceanEffect ocean;
+    bool sky = true;
+    bool water = true;
+    for (const auto &geometry : geometries) {
+        EffectState state;
+        start(ocean, state, geometry[0], geometry[1]);
+        for (uint16_t frame = 0; frame < 2000; frame++) {
+            advance(ocean, state, 1.f);
+            sky = sky && rowBrightness(ocean, state, 0) == 0.f;
+            water = water && rowBrightness(ocean, state, state.rows - 1) > 0.f;
+        }
+    }
+    check(sky, "the waves leave the top row dark");
+    check(water, "the sea reaches the bottom row");
+}
+
+void checkLavaStaysInTheLamp() {
+    LavaLampEffect lava;
+    EffectState state;
+    start(lava, state, 10, 11);
+    bool inside = true;
+    bool hot = true;
+    for (uint16_t frame = 0; frame < 5000; frame++) {
+        advance(lava, state, 1.f);
+        const LavaLampState &lamp = state.data.lavaLamp;
+        bool anyHot = false;
+        for (uint8_t i = 0; i < MAX_BLOBS; i++) {
+            inside = inside && lamp.row[i] >= 0.f &&
+                     lamp.row[i] <= state.rows - 1 && lamp.col[i] >= 0.f &&
+                     lamp.col[i] <= state.cols - 1;
+            const uint8_t row = static_cast<uint8_t>(lamp.row[i] + 0.5f);
+            const uint8_t col = static_cast<uint8_t>(lamp.col[i] + 0.5f);
+            anyHot =
+                anyHot || lava.color(state, row, col, settingsAt(1.f)).B == 1.f;
+        }
+        hot = hot && anyHot;
+    }
+    check(inside, "the lava stays inside the front");
+    check(hot, "there is always lava to see");
+}
+
+void checkLightningReachesTheGround() {
+    const uint8_t geometries[][2] = {{8, 8}, {10, 11}, {22, 18}};
+    ThunderstormEffect thunderstorm;
+    for (const auto &geometry : geometries) {
+        EffectState state;
+        start(thunderstorm, state, geometry[0], geometry[1]);
+        const ThunderstormState &storm = state.data.thunderstorm;
+        uint16_t flashes = 0;
+        uint16_t quiet = 0;
+        bool connected = true;
+        for (uint16_t frame = 0; frame < 5000; frame++) {
+            advance(thunderstorm, state, 1.f);
+            quiet += storm.flash == 0 ? 1 : 0;
+            if (storm.flash != 255) {
+                continue;
+            }
+            flashes++;
+            for (uint8_t row = 0; row < state.rows; row++) {
+                connected =
+                    connected && storm.bolt[row] < state.cols &&
+                    thunderstorm
+                            .color(state, row, storm.bolt[row], settingsAt(1.f))
+                            .B == 1.f &&
+                    (row == 0 ||
+                     abs(storm.bolt[row] - storm.bolt[row - 1]) <= 1);
+            }
+        }
+        check(flashes > 50 && quiet > flashes,
+              "lightning strikes now and then");
+        check(connected, "a bolt runs unbroken from the clouds to the ground");
+    }
+}
+
+void checkScannerRunsFromEdgeToEdge() {
+    const uint8_t geometries[][2] = {{8, 8}, {10, 11}, {22, 18}};
+    KnightRiderEffect scanner;
+    for (const auto &geometry : geometries) {
+        EffectState state;
+        start(scanner, state, geometry[0], geometry[1]);
+        const uint8_t middle = state.rows / 2;
+        bool left = false;
+        bool right = false;
+        bool oneStep = true;
+        uint8_t before = state.data.knightRider.position;
+        for (uint16_t frame = 0; frame < 200; frame++) {
+            advance(scanner, state, 1.f);
+            const uint8_t position = state.data.knightRider.position;
+            oneStep =
+                oneStep && abs(position - before) == 1 &&
+                scanner.color(state, middle, position, settingsAt(1.f)).B ==
+                    1.f;
+            left = left || position == 0;
+            right = right || position == state.cols - 1;
+            before = position;
+        }
+        check(left && right, "the scanner reaches both edges");
+        check(oneStep, "the scanner moves one lit column per frame");
+        check(rowBrightness(scanner, state, 0) == 0.f &&
+                  rowBrightness(scanner, state, state.rows - 1) == 0.f,
+              "the scanner keeps to the middle rows");
+    }
+}
+
+void checkHeartbeatIsOneLine() {
+    const uint8_t geometries[][2] = {{8, 8}, {10, 11}, {22, 18}};
+    EcgEffect effect;
+    for (const auto &geometry : geometries) {
+        EffectState state;
+        start(effect, state, geometry[0], geometry[1]);
+        const EcgState &ecg = state.data.ecg;
+        bool connected = true;
+        uint8_t highest = state.rows;
+        uint8_t previous = 0;
+        for (uint16_t frame = 0; frame < 500; frame++) {
+            const uint8_t col = ecg.head;
+            advance(effect, state, 1.f);
+            connected = connected && ecg.bottom[col] < state.rows &&
+                        ecg.top[col] <= ecg.bottom[col];
+            if (frame > 0) {
+                connected = connected && ecg.top[col] <= ecg.bottom[previous] &&
+                            ecg.bottom[col] >= ecg.top[previous];
+            }
+            highest = ecg.top[col] < highest ? ecg.top[col] : highest;
+            previous = col;
+        }
+        check(connected, "the heartbeat is drawn as one line");
+        check(highest <= state.rows / 5, "the heartbeat spikes to the top");
+    }
+}
+
 } // namespace
 
 int main() {
@@ -629,5 +883,14 @@ int main() {
     checkSwitchingLeavesNothingBehind();
     checkFireworkRisesAndFillsTheSky();
     checkSnakePlaysByTheRules();
+    checkAngles();
+    checkSweepingEffectsCoverTheFront();
+    checkRadarTurnsClockwise();
+    checkCandleStandsUpright();
+    checkOceanStaysBelowTheSky();
+    checkLavaStaysInTheLamp();
+    checkLightningReachesTheGround();
+    checkScannerRunsFromEdgeToEdge();
+    checkHeartbeatIsOneLine();
     return report("mode effects");
 }

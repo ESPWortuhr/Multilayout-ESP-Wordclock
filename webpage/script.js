@@ -49,6 +49,15 @@ const CMD = {
 	MODE_MATRIX: 14,
 	MODE_FIREWORK: 15,
 	MODE_SNAKE: 16,
+	MODE_CANDLE: 40,
+	MODE_RADAR: 41,
+	MODE_SPIRAL: 42,
+	MODE_WATER_DROPS: 43,
+	MODE_OCEAN: 44,
+	MODE_LAVA_LAMP: 45,
+	MODE_THUNDERSTORM: 46,
+	MODE_KNIGHT_RIDER: 47,
+	MODE_ECG: 48,
 
 	// Settings
 	SET_INITIAL_VALUES: 20,
@@ -116,6 +125,15 @@ MODE_TO_INPUT_ID.set(CMD.MODE_AURORA, "mode-aurora");
 MODE_TO_INPUT_ID.set(CMD.MODE_MATRIX, "mode-matrix");
 MODE_TO_INPUT_ID.set(CMD.MODE_FIREWORK, "mode-firework");
 MODE_TO_INPUT_ID.set(CMD.MODE_SNAKE, "mode-snake");
+MODE_TO_INPUT_ID.set(CMD.MODE_CANDLE, "mode-candle");
+MODE_TO_INPUT_ID.set(CMD.MODE_RADAR, "mode-radar");
+MODE_TO_INPUT_ID.set(CMD.MODE_SPIRAL, "mode-spiral");
+MODE_TO_INPUT_ID.set(CMD.MODE_WATER_DROPS, "mode-water-drops");
+MODE_TO_INPUT_ID.set(CMD.MODE_OCEAN, "mode-ocean");
+MODE_TO_INPUT_ID.set(CMD.MODE_LAVA_LAMP, "mode-lava-lamp");
+MODE_TO_INPUT_ID.set(CMD.MODE_THUNDERSTORM, "mode-thunderstorm");
+MODE_TO_INPUT_ID.set(CMD.MODE_KNIGHT_RIDER, "mode-knight-rider");
+MODE_TO_INPUT_ID.set(CMD.MODE_ECG, "mode-ecg");
 MODE_TO_INPUT_ID.set(CMD.MODE_TRANSITION, "mode-wordclock");
 
 const MODE_CONTROL_STATE = {
@@ -131,6 +149,15 @@ const MODE_CONTROL_STATE = {
 	"mode-matrix": { cmd: CMD.MODE_MATRIX, bri: true, speed: true, txt: false, symbol: false, fire: false },
 	"mode-firework": { cmd: CMD.MODE_FIREWORK, bri: true, speed: true, txt: false, symbol: false, fire: false },
 	"mode-snake": { cmd: CMD.MODE_SNAKE, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-candle": { cmd: CMD.MODE_CANDLE, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-radar": { cmd: CMD.MODE_RADAR, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-spiral": { cmd: CMD.MODE_SPIRAL, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-water-drops": { cmd: CMD.MODE_WATER_DROPS, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-ocean": { cmd: CMD.MODE_OCEAN, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-lava-lamp": { cmd: CMD.MODE_LAVA_LAMP, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-thunderstorm": { cmd: CMD.MODE_THUNDERSTORM, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-knight-rider": { cmd: CMD.MODE_KNIGHT_RIDER, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-ecg": { cmd: CMD.MODE_ECG, bri: true, speed: true, txt: false, symbol: false, fire: false },
 	"mode-color": { cmd: CMD.MODE_COLOR, bri: false, speed: false, txt: false, symbol: false, fire: false },
 	"mode-digital-clock": { cmd: CMD.MODE_DIGITAL_CLOCK, bri: false, speed: false, txt: false, symbol: false, fire: false },
 	"mode-symbol": { cmd: CMD.MODE_SYMBOL, bri: true, speed: false, txt: false, symbol: true, fire: false }

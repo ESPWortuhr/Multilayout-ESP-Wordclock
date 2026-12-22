@@ -125,8 +125,7 @@ private:
             return 0.f;
         }
 
-        const float fromRing = fabsf(sqrtf(squared) - rocket.radius);
-        const float ring = fromRing < 1.f ? 1.f - fromRing : 0.f;
+        const float ring = ringGlow(sqrtf(squared), rocket.radius);
         const float ember = isEmber(rocket, row, col) ? 0.4f : 0.f;
         return rocket.fade * (ring > ember ? ring : ember);
     }
