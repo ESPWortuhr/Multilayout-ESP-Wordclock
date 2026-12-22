@@ -1525,7 +1525,7 @@ void ClockWork::loop(struct tm &tm) {
 #if GENERAL_VERBOSE
         char currentTime[80];
         strftime(currentTime, sizeof(currentTime), "%F %T (%z)\n", &tm);
-        logger.printf(currentTime);
+        Serial.print(currentTime);
 #endif
 
         //--------------------------------------------

@@ -1,4 +1,5 @@
 #include "TelnetLog.h"
+#include "Config.h"
 
 #ifdef ESP8266
 #include <ESP8266WiFi.h>
@@ -13,6 +14,7 @@ namespace {
 
 constexpr uint16_t TELNET_PORT = 23;
 constexpr size_t CHUNK_SIZE = 256;
+constexpr size_t LOCKED_BYTES = 64;
 #ifdef ESP8266
 constexpr uint32_t HISTORY_SIZE = 2048;
 #else
@@ -50,13 +52,24 @@ public:
 
 //------------------------------------------------------------------------------
 
-void remember(const uint8_t *buffer, size_t size) {
+void rememberChunk(const uint8_t *buffer, size_t size) {
     HistoryLock lock;
     for (size_t i = 0; i < size; i++) {
         history[written % HISTORY_SIZE] = buffer[i];
         written++;
     }
     stored = min<uint32_t>(HISTORY_SIZE, stored + size);
+}
+
+//------------------------------------------------------------------------------
+
+void remember(const uint8_t *buffer, size_t size) {
+    while (size > 0) {
+        const size_t length = min(size, LOCKED_BYTES);
+        rememberChunk(buffer, length);
+        buffer += length;
+        size -= length;
+    }
 }
 
 //------------------------------------------------------------------------------
@@ -69,13 +82,24 @@ void rewindToOldest() {
 //------------------------------------------------------------------------------
 
 size_t copyPending(uint8_t *chunk) {
-    HistoryLock lock;
-    if (written - sent > stored) {
-        sent = written - stored;
-    }
-    const size_t length = min<uint32_t>(CHUNK_SIZE, written - sent);
-    for (size_t i = 0; i < length; i++) {
-        chunk[i] = history[(sent + i) % HISTORY_SIZE];
+    size_t length = 0;
+    while (length < CHUNK_SIZE) {
+        HistoryLock lock;
+        if (written - sent > stored) {
+            if (length > 0) {
+                break;
+            }
+            sent = written - stored;
+        }
+        const size_t part = min<uint32_t>(
+            min(LOCKED_BYTES, CHUNK_SIZE - length), written - sent - length);
+        if (part == 0) {
+            break;
+        }
+        for (size_t i = 0; i < part; i++) {
+            chunk[length + i] = history[(sent + length + i) % HISTORY_SIZE];
+        }
+        length += part;
     }
     return length;
 }
@@ -122,9 +146,11 @@ void sendPending() {
 //------------------------------------------------------------------------------
 
 void TelnetLog::begin() {
+#if !WEB_PROTECTED
     server.begin();
     server.setNoDelay(true);
     serverStarted = true;
+#endif
 }
 
 //------------------------------------------------------------------------------
@@ -143,12 +169,12 @@ void TelnetLog::loop() {
         client.stop();
         client = incoming;
         client.setNoDelay(true);
+#ifdef ESP8266
+        client.setTimeout(200);
+#endif
         rewindToOldest();
     }
 
-    if (!client) {
-        return;
-    }
     if (!client.connected()) {
         client.stop();
         return;
