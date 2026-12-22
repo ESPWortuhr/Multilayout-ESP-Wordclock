@@ -136,6 +136,8 @@ struct ThunderstormState {
     int8_t rain[MAX_COL_SIZE];
     uint8_t bolt[MAX_ROW_SIZE];
     uint8_t flash;
+    uint8_t afterflashes;
+    uint16_t pause;
 };
 
 struct KnightRiderState {

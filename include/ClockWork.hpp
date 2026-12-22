@@ -465,7 +465,8 @@ void ClockWork::runModeEffect(IModeEffect &effect) {
     }
 
     const EffectSettings settings = {G.effectBri / 100.f, G.fireCooling,
-                                     G.fireSparking};
+                                     G.fireSparking,
+                                     effectSpeedIntervalMillis(G.effectSpeed)};
     effect.step(effectState, settings);
 
     for (uint8_t row = 0; row < effectState.rows; row++) {

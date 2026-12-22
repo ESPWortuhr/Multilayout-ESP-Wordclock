@@ -45,8 +45,14 @@ private:
                           uint8_t col) {
         const float dRow = static_cast<float>(row) - drop.row;
         const float dCol = static_cast<float>(col) - drop.col;
-        const float distance = sqrtf(dRow * dRow + dCol * dCol);
         const float radius = drop.age * 0.5f;
+        const float reach = radius + 1.f;
+        const float squared = dRow * dRow + dCol * dCol;
+        if (squared >= reach * reach) {
+            return 0.f;
+        }
+
+        const float distance = sqrtf(squared);
         const float fade = 1.f - drop.age / static_cast<float>(lifetime);
 
         const float outer = ringGlow(distance, radius);

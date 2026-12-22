@@ -32,9 +32,9 @@ const NamedMode MODES[] = {{COMMAND_MODE_RAINBOWCYCLE, "rainbow"},
                            {COMMAND_MODE_KNIGHT_RIDER, "knight rider"},
                            {COMMAND_MODE_ECG, "ecg"}};
 
-EffectSettings settingsAt(float brightness) {
+EffectSettings settingsAt(float brightness, uint16_t frameMillis = 180) {
     return EffectSettings{brightness, FIRE_COOLING_DEFAULT,
-                          FIRE_SPARKING_DEFAULT};
+                          FIRE_SPARKING_DEFAULT, frameMillis};
 }
 
 void start(IModeEffect &effect, EffectState &state, uint8_t rows,
@@ -808,6 +808,35 @@ void checkLightningReachesTheGround() {
     }
 }
 
+void checkLightningKeepsItsDistance() {
+    char message[96];
+    for (uint8_t speed = EFFECT_SPEED_MIN; speed <= EFFECT_SPEED_MAX; speed++) {
+        const uint16_t frameMillis = effectSpeedIntervalMillis(speed);
+        ThunderstormEffect thunderstorm;
+        EffectState state;
+        start(thunderstorm, state, 10, 11);
+        uint32_t sinceFlash = 10000;
+        uint32_t shortest = 10000;
+        uint16_t flashes = 0;
+        uint8_t before = 0;
+        for (uint32_t frame = 0; frame < 20000; frame++) {
+            thunderstorm.step(state, settingsAt(1.f, frameMillis));
+            sinceFlash += frameMillis;
+            const uint8_t now = state.data.thunderstorm.flash;
+            if (now > before) {
+                shortest = sinceFlash < shortest ? sinceFlash : shortest;
+                sinceFlash = 0;
+                flashes++;
+            }
+            before = now;
+        }
+        snprintf(message, sizeof message,
+                 "lightning at speed %u flashes at most three times a second",
+                 speed);
+        check(flashes > 100 && shortest * 3 > 1000, message);
+    }
+}
+
 void checkScannerRunsFromEdgeToEdge() {
     const uint8_t geometries[][2] = {{8, 8}, {10, 11}, {22, 18}};
     KnightRiderEffect scanner;
@@ -890,6 +919,7 @@ int main() {
     checkOceanStaysBelowTheSky();
     checkLavaStaysInTheLamp();
     checkLightningReachesTheGround();
+    checkLightningKeepsItsDistance();
     checkScannerRunsFromEdgeToEdge();
     checkHeartbeatIsOneLine();
     return report("mode effects");

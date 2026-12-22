@@ -10,6 +10,7 @@ struct EffectSettings {
     float brightness;
     uint8_t fireCooling;
     uint8_t fireSparking;
+    uint16_t frameMillis;
 };
 
 class IModeEffect {

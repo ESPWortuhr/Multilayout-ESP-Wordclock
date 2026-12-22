@@ -10,7 +10,7 @@ public:
         }
     }
 
-    void step(EffectState &state, const EffectSettings &) override {
+    void step(EffectState &state, const EffectSettings &settings) override {
         ThunderstormState &storm = state.data.thunderstorm;
         for (uint8_t col = 0; col < state.cols; col++) {
             storm.rain[col]++;
@@ -20,22 +20,31 @@ public:
         }
 
         storm.flash = dimmed(storm.flash, 45);
-        if (random(35) == 0) {
-            strike(state);
-        } else if (storm.flash > 0 && random(4) == 0) {
-            storm.flash = 255;
+        if (storm.pause > settings.frameMillis) {
+            storm.pause -= settings.frameMillis;
+            return;
+        }
+        storm.pause = 0;
+
+        if (storm.afterflashes > 0 && random(3) == 0) {
+            storm.afterflashes--;
+            flash(storm);
+        } else if (random(35) == 0) {
+            aimBolt(state);
+            storm.afterflashes = static_cast<uint8_t>(random(3));
+            flash(storm);
         }
     }
 
     HsbColor color(const EffectState &state, uint8_t row, uint8_t col,
                    const EffectSettings &settings) const override {
         const ThunderstormState &storm = state.data.thunderstorm;
-        const float flash = storm.flash / 255.f;
+        const float light = storm.flash / 255.f;
         if (storm.flash > 0 && storm.bolt[row] == col) {
-            return HsbColor(0.62f, 0.1f, settings.brightness * flash);
+            return HsbColor(0.62f, 0.1f, settings.brightness * light);
         }
 
-        const float sky = 0.3f * flash * flash;
+        const float sky = 0.3f * light * light;
         const float weather = row < cloudRows(state)       ? 0.15f
                               : storm.rain[col] == row     ? 0.5f
                               : storm.rain[col] == row + 1 ? 0.2f
@@ -48,6 +57,8 @@ public:
     }
 
 private:
+    enum : uint16_t { FLASH_PAUSE_MILLIS = 400 };
+
     static uint8_t cloudRows(const EffectState &state) {
         return state.rows / 5;
     }
@@ -56,7 +67,12 @@ private:
         return static_cast<int8_t>(cloudRows(state) - random(state.rows));
     }
 
-    static void strike(EffectState &state) {
+    static void flash(ThunderstormState &storm) {
+        storm.flash = 255;
+        storm.pause = FLASH_PAUSE_MILLIS;
+    }
+
+    static void aimBolt(EffectState &state) {
         ThunderstormState &storm = state.data.thunderstorm;
         int16_t col = static_cast<int16_t>(random(state.cols));
         for (uint8_t row = 0; row < state.rows; row++) {
@@ -68,6 +84,5 @@ private:
                 col = state.cols - 1;
             }
         }
-        storm.flash = 255;
     }
 };
