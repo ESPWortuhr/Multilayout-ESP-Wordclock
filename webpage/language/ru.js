@@ -53,6 +53,13 @@ let TRANSLATION_RU = {
 		},
 		"mode": {
 			"h2": "Режим",
+			"category": {
+				"label": "Категория",
+				"clock": "Часы и текст",
+				"color": "Цвета",
+				"nature": "Природа",
+				"action": "Экшен"
+			},
 			"wordclock": "Словесные часы",
 			"color": "Цвет",
 			"seconds": "Секунды",
@@ -61,6 +68,21 @@ let TRANSLATION_RU = {
 			"rainbow": "Радуга",
 			"color-change": "Изменение цвета",
 			"fire": "Огонь",
+			"plasma": "Плазма",
+			"starfield": "Звёздное небо",
+			"aurora": "Северное сияние",
+			"matrix": "Матрица",
+			"firework": "Фейерверк",
+			"snake": "Змейка",
+			"candle": "Свеча",
+			"radar": "Радар",
+			"spiral": "Спираль",
+			"water-drops": "Капли воды",
+			"ocean": "Морские волны",
+			"lava-lamp": "Лавовая лампа",
+			"thunderstorm": "Гроза",
+			"knight-rider": "Knight Rider",
+			"ecg": "ЭКГ",
 			"symbol": "Символ"
 		},
 		"birthdays": {

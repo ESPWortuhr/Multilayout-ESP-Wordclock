@@ -17,7 +17,6 @@ private:
     static bool processColor(const JsonDocument &doc);
     static bool processBrightness(const JsonDocument &doc);
     static bool checkIfMqttUserIsEmpty();
-    static const char *getEffectName();
 
 public:
     Mqtt(ClockWork &cw);

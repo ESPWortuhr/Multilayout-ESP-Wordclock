@@ -1046,7 +1046,7 @@ input[type="range"]:focus-visible,
  * Tiles (modes, symbols)
  */
 
-.mode-form,
+.mode-group,
 .symbol-form {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
@@ -1212,6 +1212,19 @@ input[type="range"]:focus-visible,
     color: var(--text);
 }
 
+.mode-categories {
+    margin-bottom: 12px;
+}
+
+.mode-categories .seg:has(input[aria-current="true"]:not(:checked))::after {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--accent);
+    content: "";
+}
+
 .dot {
     display: inline-block;
     width: 12px;
@@ -1354,7 +1367,7 @@ input[type="range"]:focus-visible,
     font-variant-numeric: tabular-nums;
 }
 
-.box-brightness br {
+.box-brightness :not(legend) > br {
     display: none;
 }
 

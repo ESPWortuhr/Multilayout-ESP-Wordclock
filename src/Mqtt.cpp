@@ -7,6 +7,7 @@
 #include "Mqtt.h"
 
 #include "Led.h"
+#include "Modes/ModeTable.h"
 #include "TelnetLog.h"
 #include "WebPageAdapter.h"
 #include <ArduinoJson.h>
@@ -352,74 +353,17 @@ None
 
 bool Mqtt::processEffect(const JsonDocument &doc) {
     if (doc.containsKey("effect")) {
-        const char *effect = doc["effect"] | "";
-        bool effectChanged = false;
-
-        if (!strcmp("Wordclock", effect)) {
-            G.prog = COMMAND_MODE_WORD_CLOCK;
-            effectChanged = true;
-        } else if (!strcmp("Seconds", effect)) {
-            G.prog = COMMAND_MODE_SECONDS;
-            effectChanged = true;
-        } else if (!strcmp("Digitalclock", effect)) {
-            G.prog = COMMAND_MODE_DIGITAL_CLOCK;
-            effectChanged = true;
-        } else if (!strcmp("Scrollingtext", effect)) {
-            G.prog = COMMAND_MODE_SCROLLINGTEXT;
-            effectChanged = true;
-        } else if (!strcmp("Rainbowcycle", effect)) {
-            G.prog = COMMAND_MODE_RAINBOWCYCLE;
-            effectChanged = true;
-        } else if (!strcmp("Rainbow", effect)) {
-            G.prog = COMMAND_MODE_RAINBOW;
-            effectChanged = true;
-        } else if (!strcmp("Fire", effect)) {
-            G.prog = COMMAND_MODE_FIRE;
-            effectChanged = true;
-        } else if (!strcmp("Color", effect)) {
-            G.prog = COMMAND_MODE_COLOR;
-            effectChanged = true;
-        } else if (!strcmp("Symbol", effect)) {
-            G.prog = COMMAND_MODE_SYMBOL;
-            effectChanged = true;
+        const ModeEntry *mode = findModeByName(doc["effect"] | "");
+        if (mode == nullptr) {
+            return false;
         }
-
-        if (effectChanged) {
-            G.progInit = true;
-            parametersChanged = true;
-            webStateChanged = true;
-        }
-        return effectChanged;
+        G.prog = mode->command;
+        G.progInit = true;
+        parametersChanged = true;
+        webStateChanged = true;
+        return true;
     }
     return false;
-}
-
-//------------------------------------------------------------------------------
-
-const char *Mqtt::getEffectName() {
-    if (isWordClockMode(G.prog)) {
-        return "Wordclock";
-    }
-    switch (G.prog) {
-    case COMMAND_MODE_SECONDS:
-        return "Seconds";
-    case COMMAND_MODE_DIGITAL_CLOCK:
-        return "Digitalclock";
-    case COMMAND_MODE_SCROLLINGTEXT:
-        return "Scrollingtext";
-    case COMMAND_MODE_RAINBOWCYCLE:
-        return "Rainbowcycle";
-    case COMMAND_MODE_RAINBOW:
-        return "Rainbow";
-    case COMMAND_MODE_FIRE:
-        return "Fire";
-    case COMMAND_MODE_COLOR:
-        return "Color";
-    case COMMAND_MODE_SYMBOL:
-        return "Symbol";
-    default:
-        return nullptr;
-    }
 }
 
 //------------------------------------------------------------------------------
@@ -956,7 +900,7 @@ void Mqtt::sendState() {
         color["h"] = round(G.color[Foreground].H * 360); // Hue 0-360
         color["s"] = round(G.color[Foreground].S * 100); // Saturation 0-100
 
-        const char *effect = getEffectName();
+        const char *effect = modeName(G.prog);
         if (effect) {
             doc["effect"] = effect;
         }
@@ -1080,15 +1024,9 @@ void Mqtt::publishDiscoveryConfigs() {
     doc["optimistic"] = false;
     doc["effect"] = true;
     JsonArray effectList = doc.createNestedArray("fx_list");
-    effectList.add("Wordclock");
-    effectList.add("Seconds");
-    effectList.add("Digitalclock");
-    effectList.add("Scrollingtext");
-    effectList.add("Rainbowcycle");
-    effectList.add("Rainbow");
-    effectList.add("Fire");
-    effectList.add("Color");
-    effectList.add("Symbol");
+    for (const ModeEntry &mode : modeTable()) {
+        effectList.add(mode.name);
+    }
     publishJsonStream(discoveryTopic("light", discoveryNode), doc);
 
     // Text entity for the scrolling text mode.

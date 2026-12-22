@@ -1,5 +1,7 @@
 #include "WebPageAdapter.h"
 
+#include "Modes/ModeEffects.h"
+#include "Modes/ModeTable.h"
 #include "Render/ColorContext.h" // Colorize
 #include "TelnetLog.h"
 #include "Transitions/TransitionType.h" // isValidTransitionType()
@@ -116,16 +118,15 @@ bool modeNeedsInit(uint8_t command, uint8_t *payload, size_t length) {
     case COMMAND_MODE_DIGITAL_CLOCK:
     case COMMAND_MODE_COLOR:
         return G.prog != command;
-    case COMMAND_MODE_RAINBOW:
-    case COMMAND_MODE_RAINBOWCYCLE:
-    case COMMAND_MODE_FIRE:
     case COMMAND_MODE_SCROLLINGTEXT:
     case COMMAND_MODE_SYMBOL:
         return G.prog != command || compareEffBriAndSpeedToOld(payload, length);
     case COMMAND_MODE_TRANSITION:
         return true;
     default:
-        return false;
+        return modeEffectFor(command) != nullptr &&
+               (G.prog != command ||
+                compareEffBriAndSpeedToOld(payload, length));
     }
 }
 
@@ -701,12 +702,10 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
             break;
         }
 
-        if (command < PLACEHOLDER_MAX_MODE) {
-            if (isValidModeCommand(command)) {
-                G.prog = command;
-            } else {
-                logger.printf("Ignoring unknown mode command: %u\n", command);
-            }
+        if (isValidModeCommand(command)) {
+            G.prog = command;
+        } else if (command < PLACEHOLDER_MAX_MODE) {
+            logger.printf("Ignoring unknown mode command: %u\n", command);
         } else if (command < PLACEHOLDER_MAX_SET) {
             G.conf = command;
         } else if (command < PLACEHOLDER_MAX_REQUEST) {

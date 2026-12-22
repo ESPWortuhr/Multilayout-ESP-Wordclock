@@ -53,6 +53,13 @@ let TRANSLATION_ES = {
 		},
 		"mode": {
 			"h2": "Modo",
+			"category": {
+				"label": "Categoría",
+				"clock": "Reloj y texto",
+				"color": "Colores",
+				"nature": "Naturaleza",
+				"action": "Acción"
+			},
 			"wordclock": "Reloj de Palabras",
 			"color": "Color",
 			"seconds": "Segundos",
@@ -61,6 +68,21 @@ let TRANSLATION_ES = {
 			"rainbow": "Arcoíris",
 			"color-change": "Cambio de color",
 			"fire": "Fuego",
+			"plasma": "Plasma",
+			"starfield": "Cielo estrellado",
+			"aurora": "Aurora boreal",
+			"matrix": "Matrix",
+			"firework": "Fuegos artificiales",
+			"snake": "Snake",
+			"candle": "Vela",
+			"radar": "Radar",
+			"spiral": "Espiral",
+			"water-drops": "Gotas de agua",
+			"ocean": "Olas del mar",
+			"lava-lamp": "Lámpara de lava",
+			"thunderstorm": "Tormenta",
+			"knight-rider": "Knight Rider",
+			"ecg": "ECG",
 			"symbol": "Símbolo"
 		},
 		"birthdays": {

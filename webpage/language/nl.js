@@ -53,6 +53,13 @@ let TRANSLATION_NL = {
 		},
 		"mode": {
 			"h2": "Modus",
+			"category": {
+				"label": "Categorie",
+				"clock": "Klok & tekst",
+				"color": "Kleuren",
+				"nature": "Natuur",
+				"action": "Actie"
+			},
 			"wordclock": "Woordklok",
 			"color": "Kleur",
 			"seconds": "Seconden",
@@ -61,6 +68,21 @@ let TRANSLATION_NL = {
 			"rainbow": "Regenboog",
 			"color-change": "Kleurverandering",
 			"fire": "Vuur",
+			"plasma": "Plasma",
+			"starfield": "Sterrenhemel",
+			"aurora": "Noorderlicht",
+			"matrix": "Matrix",
+			"firework": "Vuurwerk",
+			"snake": "Snake",
+			"candle": "Kaars",
+			"radar": "Radar",
+			"spiral": "Spiraal",
+			"water-drops": "Waterdruppels",
+			"ocean": "Zeegolven",
+			"lava-lamp": "Lavalamp",
+			"thunderstorm": "Onweer",
+			"knight-rider": "Knight Rider",
+			"ecg": "ECG",
 			"symbol": "Symbool"
 		},
 		"birthdays": {

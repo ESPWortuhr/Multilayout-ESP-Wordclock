@@ -43,6 +43,21 @@ const CMD = {
 	MODE_SYMBOL: 8,
 	MODE_FIRE: 9,
 	MODE_TRANSITION: 10,
+	MODE_PLASMA: 11,
+	MODE_STARFIELD: 12,
+	MODE_AURORA: 13,
+	MODE_MATRIX: 14,
+	MODE_FIREWORK: 15,
+	MODE_SNAKE: 16,
+	MODE_CANDLE: 40,
+	MODE_RADAR: 41,
+	MODE_SPIRAL: 42,
+	MODE_WATER_DROPS: 43,
+	MODE_OCEAN: 44,
+	MODE_LAVA_LAMP: 45,
+	MODE_THUNDERSTORM: 46,
+	MODE_KNIGHT_RIDER: 47,
+	MODE_ECG: 48,
 
 	// Settings
 	SET_INITIAL_VALUES: 20,
@@ -105,6 +120,21 @@ MODE_TO_INPUT_ID.set(CMD.MODE_COLOR, "mode-color");
 MODE_TO_INPUT_ID.set(CMD.MODE_DIGITAL_CLOCK, "mode-digital-clock");
 MODE_TO_INPUT_ID.set(CMD.MODE_SYMBOL, "mode-symbol");
 MODE_TO_INPUT_ID.set(CMD.MODE_FIRE, "mode-fire");
+MODE_TO_INPUT_ID.set(CMD.MODE_PLASMA, "mode-plasma");
+MODE_TO_INPUT_ID.set(CMD.MODE_STARFIELD, "mode-starfield");
+MODE_TO_INPUT_ID.set(CMD.MODE_AURORA, "mode-aurora");
+MODE_TO_INPUT_ID.set(CMD.MODE_MATRIX, "mode-matrix");
+MODE_TO_INPUT_ID.set(CMD.MODE_FIREWORK, "mode-firework");
+MODE_TO_INPUT_ID.set(CMD.MODE_SNAKE, "mode-snake");
+MODE_TO_INPUT_ID.set(CMD.MODE_CANDLE, "mode-candle");
+MODE_TO_INPUT_ID.set(CMD.MODE_RADAR, "mode-radar");
+MODE_TO_INPUT_ID.set(CMD.MODE_SPIRAL, "mode-spiral");
+MODE_TO_INPUT_ID.set(CMD.MODE_WATER_DROPS, "mode-water-drops");
+MODE_TO_INPUT_ID.set(CMD.MODE_OCEAN, "mode-ocean");
+MODE_TO_INPUT_ID.set(CMD.MODE_LAVA_LAMP, "mode-lava-lamp");
+MODE_TO_INPUT_ID.set(CMD.MODE_THUNDERSTORM, "mode-thunderstorm");
+MODE_TO_INPUT_ID.set(CMD.MODE_KNIGHT_RIDER, "mode-knight-rider");
+MODE_TO_INPUT_ID.set(CMD.MODE_ECG, "mode-ecg");
 MODE_TO_INPUT_ID.set(CMD.MODE_TRANSITION, "mode-wordclock");
 
 const MODE_CONTROL_STATE = {
@@ -114,6 +144,21 @@ const MODE_CONTROL_STATE = {
 	"mode-rainbow": { cmd: CMD.MODE_RAINBOWCYCLE, bri: true, speed: true, txt: false, symbol: false, fire: false },
 	"mode-change": { cmd: CMD.MODE_RAINBOW, bri: true, speed: true, txt: false, symbol: false, fire: false },
 	"mode-fire": { cmd: CMD.MODE_FIRE, bri: true, speed: true, txt: false, symbol: false, fire: true },
+	"mode-plasma": { cmd: CMD.MODE_PLASMA, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-starfield": { cmd: CMD.MODE_STARFIELD, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-aurora": { cmd: CMD.MODE_AURORA, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-matrix": { cmd: CMD.MODE_MATRIX, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-firework": { cmd: CMD.MODE_FIREWORK, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-snake": { cmd: CMD.MODE_SNAKE, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-candle": { cmd: CMD.MODE_CANDLE, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-radar": { cmd: CMD.MODE_RADAR, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-spiral": { cmd: CMD.MODE_SPIRAL, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-water-drops": { cmd: CMD.MODE_WATER_DROPS, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-ocean": { cmd: CMD.MODE_OCEAN, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-lava-lamp": { cmd: CMD.MODE_LAVA_LAMP, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-thunderstorm": { cmd: CMD.MODE_THUNDERSTORM, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-knight-rider": { cmd: CMD.MODE_KNIGHT_RIDER, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-ecg": { cmd: CMD.MODE_ECG, bri: true, speed: true, txt: false, symbol: false, fire: false },
 	"mode-color": { cmd: CMD.MODE_COLOR, bri: false, speed: false, txt: false, symbol: false, fire: false },
 	"mode-digital-clock": { cmd: CMD.MODE_DIGITAL_CLOCK, bri: false, speed: false, txt: false, symbol: false, fire: false },
 	"mode-symbol": { cmd: CMD.MODE_SYMBOL, bri: true, speed: false, txt: false, symbol: true, fire: false }
@@ -468,7 +513,10 @@ function initWebsocket() {
 				debugMessage(`Mode is ${data.prog} (${inputID})`);
 
 				const inputEl = document.getElementById(inputID);
-				if (inputEl) inputEl.checked = true;
+				if (inputEl && !inputEl.checked) {
+					inputEl.checked = true;
+					showCategoryOfSelectedMode();
+				}
 
 				setSliders();
 				setColors();
@@ -670,8 +718,27 @@ function setSelectedSymbol(symbolValue) {
 	if (symbolEl) symbolEl.checked = true;
 }
 
+function getSelectedMode() {
+	return document.querySelector("input[name='mode']:checked");
+}
+
+function showModeCategory(category) {
+	document.getElementById(`mode-category-${category}`).checked = true;
+	document.querySelectorAll(".mode-group").forEach(group => {
+		group.hidden = group.dataset.category !== category;
+	});
+}
+
+function showCategoryOfSelectedMode() {
+	const activeCategory = getSelectedMode().closest(".mode-group").dataset.category;
+	document.querySelectorAll("input[name='mode-category']").forEach(input => {
+		input.setAttribute("aria-current", input.value === activeCategory);
+	});
+	showModeCategory(activeCategory);
+}
+
 function getSelectedModeControlState() {
-	const selectedMode = document.querySelector("input[name='mode']:checked");
+	const selectedMode = getSelectedMode();
 	return selectedMode ? MODE_CONTROL_STATE[selectedMode.id] : MODE_CONTROL_STATE["mode-wordclock"];
 }
 
@@ -1051,6 +1118,7 @@ document.addEventListener("DOMContentLoaded", function() {
 			if (navigation === "functions") {
 				sendCmd(CMD.REQ_BIRTHDAYS);
 				setElementsForFunctionsMenu();
+				showCategoryOfSelectedMode();
 			}
 			if (navigation === "smart-home") {
 				sendCmd(CMD.REQ_MQTT_VALUES);
@@ -1077,6 +1145,10 @@ document.addEventListener("DOMContentLoaded", function() {
 
 	setActiveNavigation("main");
 
+	document.querySelectorAll("input[name='mode-category']").forEach(input => {
+		input.addEventListener("change", () => showModeCategory(input.value));
+	});
+
 	/**
 	 * The clock mode has been changed.
 	 */
@@ -1087,6 +1159,7 @@ document.addEventListener("DOMContentLoaded", function() {
 			if (selected) {
 				command = selected.cmd;
 				setElementsForFunctionsMenu();
+				showCategoryOfSelectedMode();
 
 				sendColorData(command);
 				setSliders();

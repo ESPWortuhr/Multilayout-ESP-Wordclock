@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- 15 new effect modes: Plasma, Starfield, Aurora, Matrix, Firework, Snake, Candle, Radar, Spiral, Water drops, Ocean waves, Lava lamp, Thunderstorm, Knight Rider and ECG. Brightness and speed can be set for each of them, and they are also available through MQTT and the hardware button (#868).
+- The modes on the functions page are grouped into categories (#868).
+
+### Changed
+
+- The effect list in Home Assistant follows the order of the hardware button, so `Digitalclock` moved towards the end. The names of the existing effects are unchanged.
+
+### Internal / Maintenance
+
+- All effect modes share one interface, and the valid modes, their MQTT names and the hardware button order come from a single table.
+
 ## V5.0.1
 
 Added ESP32S3.

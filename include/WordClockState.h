@@ -397,11 +397,27 @@ enum CommandWords : uint8_t {
     COMMAND_MODE_SYMBOL = 8,
     COMMAND_MODE_FIRE = 9,
     COMMAND_MODE_TRANSITION = 10,
+    COMMAND_MODE_PLASMA = 11,
+    COMMAND_MODE_STARFIELD = 12,
+    COMMAND_MODE_AURORA = 13,
+    COMMAND_MODE_MATRIX = 14,
+    COMMAND_MODE_FIREWORK = 15,
+    COMMAND_MODE_SNAKE = 16,
 
     PLACEHOLDER_MAX_MODE = 19,
 
     COMMAND_SET_INITIAL_VALUES = 20,
     COMMAND_SET_TIME = 30,
+
+    COMMAND_MODE_CANDLE = 40,
+    COMMAND_MODE_RADAR = 41,
+    COMMAND_MODE_SPIRAL = 42,
+    COMMAND_MODE_WATER_DROPS = 43,
+    COMMAND_MODE_OCEAN = 44,
+    COMMAND_MODE_LAVA_LAMP = 45,
+    COMMAND_MODE_THUNDERSTORM = 46,
+    COMMAND_MODE_KNIGHT_RIDER = 47,
+    COMMAND_MODE_ECG = 48,
 
     COMMAND_SET_BIRTHDAYS = 83,
     COMMAND_SET_LANGUAGE_VARIANT = 84,
@@ -461,25 +477,6 @@ enum CommandWords : uint8_t {
 inline bool isWordClockMode(uint8_t prog) {
     return (prog == COMMAND_IDLE) || (prog == COMMAND_MODE_WORD_CLOCK) ||
            (prog == COMMAND_MODE_TRANSITION);
-}
-
-inline bool isValidModeCommand(uint16_t command) {
-    switch (command) {
-    case COMMAND_IDLE:
-    case COMMAND_MODE_WORD_CLOCK:
-    case COMMAND_MODE_SECONDS:
-    case COMMAND_MODE_SCROLLINGTEXT:
-    case COMMAND_MODE_RAINBOWCYCLE:
-    case COMMAND_MODE_RAINBOW:
-    case COMMAND_MODE_COLOR:
-    case COMMAND_MODE_DIGITAL_CLOCK:
-    case COMMAND_MODE_SYMBOL:
-    case COMMAND_MODE_FIRE:
-    case COMMAND_MODE_TRANSITION:
-        return true;
-    default:
-        return false;
-    }
 }
 
 enum ClockTypeDef : uint8_t {

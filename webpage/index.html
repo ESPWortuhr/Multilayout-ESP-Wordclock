@@ -362,31 +362,57 @@
 
                 <div class="box">
                     <h2 data-i18next="functions.mode.h2"></h2>
-                    <form name="prog" class="mode-form">
+                    <div class="segmented mode-categories" role="radiogroup" data-i18next-aria="functions.mode.category.label">
+                        <label for="mode-category-clock" class="seg">
+                            <input id="mode-category-clock" type="radio" name="mode-category" value="clock" checked>
+                            <span data-i18next="functions.mode.category.clock"></span>
+                        </label>
+                        <label for="mode-category-color" class="seg">
+                            <input id="mode-category-color" type="radio" name="mode-category" value="color">
+                            <span data-i18next="functions.mode.category.color"></span>
+                        </label>
+                        <label for="mode-category-nature" class="seg">
+                            <input id="mode-category-nature" type="radio" name="mode-category" value="nature">
+                            <span data-i18next="functions.mode.category.nature"></span>
+                        </label>
+                        <label for="mode-category-action" class="seg">
+                            <input id="mode-category-action" type="radio" name="mode-category" value="action">
+                            <span data-i18next="functions.mode.category.action"></span>
+                        </label>
+                    </div>
+                    <form name="prog">
+                        <div class="mode-group" data-category="clock">
                             <label for="mode-wordclock" class="radio-select">
                                 <input id="mode-wordclock" type="radio" name="mode" value="color" checked>
                                 <img src="./icons/mode-wordclock.svg" class="icon" alt="icon" aria-hidden="true">
                                 <span data-i18next="functions.mode.wordclock"></span>
-                            </label>
-                            <label for="mode-color" class="radio-select">
-                                <input id="mode-color" type="radio" name="mode" value="color">
-                                <img src="./icons/mode-color.svg" class="icon" alt="icon" aria-hidden="true">
-                                <span data-i18next="functions.mode.color"></span>
-                            </label>
-                            <label for="mode-seconds" class="radio-select">
-                                <input id="mode-seconds" type="radio" name="mode" value="seconds">
-                                <img src="./icons/mode-seconds.svg" class="icon" alt="icon" aria-hidden="true">
-                                <span data-i18next="functions.mode.seconds"></span>
                             </label>
                             <label for="mode-digital-clock" class="radio-select">
                                 <input id="mode-digital-clock" type="radio" name="mode" value="digital-clock">
                                 <img src="./icons/mode-digital-clock.svg" class="icon" alt="icon" aria-hidden="true">
                                 <span data-i18next="functions.mode.digital-clock"></span>
                             </label>
+                            <label for="mode-seconds" class="radio-select">
+                                <input id="mode-seconds" type="radio" name="mode" value="seconds">
+                                <img src="./icons/mode-seconds.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.seconds"></span>
+                            </label>
                             <label for="mode-scrollingtext" class="radio-select">
                                 <input id="mode-scrollingtext" type="radio" name="mode" value="scrollingtext">
                                 <img src="./icons/mode-scrollingtext.svg" class="icon" alt="icon" aria-hidden="true">
                                 <span data-i18next="functions.mode.scrollingtext"></span>
+                            </label>
+                            <label for="mode-symbol" class="radio-select">
+                                <input id="mode-symbol" type="radio" name="mode" value="symbol">
+                                <img src="./icons/mode-symbol.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.symbol"></span>
+                            </label>
+                        </div>
+                        <div class="mode-group" data-category="color" hidden>
+                            <label for="mode-color" class="radio-select">
+                                <input id="mode-color" type="radio" name="mode" value="color">
+                                <img src="./icons/mode-color.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.color"></span>
                             </label>
                             <label for="mode-rainbow" class="radio-select">
                                 <input id="mode-rainbow" type="radio" name="mode" value="rainbow">
@@ -398,16 +424,91 @@
                                 <img src="./icons/mode-color-change.svg" class="icon" alt="icon" aria-hidden="true">
                                 <span data-i18next="functions.mode.color-change"></span>
                             </label>
+                            <label for="mode-plasma" class="radio-select">
+                                <input id="mode-plasma" type="radio" name="mode" value="plasma">
+                                <img src="./icons/mode-plasma.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.plasma"></span>
+                            </label>
+                            <label for="mode-spiral" class="radio-select">
+                                <input id="mode-spiral" type="radio" name="mode" value="spiral">
+                                <img src="./icons/mode-spiral.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.spiral"></span>
+                            </label>
+                            <label for="mode-lava-lamp" class="radio-select">
+                                <input id="mode-lava-lamp" type="radio" name="mode" value="lava-lamp">
+                                <img src="./icons/mode-lava-lamp.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.lava-lamp"></span>
+                            </label>
+                        </div>
+                        <div class="mode-group" data-category="nature" hidden>
                             <label for="mode-fire" class="radio-select">
                                 <input id="mode-fire" type="radio" name="mode" value="fire">
                                 <img src="./icons/mode-fire.svg" class="icon" alt="icon" aria-hidden="true">
                                 <span data-i18next="functions.mode.fire"></span>
                             </label>
-                            <label for="mode-symbol" class="radio-select">
-                                <input id="mode-symbol" type="radio" name="mode" value="symbol">
-                                <img src="./icons/mode-symbol.svg" class="icon" alt="icon" aria-hidden="true">
-                                <span data-i18next="functions.mode.symbol"></span>
+                            <label for="mode-candle" class="radio-select">
+                                <input id="mode-candle" type="radio" name="mode" value="candle">
+                                <img src="./icons/mode-candle.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.candle"></span>
                             </label>
+                            <label for="mode-starfield" class="radio-select">
+                                <input id="mode-starfield" type="radio" name="mode" value="starfield">
+                                <img src="./icons/mode-starfield.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.starfield"></span>
+                            </label>
+                            <label for="mode-aurora" class="radio-select">
+                                <input id="mode-aurora" type="radio" name="mode" value="aurora">
+                                <img src="./icons/mode-aurora.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.aurora"></span>
+                            </label>
+                            <label for="mode-water-drops" class="radio-select">
+                                <input id="mode-water-drops" type="radio" name="mode" value="water-drops">
+                                <img src="./icons/mode-water-drops.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.water-drops"></span>
+                            </label>
+                            <label for="mode-ocean" class="radio-select">
+                                <input id="mode-ocean" type="radio" name="mode" value="ocean">
+                                <img src="./icons/mode-ocean.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.ocean"></span>
+                            </label>
+                            <label for="mode-thunderstorm" class="radio-select">
+                                <input id="mode-thunderstorm" type="radio" name="mode" value="thunderstorm">
+                                <img src="./icons/mode-thunderstorm.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.thunderstorm"></span>
+                            </label>
+                        </div>
+                        <div class="mode-group" data-category="action" hidden>
+                            <label for="mode-matrix" class="radio-select">
+                                <input id="mode-matrix" type="radio" name="mode" value="matrix">
+                                <img src="./icons/mode-matrix.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.matrix"></span>
+                            </label>
+                            <label for="mode-firework" class="radio-select">
+                                <input id="mode-firework" type="radio" name="mode" value="firework">
+                                <img src="./icons/mode-firework.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.firework"></span>
+                            </label>
+                            <label for="mode-snake" class="radio-select">
+                                <input id="mode-snake" type="radio" name="mode" value="snake">
+                                <img src="./icons/mode-snake.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.snake"></span>
+                            </label>
+                            <label for="mode-radar" class="radio-select">
+                                <input id="mode-radar" type="radio" name="mode" value="radar">
+                                <img src="./icons/mode-radar.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.radar"></span>
+                            </label>
+                            <label for="mode-knight-rider" class="radio-select">
+                                <input id="mode-knight-rider" type="radio" name="mode" value="knight-rider">
+                                <img src="./icons/mode-knight-rider.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.knight-rider"></span>
+                            </label>
+                            <label for="mode-ecg" class="radio-select">
+                                <input id="mode-ecg" type="radio" name="mode" value="ecg">
+                                <img src="./icons/mode-ecg.svg" class="icon" alt="icon" aria-hidden="true">
+                                <span data-i18next="functions.mode.ecg"></span>
+                            </label>
+                        </div>
                     </form>
                 </div>
 

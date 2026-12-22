@@ -53,6 +53,13 @@ let TRANSLATION_DE_DE = {
 		},
 		"mode": {
 			"h2": "Modus",
+			"category": {
+				"label": "Kategorie",
+				"clock": "Uhr & Text",
+				"color": "Farben",
+				"nature": "Natur",
+				"action": "Action"
+			},
 			"wordclock": "Wortuhr",
 			"color": "Farbe",
 			"seconds": "Sekunden",
@@ -61,6 +68,21 @@ let TRANSLATION_DE_DE = {
 			"rainbow": "Regenbogen",
 			"color-change": "Farbwechsel",
 			"fire": "Feuer",
+			"plasma": "Plasma",
+			"starfield": "Sternenhimmel",
+			"aurora": "Polarlicht",
+			"matrix": "Matrix",
+			"firework": "Feuerwerk",
+			"snake": "Snake",
+			"candle": "Kerze",
+			"radar": "Radar",
+			"spiral": "Spirale",
+			"water-drops": "Wassertropfen",
+			"ocean": "Meereswellen",
+			"lava-lamp": "Lavalampe",
+			"thunderstorm": "Gewitter",
+			"knight-rider": "Knight Rider",
+			"ecg": "EKG",
 			"symbol": "Symbol"
 		},
 		"birthdays": {

@@ -1,6 +1,8 @@
 #include "ClockWork.h"
 #include "Font.h"
 #include "I2CBus.h"
+#include "Modes/ModeEffects.h"
+#include "Modes/ModeTable.h"
 #include "NeoMultiFeature.hpp"
 #include "OpenWeatherMap.h"
 #include "SensitiveData.h"
@@ -122,23 +124,7 @@ void ClockWork::toggleHardwareButtonPower() {
 //------------------------------------------------------------------------------
 
 void ClockWork::nextHardwareButtonMode() {
-    static const uint8_t modes[] = {
-        COMMAND_MODE_WORD_CLOCK,    COMMAND_MODE_SECONDS,
-        COMMAND_MODE_SCROLLINGTEXT, COMMAND_MODE_RAINBOWCYCLE,
-        COMMAND_MODE_RAINBOW,       COMMAND_MODE_FIRE,
-        COMMAND_MODE_COLOR,         COMMAND_MODE_DIGITAL_CLOCK,
-        COMMAND_MODE_SYMBOL};
-
-    uint8_t nextMode = modes[0];
-    for (uint8_t i = 0; i < sizeof(modes) / sizeof(modes[0]); i++) {
-        if (G.prog == modes[i] ||
-            (G.prog == COMMAND_IDLE && modes[i] == COMMAND_MODE_WORD_CLOCK)) {
-            nextMode = modes[(i + 1) % (sizeof(modes) / sizeof(modes[0]))];
-            break;
-        }
-    }
-
-    G.prog = nextMode;
+    G.prog = nextMode(G.prog);
     G.progInit = true;
     parametersChanged = true;
     webStateChanged = true;
@@ -455,122 +441,44 @@ void sendI2CScanResult(uint8_t client_nr, uint8_t sdaPin, uint8_t sclPin) {
 // Front Effect Functions
 //------------------------------------------------------------------------------
 
-void ClockWork::rainbow() {
-    static uint16_t hue = 0;
-
-    for (uint8_t row = 0; row < usedClockType->rowsWordMatrix(); row++) {
-        for (uint8_t col = 0; col < usedClockType->colsWordMatrix(); col++) {
-            led.setPixel(row, col,
-                         HsbColor(hue / 360.f, 1.f, G.effectBri / 100.f));
-        }
+bool ClockWork::effectFrameDue() {
+    const uint16_t effectInterval = effectSpeedIntervalMillis(G.effectSpeed);
+    if (G.progInit) {
+        countMillisSpeed = effectInterval;
+        clearClockByProgInit();
     }
-    led.show();
-    hue++;
-    led.checkIfHueIsOutOfBound(hue);
-}
 
-//-----------------------------------------------------------------------------
-
-void ClockWork::rainbowCycle() {
-    static uint16_t hue = 0;
-    const uint16_t numPixelsWordMatrix =
-        usedClockType->rowsWordMatrix() * usedClockType->colsWordMatrix();
-    const float hueStep = 360.f / numPixelsWordMatrix;
-    uint16_t pixel = 0;
-
-    const uint8_t rows = usedClockType->rowsWordMatrix();
-    const uint8_t cols = usedClockType->colsWordMatrix();
-
-    for (uint8_t row = 0; row < rows; row++) {
-        for (uint8_t col = 0; col < cols; col++) {
-            const float displayedHue = fmodf(hue + pixel * hueStep, 360.f);
-            led.setPixel(
-                mirroredRow(row, rows), mirroredCol(col, cols),
-                HsbColor(displayedHue / 360.f, 1.f, G.effectBri / 100.f));
-            pixel++;
-        }
+    if (countMillisSpeed < effectInterval) {
+        return false;
     }
-    led.show();
-    hue++;
-    led.checkIfHueIsOutOfBound(hue);
+    countMillisSpeed = 0;
+    return true;
 }
 
 //------------------------------------------------------------------------------
 
-namespace {
-
-// Fire2012 by Mark Kriegsman, July 2012 - one simulation per matrix column.
-constexpr uint8_t FIRE_SPARK_ROWS = 3;
-
-uint8_t coolCell(uint8_t heat, uint8_t amount) {
-    return (heat > amount) ? (heat - amount) : 0;
-}
-
-uint8_t igniteCell(uint8_t heat, uint8_t amount) {
-    uint16_t sum = static_cast<uint16_t>(heat) + amount;
-    return (sum > 255) ? 255 : static_cast<uint8_t>(sum);
-}
-
-HsbColor heatColor(uint8_t heat, float brightness) {
-    constexpr float yellow = 60.f / 360.f;
-
-    if (heat < 85) {
-        return HsbColor(0.f, 1.f, brightness * heat / 85.f);
-    }
-    if (heat < 170) {
-        return HsbColor(yellow * (heat - 85) / 85.f, 1.f, brightness);
-    }
-    return HsbColor(yellow, 1.f - (heat - 170) / 85.f, brightness);
-}
-
-} // namespace
-
-void ClockWork::fire() {
-    static uint8_t heat[MAX_ROW_SIZE][MAX_COL_SIZE];
-    static uint8_t heatRows = 0;
-    static uint8_t heatCols = 0;
-
+void ClockWork::runModeEffect(IModeEffect &effect) {
     const uint8_t rows = usedClockType->rowsWordMatrix();
     const uint8_t cols = usedClockType->colsWordMatrix();
 
-    if (rows == 0 || cols == 0) {
-        return;
+    if (effectState.select(G.prog, rows, cols)) {
+        effect.begin(effectState);
     }
 
-    if (rows != heatRows || cols != heatCols) {
-        memset(heat, 0, sizeof(heat));
-        heatRows = rows;
-        heatCols = cols;
-    }
+    const EffectSettings settings = {G.effectBri / 100.f, G.fireCooling,
+                                     G.fireSparking,
+                                     effectSpeedIntervalMillis(G.effectSpeed)};
+    effect.step(effectState, settings);
 
-    const uint8_t cooling =
-        static_cast<uint8_t>((G.fireCooling * 10u) / rows) + 2u;
-    const uint8_t sparkRows = (rows < FIRE_SPARK_ROWS) ? rows : FIRE_SPARK_ROWS;
-    const float brightness = G.effectBri / 100.f;
-
-    for (uint8_t col = 0; col < cols; col++) {
-        for (uint8_t cell = 0; cell < rows; cell++) {
-            heat[cell][col] = coolCell(heat[cell][col], random(cooling));
-        }
-
-        for (uint8_t cell = rows - 1; cell >= 2; cell--) {
-            uint16_t below = heat[cell - 1][col] + 2u * heat[cell - 2][col];
-            heat[cell][col] = static_cast<uint8_t>(below / 3u);
-        }
-
-        if (random(256) < G.fireSparking) {
-            const uint8_t cell = static_cast<uint8_t>(random(sparkRows));
-            heat[cell][col] = igniteCell(heat[cell][col], random(160, 256));
-        }
-
-        for (uint8_t cell = 0; cell < rows; cell++) {
-            led.setPixel(
-                mirroredRow(static_cast<uint8_t>(rows - 1 - cell), rows),
-                mirroredCol(col, cols), heatColor(heat[cell][col], brightness));
+    for (uint8_t row = 0; row < effectState.rows; row++) {
+        for (uint8_t col = 0; col < effectState.cols; col++) {
+            led.setPixel(mirroredRow(row, rows), mirroredCol(col, cols),
+                         effect.color(effectState, row, col, settings));
         }
     }
 
     led.show();
+    effectState.frame++;
 }
 
 //------------------------------------------------------------------------------
@@ -1957,6 +1865,11 @@ void ClockWork::loop(struct tm &tm) {
 
     broadcastWebState();
 
+    IModeEffect *const effect = modeEffectFor(G.prog);
+    if (effect == nullptr) {
+        effectState.release();
+    }
+
     switch (G.prog) {
 
     case COMMAND_MODE_SECONDS: {
@@ -2001,44 +1914,16 @@ void ClockWork::loop(struct tm &tm) {
         break;
     }
 
-    case COMMAND_MODE_SCROLLINGTEXT:
-    case COMMAND_MODE_RAINBOWCYCLE:
-    case COMMAND_MODE_RAINBOW:
-    case COMMAND_MODE_FIRE:
-    case COMMAND_MODE_SYMBOL: {
-        const uint16_t effectInterval =
-            effectSpeedIntervalMillis(G.effectSpeed);
-        if (G.progInit) {
-            countMillisSpeed = effectInterval;
-            clearClockByProgInit();
+    case COMMAND_MODE_SCROLLINGTEXT: {
+        if (effectFrameDue()) {
+            scrollingText(G.scrollingText);
         }
+        break;
+    }
 
-        if (countMillisSpeed >= effectInterval) {
-            switch (G.prog) {
-            case COMMAND_MODE_SCROLLINGTEXT: {
-                scrollingText(G.scrollingText);
-                break;
-            }
-            case COMMAND_MODE_RAINBOWCYCLE: {
-                rainbowCycle();
-                break;
-            }
-            case COMMAND_MODE_RAINBOW: {
-                rainbow();
-                break;
-            }
-            case COMMAND_MODE_FIRE: {
-                fire();
-                break;
-            }
-            case COMMAND_MODE_SYMBOL: {
-                displaySymbols(G.bitmapSymbol);
-                break;
-            }
-            default:
-                break;
-            }
-            countMillisSpeed = 0;
+    case COMMAND_MODE_SYMBOL: {
+        if (effectFrameDue()) {
+            displaySymbols(G.bitmapSymbol);
         }
         break;
     }
@@ -2092,8 +1977,13 @@ void ClockWork::loop(struct tm &tm) {
             break;
         }
         G.prog = COMMAND_IDLE;
+        break;
     }
+
     default:
+        if (effect != nullptr && effectFrameDue()) {
+            runModeEffect(*effect);
+        }
         break;
     }
 

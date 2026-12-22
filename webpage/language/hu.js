@@ -53,6 +53,13 @@ let TRANSLATION_HU = {
 		},
 		"mode": {
 			"h2": "Mód",
+			"category": {
+				"label": "Kategória",
+				"clock": "Óra és szöveg",
+				"color": "Színek",
+				"nature": "Természet",
+				"action": "Akció"
+			},
 			"wordclock": "Szövegóra",
 			"color": "Szín",
 			"seconds": "Másodperc",
@@ -61,6 +68,21 @@ let TRANSLATION_HU = {
 			"rainbow": "Szivárvány",
 			"color-change": "Szín megváltoztatása",
 			"fire": "Tűz",
+			"plasma": "Plazma",
+			"starfield": "Csillagos ég",
+			"aurora": "Sarki fény",
+			"matrix": "Mátrix",
+			"firework": "Tűzijáték",
+			"snake": "Snake",
+			"candle": "Gyertya",
+			"radar": "Radar",
+			"spiral": "Spirál",
+			"water-drops": "Vízcseppek",
+			"ocean": "Tenger hullámai",
+			"lava-lamp": "Lávalámpa",
+			"thunderstorm": "Zivatar",
+			"knight-rider": "Knight Rider",
+			"ecg": "EKG",
 			"symbol": "Szimbólum"
 		},
 		"birthdays": {
