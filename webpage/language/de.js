@@ -53,6 +53,12 @@ let TRANSLATION_DE_DE = {
 		},
 		"mode": {
 			"h2": "Modus",
+			"category": {
+				"clock": "Uhr & Text",
+				"color": "Farben",
+				"nature": "Natur",
+				"action": "Action"
+			},
 			"wordclock": "Wortuhr",
 			"color": "Farbe",
 			"seconds": "Sekunden",

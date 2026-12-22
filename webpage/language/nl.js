@@ -53,6 +53,12 @@ let TRANSLATION_NL = {
 		},
 		"mode": {
 			"h2": "Modus",
+			"category": {
+				"clock": "Klok & tekst",
+				"color": "Kleuren",
+				"nature": "Natuur",
+				"action": "Actie"
+			},
 			"wordclock": "Woordklok",
 			"color": "Kleur",
 			"seconds": "Seconden",

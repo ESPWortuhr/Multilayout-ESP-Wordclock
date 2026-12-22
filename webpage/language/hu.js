@@ -53,6 +53,12 @@ let TRANSLATION_HU = {
 		},
 		"mode": {
 			"h2": "Mód",
+			"category": {
+				"clock": "Óra és szöveg",
+				"color": "Színek",
+				"nature": "Természet",
+				"action": "Akció"
+			},
 			"wordclock": "Szövegóra",
 			"color": "Szín",
 			"seconds": "Másodperc",

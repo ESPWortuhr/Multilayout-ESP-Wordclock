@@ -510,7 +510,10 @@ function initWebsocket() {
 				debugMessage(`Mode is ${data.prog} (${inputID})`);
 
 				const inputEl = document.getElementById(inputID);
-				if (inputEl) inputEl.checked = true;
+				if (inputEl && !inputEl.checked) {
+					inputEl.checked = true;
+					showCategoryOfSelectedMode();
+				}
 
 				setSliders();
 				setColors();
@@ -712,8 +715,27 @@ function setSelectedSymbol(symbolValue) {
 	if (symbolEl) symbolEl.checked = true;
 }
 
+function getSelectedMode() {
+	return document.querySelector("input[name='mode']:checked");
+}
+
+function showModeCategory(category) {
+	document.getElementById(`mode-category-${category}`).checked = true;
+	document.querySelectorAll(".mode-group").forEach(group => {
+		group.hidden = group.dataset.category !== category;
+	});
+}
+
+function showCategoryOfSelectedMode() {
+	const activeCategory = getSelectedMode().closest(".mode-group").dataset.category;
+	document.querySelectorAll("input[name='mode-category']").forEach(input => {
+		input.parentElement.classList.toggle("active-category", input.value === activeCategory);
+	});
+	showModeCategory(activeCategory);
+}
+
 function getSelectedModeControlState() {
-	const selectedMode = document.querySelector("input[name='mode']:checked");
+	const selectedMode = getSelectedMode();
 	return selectedMode ? MODE_CONTROL_STATE[selectedMode.id] : MODE_CONTROL_STATE["mode-wordclock"];
 }
 
@@ -1093,6 +1115,7 @@ document.addEventListener("DOMContentLoaded", function() {
 			if (navigation === "functions") {
 				sendCmd(CMD.REQ_BIRTHDAYS);
 				setElementsForFunctionsMenu();
+				showCategoryOfSelectedMode();
 			}
 			if (navigation === "smart-home") {
 				sendCmd(CMD.REQ_MQTT_VALUES);
@@ -1119,6 +1142,10 @@ document.addEventListener("DOMContentLoaded", function() {
 
 	setActiveNavigation("main");
 
+	document.querySelectorAll("input[name='mode-category']").forEach(input => {
+		input.addEventListener("change", () => showModeCategory(input.value));
+	});
+
 	/**
 	 * The clock mode has been changed.
 	 */
@@ -1129,6 +1156,7 @@ document.addEventListener("DOMContentLoaded", function() {
 			if (selected) {
 				command = selected.cmd;
 				setElementsForFunctionsMenu();
+				showCategoryOfSelectedMode();
 
 				sendColorData(command);
 				setSliders();

@@ -1046,7 +1046,7 @@ input[type="range"]:focus-visible,
  * Tiles (modes, symbols)
  */
 
-.mode-form,
+.mode-group,
 .symbol-form {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
@@ -1210,6 +1210,19 @@ input[type="range"]:focus-visible,
     background: var(--droplet);
     box-shadow: var(--glass-hl), var(--droplet-shadow);
     color: var(--text);
+}
+
+.mode-categories {
+    margin-bottom: 12px;
+}
+
+.mode-categories .seg.active-category:not(:has(input:checked))::after {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--accent);
+    content: "";
 }
 
 .dot {

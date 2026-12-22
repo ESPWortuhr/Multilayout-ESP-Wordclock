@@ -53,6 +53,12 @@ let TRANSLATION_RU = {
 		},
 		"mode": {
 			"h2": "Режим",
+			"category": {
+				"clock": "Часы и текст",
+				"color": "Цвета",
+				"nature": "Природа",
+				"action": "Экшен"
+			},
 			"wordclock": "Словесные часы",
 			"color": "Цвет",
 			"seconds": "Секунды",
