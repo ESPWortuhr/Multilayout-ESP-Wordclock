@@ -763,6 +763,10 @@ function nstr5(number) {
 	return Math.round(number).toString().padStart(5, "0");
 }
 
+function nstr4(number) {
+	return Math.round(number).toString().padStart(4, "0");
+}
+
 function nstr(number) {
 	return Math.round(number).toString().padStart(3, "0");
 }
@@ -1187,7 +1191,7 @@ document.addEventListener("DOMContentLoaded", function() {
 			}
 
 			autoBrightPeak = document.getElementById("auto-bright-peak").value;
-			sendCmd(CMD.SET_AUTO_BRIGHT, nstr(autoBrightEnabled) + nstr(autoBrightMin) + nstr(autoBrightMax) + nstr(autoBrightPeak));
+			sendCmd(CMD.SET_AUTO_BRIGHT, nstr(autoBrightEnabled) + nstr(autoBrightMin) + nstr(autoBrightMax) + nstr4(autoBrightPeak));
 			sendCmd(CMD.REQ_AUTO_BRIGHT);
 
 			autoBrightDisplay = Number(document.getElementById("auto-bright-enabled").value);

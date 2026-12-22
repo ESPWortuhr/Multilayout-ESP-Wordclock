@@ -22,19 +22,14 @@ enum Transition_t {
     BALLS = 8,
     FIRE = 9,
     SNAKE = 10,
-    // only internaly used
     RANDOM = 11,
+    ROTATION = 12,
 
     BIRTHDAY = 97,
     NEWYEAR_COUNTDOWN = 98,
     NEWYEAR_FIRE = 99
 };
 
-/*
- * Values G.transitionType may hold. COLORED (12) used to exist only to switch
- * colouring on, because that was tied to having a transition; colouring is
- * independent now, so a stored 12 falls back to no transition.
- */
 inline bool isValidTransitionType(uint8_t type) {
     switch (type) {
     case NO_TRANSITION:
@@ -49,8 +44,16 @@ inline bool isValidTransitionType(uint8_t type) {
     case FIRE:
     case SNAKE:
     case RANDOM:
+    case ROTATION:
         return true;
     default:
         return false;
     }
+}
+
+inline Transition_t nextRotationType(Transition_t current) {
+    if ((current < ROLL_UP) || (current >= SNAKE)) {
+        return ROLL_UP;
+    }
+    return static_cast<Transition_t>(current + 1);
 }

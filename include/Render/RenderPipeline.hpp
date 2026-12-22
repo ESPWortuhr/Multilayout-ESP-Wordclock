@@ -88,6 +88,13 @@ bool RenderPipeline::ownsDisplay() const {
 //------------------------------------------------------------------------------
 
 Transition_t RenderPipeline::configuredType() {
+    if (G.transitionType == ROTATION) {
+        if (m_matrixChanged) {
+            m_rotationPick = nextRotationType(m_rotationPick);
+        }
+        return m_rotationPick;
+    }
+
     if (G.transitionType != RANDOM) {
         return static_cast<Transition_t>(G.transitionType);
     }

@@ -101,7 +101,8 @@ let TRANSLATION_RU = {
 				"balls": "Шары",
 				"firework": "Фейерверк",
 				"snake": "Змейка",
-				"random": "Случайно"
+				"random": "Случайно",
+				"rotation": "По очереди"
 			},
 			"duration": {
 				"label": "Длительность",

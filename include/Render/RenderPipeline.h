@@ -57,6 +57,7 @@ private:
     Transition *m_transition = nullptr;
     Transition_t m_type = NO_TRANSITION;
     Transition_t m_randomPick = ROLL_UP;
+    Transition_t m_rotationPick = SNAKE;
 
     // The clock work has put a clock face into the front matrix. Until then
     // the buffer holds whatever the boot sequence or another mode left there.

@@ -101,7 +101,8 @@ let TRANSLATION_HU = {
 				"balls": "Labdák",
 				"firework": "Tűzijáték",
 				"snake": "Kígyó",
-				"random": "Véletlen"
+				"random": "Véletlen",
+				"rotation": "Sorban"
 			},
 			"duration": {
 				"label": "Időtartam",

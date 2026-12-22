@@ -302,13 +302,6 @@ void ensureI2CPins() {
 
 //------------------------------------------------------------------------------
 
-/*
-COLORED (12) was removed as a transition type: colouring is a mode of its own
-now and no longer needs a transition. A configuration written by an older build
-can still hold it, so a stored value is checked once at boot rather than in
-every frame.
-*/
-
 void ensureTransitionType() {
     if (isValidTransitionType(G.transitionType)) {
         return;
@@ -377,15 +370,6 @@ ItIsVariant defaultItIsVariant() {
 //------------------------------------------------------------------------------
 
 void ensureMinuteVariant() {
-    constexpr uint8_t LEGACY_MINUTE_VARIANT_IN_WORDS = 4;
-
-    if (static_cast<uint8_t>(G.minuteVariant) ==
-        LEGACY_MINUTE_VARIANT_IN_WORDS) {
-        Serial.println("Moving minute variant InWords from 4 to 3");
-        G.minuteVariant = MinuteVariant::InWords;
-        return;
-    }
-
     if (minuteVariantIsValid(static_cast<uint32_t>(G.minuteVariant))) {
         return;
     }
