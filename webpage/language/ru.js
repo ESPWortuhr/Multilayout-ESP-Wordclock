@@ -54,6 +54,7 @@ let TRANSLATION_RU = {
 		"mode": {
 			"h2": "Режим",
 			"category": {
+				"label": "Категория",
 				"clock": "Часы и текст",
 				"color": "Цвета",
 				"nature": "Природа",

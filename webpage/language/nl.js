@@ -54,6 +54,7 @@ let TRANSLATION_NL = {
 		"mode": {
 			"h2": "Modus",
 			"category": {
+				"label": "Categorie",
 				"clock": "Klok & tekst",
 				"color": "Kleuren",
 				"nature": "Natuur",

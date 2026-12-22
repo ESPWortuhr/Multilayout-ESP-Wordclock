@@ -1216,7 +1216,7 @@ input[type="range"]:focus-visible,
     margin-bottom: 12px;
 }
 
-.mode-categories .seg.active-category:not(:has(input:checked))::after {
+.mode-categories .seg:has(input[aria-current="true"]:not(:checked))::after {
     width: 6px;
     height: 6px;
     flex: 0 0 auto;

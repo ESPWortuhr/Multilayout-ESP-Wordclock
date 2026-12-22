@@ -54,6 +54,7 @@ let TRANSLATION_HU = {
 		"mode": {
 			"h2": "Mód",
 			"category": {
+				"label": "Kategória",
 				"clock": "Óra és szöveg",
 				"color": "Színek",
 				"nature": "Természet",

@@ -54,6 +54,7 @@ let TRANSLATION_EN_US = {
 		"mode": {
 			"h2": "Mode",
 			"category": {
+				"label": "Category",
 				"clock": "Clock & text",
 				"color": "Colours",
 				"nature": "Nature",

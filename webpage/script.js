@@ -729,7 +729,7 @@ function showModeCategory(category) {
 function showCategoryOfSelectedMode() {
 	const activeCategory = getSelectedMode().closest(".mode-group").dataset.category;
 	document.querySelectorAll("input[name='mode-category']").forEach(input => {
-		input.parentElement.classList.toggle("active-category", input.value === activeCategory);
+		input.setAttribute("aria-current", input.value === activeCategory);
 	});
 	showModeCategory(activeCategory);
 }
