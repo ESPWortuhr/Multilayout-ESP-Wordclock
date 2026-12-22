@@ -34,7 +34,7 @@ jobs:
       - name: Build firmware
         run: |
           python -m pip install --upgrade pip platformio
-          pio run -e ESP32 -e ESP32S3
+          pio run
       - name: Package installer
         run: |
           python docs/install/package_firmware.py

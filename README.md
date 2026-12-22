@@ -40,7 +40,7 @@ Firmware für eine mehrsprachige Wortuhr mit ESP8266, ESP32, ESP32-C3 oder ESP32
 
 ## Schnellstart
 
-1. Die passende Firmware von der [Releases-Seite](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/releases) flashen oder selbst bauen. Für den klassischen ESP32 und den ESP32-S3 (16 MB Flash) geht es auch direkt im Browser über den [Web-Installer](https://espwortuhr.github.io/Multilayout-ESP-Wordclock/install/).
+1. Die passende Firmware von der [Releases-Seite](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/releases) flashen oder selbst bauen. Am einfachsten geht es direkt im Browser über den [Web-Installer](https://espwortuhr.github.io/Multilayout-ESP-Wordclock/install/?lang=de), beim ESP32-S3 nur für Boards mit 16 MB Flash.
 2. Mit dem WLAN `Connect_to_Wordclock` verbinden und im Portal das Heim-WLAN eintragen, oder dort ohne WLAN die Uhrzeit, Farbe und Front einstellen.
 3. Die Weboberfläche unter der angezeigten IP-Adresse öffnen.
 

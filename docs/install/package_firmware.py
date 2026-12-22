@@ -15,9 +15,15 @@ version = json.loads((root / "package.json").read_text(encoding="utf-8"))["versi
 FLASH_SIZE_4MB = 2
 FLASH_SIZE_16MB = 4
 
+ESP8266_FLASH_SIZE_4MB = 4
+ESP8266_IRAM = range(0x40100000, 0x40110000)
+ESP8266_MAX_APP = 1044464
+
 BOARDS = [
     {"env": "ESP32", "family": "ESP32", "chip_id": 0, "flash_size": FLASH_SIZE_4MB, "bootloader": 0x1000},
+    {"env": "ESP32C3", "family": "ESP32-C3", "chip_id": 5, "flash_size": FLASH_SIZE_4MB, "bootloader": 0x0},
     {"env": "ESP32S3", "family": "ESP32-S3", "chip_id": 9, "flash_size": FLASH_SIZE_16MB, "bootloader": 0x0},
+    {"env": "ESP8266", "family": "ESP8266"},
 ]
 
 
@@ -27,7 +33,21 @@ def read_image(path):
     return path.read_bytes()
 
 
-def load_board(board):
+def load_esp8266(board):
+    env = board["env"]
+    firmware = read_image(root / ".pio" / "build" / env / "firmware.bin")
+    if len(firmware) < 8 or firmware[0] != 0xE9 or int.from_bytes(firmware[4:8], "little") not in ESP8266_IRAM:
+        raise SystemExit(f"{env}: unexpected chip in firmware.bin")
+    if firmware[3] >> 4 != ESP8266_FLASH_SIZE_4MB:
+        raise SystemExit(f"{env}: unexpected flash capacity in firmware.bin")
+    if len(firmware) > ESP8266_MAX_APP:
+        raise SystemExit(f"{env}: firmware does not fit the sketch area")
+
+    print(f"{env}: {len(firmware):,} of {ESP8266_MAX_APP:,} app bytes")
+    return [("firmware.bin", firmware, 0x0)]
+
+
+def load_esp32(board):
     env = board["env"]
     build = root / ".pio" / "build" / env
     images = [
@@ -62,7 +82,7 @@ def load_board(board):
 
 
 def package():
-    packages = [(board, load_board(board)) for board in BOARDS]
+    packages = [(board, load_esp8266(board) if board["env"] == "ESP8266" else load_esp32(board)) for board in BOARDS]
 
     if output.exists():
         shutil.rmtree(output)

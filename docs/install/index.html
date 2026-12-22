@@ -3,45 +3,81 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ESP Wordclock – Webinstaller</title>
+  <title>ESP Wordclock – Web Installer</title>
+  <script>
+const requested = new URLSearchParams(location.search).get("lang");
+const language = ["de", "en"].includes(requested) ? requested : navigator.language.toLowerCase().startsWith("de") ? "de" : "en";
+document.documentElement.lang = language;
+  </script>
   <script type="module" src="https://unpkg.com/esp-web-tools@10.1.0/dist/web/install-button.js" integrity="sha384-KNZyMDjvJcDrtg+1A2eSQzBj/eyUxAayaV95JwH3R5M+NRvMYykZH2zjzh5XzMQt" crossorigin="anonymous"></script>
   <style>
-:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#eaf3ff;background:#080e19}*{box-sizing:border-box}body{margin:0;padding:clamp(16px,5vw,48px);background:radial-gradient(ellipse at top,#16334b,transparent 65%);min-height:100vh}main{max-width:760px;margin:auto}header{display:flex;align-items:center;gap:18px;margin:20px 0 32px}.logo{display:grid;grid-template-columns:repeat(5,8px);gap:5px;padding:15px;border:1px solid #36536a;border-radius:18px;background:#111e30}.logo i{width:8px;height:8px;border-radius:2px;background:#294052}.logo i:nth-child(3n),.logo i:nth-child(5n){background:#5eead4;box-shadow:0 0 8px #5eead466}h1{font-size:clamp(24px,5vw,38px);margin:0;letter-spacing:-1px}p{line-height:1.6;color:#b5c6da}.eyebrow{font-size:11px;letter-spacing:3px;color:#5eead4;font-weight:700}.panel{background:#111c2c;border:1px solid #2b4258;border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 20px 60px #0004;margin-bottom:20px}small{color:#a8bbd1}a{color:#80d9f4}button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:15px 24px;background:#5eead4;color:#09202a;width:100%}esp-web-install-button{display:block;margin:20px 0}details{border-top:1px solid #30465c;padding:16px 0}summary{cursor:pointer;font-weight:600}#status{border-left:3px solid #5eead4;padding-left:12px}.downloads a{display:block;padding:8px 0}footer{font-size:13px;color:#a8bbd1;text-align:center} [hidden]{display:none!important}
+:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#eaf3ff;background:#080e19}*{box-sizing:border-box}body{margin:0;padding:clamp(16px,5vw,48px);background:radial-gradient(ellipse at top,#16334b,transparent 65%);min-height:100vh}main{max-width:760px;margin:auto}header{display:flex;align-items:center;gap:18px;margin:20px 0 32px}.logo{display:grid;grid-template-columns:repeat(5,8px);gap:5px;padding:15px;border:1px solid #36536a;border-radius:18px;background:#111e30}.logo i{width:8px;height:8px;border-radius:2px;background:#294052}.logo i:nth-child(3n),.logo i:nth-child(5n){background:#5eead4;box-shadow:0 0 8px #5eead466}h1{font-size:clamp(24px,5vw,38px);margin:0;letter-spacing:-1px}p{line-height:1.6;color:#b5c6da}.eyebrow{font-size:11px;letter-spacing:3px;color:#5eead4;font-weight:700}.panel{background:#111c2c;border:1px solid #2b4258;border-radius:22px;padding:clamp(18px,4vw,32px);box-shadow:0 20px 60px #0004;margin-bottom:20px}small{color:#a8bbd1}a{color:#80d9f4}button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:12px;padding:15px 24px;background:#5eead4;color:#09202a;width:100%}esp-web-install-button{display:block;margin:20px 0}details{border-top:1px solid #30465c;padding:16px 0}summary{cursor:pointer;font-weight:600}#status{border-left:3px solid #5eead4;padding-left:12px}.downloads a{display:block;padding:8px 0}footer{font-size:13px;color:#a8bbd1;text-align:center} [hidden],html[lang="de"] main [lang="en"],html[lang="en"] main [lang="de"]{display:none!important}.languages{margin-left:auto;align-self:flex-start;white-space:nowrap}.languages [aria-current]{color:#eaf3ff;font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
 <main>
-  <header><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><div class="eyebrow">FIRMWARE CENTER</div><h1>ESP Wordclock</h1><small>Multilayout · USB Webinstaller</small></div></header>
-<section class="panel"><div class="eyebrow">FIRMWARE <span id="version">…</span></div><h2>Installiere deine Wortuhr</h2><p>Verbinde einen klassischen ESP32 (NodeMCU / DevKit) oder einen ESP32-S3 per USB-Datenkabel. Für ESP8266 und ESP32-C3 gibt es die Firmware auf der Release-Seite.</p>
-    <p><strong>ESP32-S3:</strong> Nur für Boards mit 16 MB Flash und Octal-PSRAM (z. B. N16R8). Auf anderen S3-Varianten startet die Firmware möglicherweise nicht. Die Speichergröße wird vor dem Flashen nicht geprüft. Der LED-Pin ist ab Werk GPIO 4.</p>
-    <p id="status" role="status">Firmware-Paket wird geprüft …</p>
+  <header><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><div class="eyebrow">FIRMWARE CENTER</div><h1>ESP Wordclock</h1><small>Multilayout · USB Web Installer</small></div><nav class="languages" aria-label="Sprache / Language"><a href="?lang=de" hreflang="de">DE</a> | <a href="?lang=en" hreflang="en">EN</a></nav></header>
+  <section class="panel"><div class="eyebrow">FIRMWARE <span id="version">…</span></div><h2><span lang="de">Installiere deine Wortuhr</span><span lang="en">Install your word clock</span></h2>
+    <p><span lang="de">Verbinde deinen ESP8266, ESP32, ESP32-C3 oder ESP32-S3 per USB-Datenkabel. Der Chip wird automatisch erkannt.</span><span lang="en">Connect your ESP8266, ESP32, ESP32-C3 or ESP32-S3 with a USB data cable. The chip is detected automatically.</span></p>
+    <p><span lang="de"><strong>Speichergröße:</strong> ESP8266, ESP32 und ESP32-C3 brauchen mindestens 4 MB Flash, der ESP32-S3 braucht 16 MB Flash und Octal-PSRAM (z. B. N16R8). Auf anderen Varianten startet die Firmware möglicherweise nicht. Die Speichergröße wird vor dem Flashen nicht geprüft.</span><span lang="en"><strong>Memory size:</strong> ESP8266, ESP32 and ESP32-C3 need at least 4 MB of flash, the ESP32-S3 needs 16 MB of flash and octal PSRAM (e.g. N16R8). The firmware may not start on other variants. The memory size is not checked before flashing.</span></p>
+    <p id="status" role="status"><span lang="de">Firmware-Paket wird geprüft …</span><span lang="en">Checking the firmware package …</span></p>
     <div id="installer" hidden>
-      <esp-web-install-button manifest="./manifest.json"><button slot="activate">USB verbinden &amp; installieren</button><span slot="unsupported">Bitte Chrome oder Edge am Computer verwenden.</span><span slot="not-allowed">USB-Zugriff nicht verfügbar.</span></esp-web-install-button>
+      <esp-web-install-button manifest="./manifest.json"><button slot="activate"><span lang="de">USB verbinden &amp; installieren</span><span lang="en">Connect USB &amp; install</span></button><span slot="unsupported"><span lang="de">Bitte Chrome oder Edge am Computer verwenden.</span><span lang="en">Please use Chrome or Edge on a computer.</span></span><span slot="not-allowed"><span lang="de">USB-Zugriff nicht verfügbar.</span><span lang="en">USB access is not available.</span></span></esp-web-install-button>
     </div>
-    <small>Nur in einem kompatiblen Chromium-Browser über HTTPS oder localhost. Lass beim normalen Update „Erase device“ ausgeschaltet. Eine vollständige Löschung entfernt WLAN-Daten und Uhr-Einstellungen. Einzelne Versionen setzen die Uhr-Einstellungen beim Update auch ohne Löschung zurück.</small>
+    <small><span lang="de">Nur in einem kompatiblen Chromium-Browser über HTTPS oder localhost. Lass beim normalen Update „Erase device“ ausgeschaltet. Eine vollständige Löschung entfernt WLAN-Daten und Uhr-Einstellungen. Einzelne Versionen setzen die Uhr-Einstellungen beim Update auch ohne Löschung zurück.</span><span lang="en">Only in a compatible Chromium browser over HTTPS or localhost. Leave “Erase device” off for a normal update. A full erase removes the WiFi credentials and clock settings. Some versions reset the clock settings on update even without erasing.</span></small>
   </section>
-  <section class="panel"><h2>Firmware-Downloads</h2><div id="downloads" class="downloads"></div><details><summary>Verbindungsprobleme? BOOT / RESET</summary><p>USB trennen, BOOT gedrückt halten, USB wieder anschließen und BOOT loslassen. Danach erneut verbinden. Alternativ BOOT halten, EN kurz drücken und BOOT loslassen. Serielle Monitore schließen.</p></details><details><summary>Browser und Sicherheit</summary><p>Chrome oder Edge am Computer verwenden. Einstellungen vor dem Flashen sichern.</p></details></section><footer><a href="https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock">GitHub · Quellcode</a></footer>
+  <section class="panel"><h2><span lang="de">Firmware-Downloads</span><span lang="en">Firmware downloads</span></h2><div id="downloads" class="downloads"></div>
+    <details><summary><span lang="de">Verbindungsprobleme? BOOT / RESET</span><span lang="en">Connection problems? BOOT / RESET</span></summary><p><span lang="de">USB trennen, BOOT (beim ESP8266 FLASH) gedrückt halten, USB wieder anschließen und die Taste loslassen. Danach erneut verbinden. Alternativ die Taste halten, EN bzw. RST kurz drücken und die Taste loslassen. Serielle Monitore schließen.</span><span lang="en">Unplug USB, hold BOOT (FLASH on the ESP8266), plug USB back in and release the button. Then connect again. Alternatively hold the button, briefly press EN or RST and release the button. Close any serial monitors.</span></p></details>
+    <details><summary><span lang="de">Browser und Sicherheit</span><span lang="en">Browser and safety</span></summary><p><span lang="de">Chrome oder Edge am Computer verwenden. Einstellungen vor dem Flashen sichern.</span><span lang="en">Use Chrome or Edge on a computer. Back up your settings before flashing.</span></p></details>
+  </section>
+  <footer><a href="https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock"><span lang="de">GitHub · Quellcode</span><span lang="en">GitHub · Source code</span></a></footer>
 </main>
 <script>
 const boards = [
   { family: "ESP32", directory: "esp32/", bootOffset: 0x1000 },
-  { family: "ESP32-S3", directory: "esp32s3/", bootOffset: 0x0 }
+  { family: "ESP32-C3", directory: "esp32c3/", bootOffset: 0x0 },
+  { family: "ESP32-S3", directory: "esp32s3/", bootOffset: 0x0 },
+  { family: "ESP8266", directory: "esp8266/" }
 ];
+const messages = {
+  de: {
+    offsets: "Firmware und Flash-Adressen passen nicht zum ",
+    manifest: "Manifest nicht verfügbar",
+    incomplete: "Manifest ist unvollständig",
+    missing: "Firmware-Datei fehlt: ",
+    ready: "Firmware verfügbar für ",
+    blocked: "Installation gesperrt: "
+  },
+  en: {
+    offsets: "Firmware and flash addresses do not match the ",
+    manifest: "Manifest not available",
+    incomplete: "Manifest is incomplete",
+    missing: "Firmware file missing: ",
+    ready: "Firmware available for ",
+    blocked: "Installation blocked: "
+  }
+}[language];
 const status = document.getElementById("status");
 const installer = document.getElementById("installer");
 const downloads = document.getElementById("downloads");
 const version = document.getElementById("version");
+document.querySelector(`.languages [hreflang="${language}"]`).setAttribute("aria-current", "true");
 
-function checkBuild(build, { family, directory, bootOffset }) {
-  const offsets = {
+function expectedOffsets({ directory, bootOffset }) {
+  if (bootOffset === undefined) return { [directory + "firmware.bin"]: 0x0 };
+  return {
     [directory + "bootloader.bin"]: bootOffset, [directory + "partitions.bin"]: 0x8000,
     [directory + "boot_app0.bin"]: 0xE000, [directory + "firmware.bin"]: 0x10000
   };
+}
+
+function checkBuild(build, board) {
+  const offsets = expectedOffsets(board);
   const parts = build?.parts;
   if (!Array.isArray(parts) || parts.length !== Object.keys(offsets).length ||
       new Set(parts.map(part => part.path)).size !== parts.length ||
       parts.some(part => !Object.hasOwn(offsets, part.path) || offsets[part.path] !== part.offset)) {
-    throw new Error("Firmware und Flash-Adressen passen nicht zum " + family);
+    throw new Error(messages.offsets + board.family);
   }
   return parts;
 }
@@ -49,10 +85,10 @@ function checkBuild(build, { family, directory, bootOffset }) {
 async function loadInstaller() {
   try {
     const response = await fetch("./manifest.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("Manifest nicht verfügbar");
+    if (!response.ok) throw new Error(messages.manifest);
     const manifest = await response.json();
     if (manifest.builds?.length !== boards.length || typeof manifest.version !== "string") {
-      throw new Error("Manifest ist unvollständig");
+      throw new Error(messages.incomplete);
     }
     const files = boards.flatMap(board => {
       const build = manifest.builds.find(entry => entry.chipFamily === board.family);
@@ -60,7 +96,7 @@ async function loadInstaller() {
     });
     await Promise.all(files.map(async ({ path }) => {
       const file = await fetch("./" + path, { method: "HEAD" });
-      if (!file.ok) throw new Error("Firmware-Datei fehlt: " + path);
+      if (!file.ok) throw new Error(messages.missing + path);
     }));
     version.textContent = "v" + manifest.version;
     for (const { family, path } of files) {
@@ -70,10 +106,10 @@ async function loadInstaller() {
       link.textContent = family + " · " + path.split("/").pop();
       downloads.appendChild(link);
     }
-    status.textContent = "Firmware für " + boards.map(board => board.family).join(" und ") + " verfügbar. Der Chip wird beim Verbinden automatisch erkannt.";
+    status.textContent = messages.ready + boards.map(board => board.family).join(", ") + ".";
     installer.hidden = false;
   } catch (error) {
-    status.textContent = "Installation gesperrt: " + error.message;
+    status.textContent = messages.blocked + error.message;
   }
 }
 
