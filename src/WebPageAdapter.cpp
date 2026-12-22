@@ -669,6 +669,13 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
 
             //------------------------------------------------------------------------------
 
+        case COMMAND_SET_TELNET: {
+            G.telnetEnabled = split(payload, length, 3) == 1;
+            break;
+        }
+
+            //------------------------------------------------------------------------------
+
         case COMMAND_REQUEST_I2C_SCAN: {
             G.client_nr = num;
             i2cScanSdaPin = split(payload, length, 3);

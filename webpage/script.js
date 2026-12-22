@@ -76,6 +76,7 @@ const CMD = {
 	SET_COLORIZE: 109,
 	SET_SECONDS_FRAME: 110,
 	SET_FIRE: 111,
+	SET_TELNET: 112,
 	SPEED: 152,
 
 	// Requests
@@ -409,6 +410,8 @@ function initWebsocket() {
 				document.getElementById("boot-show-led-sweep").checked = data.bootLedSweep;
 				document.getElementById("boot-show-wifi").checked = data.bootShowWifi;
 				document.getElementById("boot-show-ip").checked = data.bootShowIP;
+				document.getElementById("telnet-enabled").checked = data.telnetEnabled;
+				enableSpecific("specific-telnet", data.telnetAvailable);
 
 				enableSpecific("specific-layout-0", !data.isRomanLanguage);
 				enableSpecific("specific-layout-2", data.hasDreiviertel);
@@ -1393,6 +1396,14 @@ document.addEventListener("DOMContentLoaded", function() {
 			debugMessage(`Bootoption${debugMessageReconfigured}`);
 		});
 	});
+
+	const telnetSwitch = document.getElementById("telnet-enabled");
+	if (telnetSwitch) {
+		telnetSwitch.addEventListener("change", function() {
+			sendCmd(CMD.SET_TELNET, nstr(telnetSwitch.checked ? 1 : 0));
+			debugMessage(`Telnet${debugMessageReconfigured}`);
+		});
+	}
 
 	const disableBtn = document.getElementById("disable-button");
 	if (disableBtn) disableBtn.addEventListener("click", () => sendCmd(CMD.SET_WIFI_DISABLED));

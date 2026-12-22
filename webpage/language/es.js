@@ -335,6 +335,11 @@ let TRANSLATION_ES = {
 			"label": "Hostname",
 			"save": "Guardar ajustes"
 		},
+		"telnet": {
+			"h2": "Registro Telnet",
+			"help": "Muestra los mensajes de diagnóstico del reloj en el puerto 23. Sin contraseña ni cifrado: cualquiera en la misma red puede leerlos. Actívelo solo para buscar errores.",
+			"label": "Activar Telnet"
+		},
 		"weather": {
 			"h2": "Clima",
 			"api-key": "OpenWeatherMap API-Schlüssel",

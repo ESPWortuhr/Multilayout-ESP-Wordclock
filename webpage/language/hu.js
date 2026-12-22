@@ -335,6 +335,11 @@ let TRANSLATION_HU = {
 			"label": "Host-név",
 			"save": "Beállítás mentése"
 		},
+		"telnet": {
+			"h2": "Telnet napló",
+			"help": "Az óra diagnosztikai kimenete a 23-as porton. Jelszó és titkosítás nélkül: a hálózaton bárki olvashatja. Csak hibakereséshez kapcsolja be.",
+			"label": "Telnet bekapcsolása"
+		},
 		"weather": {
 			"h2": "Időjárás",
 			"api-key": "OpenWeatherMap API-Kulcs",

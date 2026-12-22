@@ -145,11 +145,19 @@ void sendPending() {
 
 //------------------------------------------------------------------------------
 
-void TelnetLog::begin() {
+void TelnetLog::setEnabled(bool enabled) {
 #if !WEB_PROTECTED
-    server.begin();
-    server.setNoDelay(true);
-    serverStarted = true;
+    if (enabled == serverStarted) {
+        return;
+    }
+    if (enabled) {
+        server.begin();
+        server.setNoDelay(true);
+    } else {
+        client.stop();
+        server.stop();
+    }
+    serverStarted = enabled;
 #endif
 }
 

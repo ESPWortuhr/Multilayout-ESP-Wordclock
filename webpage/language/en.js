@@ -335,6 +335,11 @@ let TRANSLATION_EN_US = {
 			"label": "Hostname",
 			"save": "Save Setting"
 		},
+		"telnet": {
+			"h2": "Telnet Log",
+			"help": "Serves the diagnostic output of the clock on port 23. No password and no encryption: anyone in the same network can read it. Enable it for troubleshooting only.",
+			"label": "Enable Telnet"
+		},
 		"weather": {
 			"h2": "Weather",
 			"api-key": "OpenWeatherMap API Key",

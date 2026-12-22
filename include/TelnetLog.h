@@ -4,7 +4,7 @@
 
 class TelnetLog : public Print {
 public:
-    void begin();
+    void setEnabled(bool enabled);
     void loop();
 
     size_t write(uint8_t c) override;

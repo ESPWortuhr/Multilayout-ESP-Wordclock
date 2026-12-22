@@ -1599,7 +1599,7 @@ void ClockWork::loop(struct tm &tm) {
     }
 
     case COMMAND_REQUEST_CONFIG_VALUES: {
-        DynamicJsonDocument config(1280);
+        DynamicJsonDocument config(1536);
         config["command"] = "config";
         config["ssid"] = network.getSSID();
         config["timeserver"] = G.timeserver;
@@ -1646,6 +1646,8 @@ void ClockWork::loop(struct tm &tm) {
         config["bootLedSweep"] = G.bootLedSweep;
         config["bootShowWifi"] = G.bootShowWifi;
         config["bootShowIP"] = G.bootShowIP;
+        config["telnetAvailable"] = !WEB_PROTECTED;
+        config["telnetEnabled"] = G.telnetEnabled == 1;
         config["ledPin"] = G.hardwarePins.led;
         config["powerButtonPin"] = G.hardwarePins.powerButton;
         config["modeButtonPin"] = G.hardwarePins.modeButton;
@@ -1731,6 +1733,13 @@ void ClockWork::loop(struct tm &tm) {
     case COMMAND_SET_TIMESERVER:
     case COMMAND_SET_SYMBOL:
     case COMMAND_SET_BOOT: {
+        eeprom::write();
+        delay(100);
+        break;
+    }
+
+    case COMMAND_SET_TELNET: {
+        logger.setEnabled(G.telnetEnabled == 1);
         eeprom::write();
         delay(100);
         break;

@@ -81,6 +81,7 @@ void printConfig() {
     logger.printf("speedButtonPin    : %u\n", G.hardwarePins.speedButton);
     logger.printf("i2cSdaPin    : %u\n", G.i2cSdaPin);
     logger.printf("i2cSclPin    : %u\n", G.i2cSclPin);
+    logger.printf("telnetEnabled    : %u\n", G.telnetEnabled);
     logger.printf("Colortype    : %u\n", G.Colortype);
     printMaskedOpenWeatherMapApiKey();
     printSafeString("OWM_city  : ", G.openWeatherMap.cityid);

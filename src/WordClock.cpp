@@ -645,6 +645,7 @@ void setup() {
         G.bootLedSweep = BOOT_LEDSWEEP;
         G.bootShowWifi = true;
         G.bootShowIP = BOOT_SHOWIP;
+        G.telnetEnabled = TELNET_ENABLED;
 
         G.autoBrightEnabled = 0;
         G.autoBrightMin = 10;
@@ -766,7 +767,7 @@ void setup() {
     logger.printf("Signal strength: %i\n", strength);
 #endif
     wifiStart();
-    logger.begin();
+    logger.setEnabled(G.telnetEnabled == 1);
     ensureTimezone();
     configTzTime(G.timezone, G.timeserver);
 
