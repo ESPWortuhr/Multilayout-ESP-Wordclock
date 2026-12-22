@@ -303,6 +303,7 @@ struct GLOBAL {
     uint8_t fireCooling;
     uint8_t fireSparking;
     uint8_t minuteLedCount;
+    uint8_t telnetEnabled;
 };
 extern GLOBAL G;
 
@@ -447,6 +448,7 @@ enum CommandWords : uint8_t {
     COMMAND_SET_COLORIZE = 109,
     COMMAND_SET_SECONDS_FRAME = 110,
     COMMAND_SET_FIRE = 111,
+    COMMAND_SET_TELNET = 112,
 
     COMMAND_SPEED = 152,
 

@@ -357,6 +357,11 @@ let TRANSLATION_NL = {
 			"label": "Hostnaam",
 			"save": "Opslaan"
 		},
+		"telnet": {
+			"h2": "Telnet-log",
+			"help": "Toont de diagnose-uitvoer van de klok op poort 23. Zonder wachtwoord en versleuteling: iedereen in hetzelfde netwerk kan meelezen. Alleen inschakelen om fouten te zoeken.",
+			"label": "Telnet inschakelen"
+		},
 		"weather": {
 			"h2": "Weer",
 			"api-key": "OpenWeatherMap API Key",

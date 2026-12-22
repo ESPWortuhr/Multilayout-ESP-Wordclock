@@ -378,6 +378,18 @@
 #define WEB_PASSWORD "CHANGE_THIS_PASSWORD"
 
 //--------------------------------------------------------------------------
+// Telnet log
+//--------------------------------------------------------------------------
+/*
+ * TELNET_ENABLED is the default of the Telnet log setting in the web
+ * interface. The log is served on port 23 without login or encryption. It is
+ * not available when WEB_PROTECTED is set to true.
+ *
+ * Valid values TELNET_ENABLED [true, false]
+ */
+#define TELNET_ENABLED false
+
+//--------------------------------------------------------------------------
 // Settings for Boot sequence
 //--------------------------------------------------------------------------
 /*

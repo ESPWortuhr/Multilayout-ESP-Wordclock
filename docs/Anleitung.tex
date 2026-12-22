@@ -448,6 +448,11 @@ Die WLAN-Konfiguration befindet sich im Web-Frontend unter \say{Einstellungen} i
 \section{Hostname}
 Unter \say{Einstellungen} im Bereich \say{Hostname} wird der Name festgelegt, unter dem sich die Uhr im Netzwerk anmeldet. Die Voreinstellung ist \say{ESPWordclock}. Ein neuer Hostname wird gespeichert und sofort übernommen, ein Neustart ist nicht nötig; auf ESP32-Boards verbindet sich die Uhr dabei kurz neu mit dem WLAN. In Netzwerken mit mDNS-Unterstützung ist das Web-Frontend anschließend auch ohne IP-Adresse unter \texttt{http://<Hostname>.local} erreichbar. Werden mehrere Uhren im selben Netzwerk betrieben, sollte jede einen eigenen Hostnamen erhalten.
 
+\section{Telnet-Protokoll}
+Unter \say{Einstellungen} im Bereich \say{Telnet-Protokoll} kann die Diagnoseausgabe der Uhr im Netzwerk bereitgestellt werden, wenn die serielle Schnittstelle nach dem Einbau nicht mehr erreichbar ist. Ab Werk ist die Funktion ausgeschaltet. Nach dem Einschalten lässt sich die Ausgabe zum Beispiel mit \texttt{nc <IP-Adresse der Uhr> 23} lesen; die letzten Meldungen werden beim Verbinden mitgesendet.
+
+Die Ausgabe ist weder durch ein Passwort geschützt noch verschlüsselt. Sie enthält unter anderem IP-Adressen, MQTT-Server und -Benutzer sowie den Lauftext und kann von jedem im selben Netzwerk gelesen werden. Die Funktion sollte daher nur zur Fehlersuche eingeschaltet werden. Die Uhr lässt sich über Telnet nicht steuern.
+
 \section{Zeitserver (NTP Server)}
 Falls die Uhr an das eigene WLAN mit Internet angebunden wird, kann ein Zeitserver hinterlegt werden. Dieser sorgt dafür, dass die Uhrzeit zyklisch sekundengenau gestellt wird. 
 
