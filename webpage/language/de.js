@@ -335,6 +335,11 @@ let TRANSLATION_DE_DE = {
 			"label": "Hostname",
 			"save": "Einstellung speichern"
 		},
+		"telnet": {
+			"h2": "Telnet-Protokoll",
+			"help": "Zeigt die Diagnoseausgabe der Uhr auf Port 23. Ohne Passwort und unverschlüsselt: Jeder im selben Netzwerk kann mitlesen. Nur zur Fehlersuche einschalten.",
+			"label": "Telnet einschalten"
+		},
 		"weather": {
 			"h2": "Wetter",
 			"api-key": "OpenWeatherMap API-Schlüssel",
