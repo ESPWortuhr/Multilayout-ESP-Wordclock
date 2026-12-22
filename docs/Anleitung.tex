@@ -99,7 +99,7 @@ Die bereitgestellte Software zum Betreiben der Wortuhr hat mehrere Funktionen:
     \item Digitale Uhranzeige
     \item Laufschrift, kurzer statischer Text und Symbol-Anzeige
     \item Regenbogenfarbwechsel
-    \item Feuer-Animation
+    \item Feuer-Animation und weitere Effekte wie Plasma, Polarlicht, Matrix, Feuerwerk oder Gewitter
     \item Einstellbare Übergangsanimationen zwischen Anzeigewechseln
     \item Geburtstags- und Silvester-Animationen
     \item Umgebungslicht (als Sekundenzeiger ausgeführt oder Ambientlight) mit frei einstellbarer LED-Anzahl
@@ -117,7 +117,7 @@ Die bereitgestellte Software zum Betreiben der Wortuhr hat mehrere Funktionen:
 
 \section{Uhrenvarianten}
 
-Die Firmware unterstützt verschiedene Frontplatten und Matrixgrößen. Die passende Variante wird später im Web-Frontend unter \say{Anzeigeoptionen} im Bereich \say{Front} ausgewählt. Wichtig ist, dass die eingestellte Matrix zur tatsächlich gebauten Buchstabenmaske und zur Anordnung der LEDs passt.
+Die Firmware unterstützt verschiedene Frontplatten und Matrixgrößen. Die passende Variante wird später im Web-Frontend unter \say{Anzeige} im Bereich \say{Front} ausgewählt. Wichtig ist, dass die eingestellte Matrix zur tatsächlich gebauten Buchstabenmaske und zur Anordnung der LEDs passt.
 
 \begin{itemize}
     \item Klassische deutsche Layouts mit 10 \(\times\) 11, 11 \(\times\) 11, 13 \(\times\) 13, 16 \(\times\) 8 oder 16 \(\times\) 18 LEDs
@@ -409,7 +409,7 @@ Einige Animationen werden auch für besondere Ereignisse verwendet. An Silvester
 
 \section{Anzeigeoptionen}
 
-Unter \say{Anzeigeoptionen} werden nicht nur Frontplatte und Bauart gesetzt, sondern auch die Darstellung von Sprache, Minuten, Sekunden und Startverhalten angepasst.
+Unter \say{Anzeige} werden nicht nur Frontplatte und Bauart gesetzt, sondern auch die Darstellung von Sprache, Minuten, Sekunden und Startverhalten angepasst.
 
 \subsection{Sprach- und Minutenlogik}
 
@@ -473,9 +473,9 @@ Im Bereich \say{Uhrzeit manuell einstellen} kann die Uhrzeit direkt gesetzt werd
     \end{figure}
  
 \section{Automatische Helligkeitsregelung}
-Falls der optionale LDR an der Uhr angeschlossen wurde, ist es möglich, die Helligkeit automatisch, abhängig der Umgebungshelligkeit, regeln zu lassen. Dazu muss folgende Einstellung aktiviert werden. Durch das Feld Kalibrierung kann man die Grundhelligkeit an seine eigenen Wünsche anpassen.
+Falls ein optionaler Helligkeitssensor (LDR oder BH1750) an der Uhr angeschlossen wurde, kann die Helligkeit automatisch abhängig vom Umgebungslicht geregelt werden.
 
-Die automatische Helligkeit wird im Web-Frontend unter \say{Einstellungen} im Bereich \say{Helligkeit} konfiguriert. Im Modus \say{Automatisch} können minimale und maximale LED-Helligkeit sowie das Referenz-Umgebungslicht angepasst werden.
+Die automatische Helligkeit wird im Web-Frontend unter \say{Farben} im Bereich \say{Helligkeit} konfiguriert. Im Modus \say{Automatisch} werden die Sensorquelle, das gemessene Umgebungslicht und die daraus berechnete LED-Helligkeit angezeigt. Außerdem können minimale und maximale LED-Helligkeit sowie das Referenz-Umgebungslicht angepasst werden.
 
     \begin{figure} [H]
         \centering
@@ -498,7 +498,7 @@ Die Uhr kann über MQTT in ein Smart-Home-System eingebunden werden. Im Web-Fron
 
 Über MQTT lassen sich grundlegende Funktionen wie Ein-/Ausschalten, Helligkeit, Farbe, Effekt bzw. Modus, Lauftext, automatische Helligkeit und Übergangseinstellungen steuern. Statuswerte wie aktuelle Farbe, Helligkeit, Modus, WLAN-Signal, Uptime und Sensordaten werden ebenfalls veröffentlicht.
 
-Als Effekte stehen \say{Wordclock}, \say{Seconds}, \say{Digitalclock}, \say{Scrollingtext}, \say{Rainbowcycle}, \say{Rainbow}, \say{Fire}, \say{Color} und \say{Symbol} zur Auswahl. Für Helligkeit und Farbe gelten folgende Regeln:
+Als Effekte stehen \say{Wordclock}, \say{Seconds}, \say{Digitalclock}, \say{Scrollingtext}, \say{Rainbowcycle}, \say{Rainbow}, \say{Fire}, \say{Plasma}, \say{Starfield}, \say{Aurora}, \say{Matrix}, \say{Firework}, \say{Snake}, \say{Candle}, \say{Radar}, \say{Spiral}, \say{Waterdrops}, \say{Ocean}, \say{Lavalamp}, \say{Thunderstorm}, \say{Knightrider}, \say{Ecg}, \say{Color} und \say{Symbol} zur Auswahl. Für Helligkeit und Farbe gelten folgende Regeln:
 
 \begin{itemize}
     \item Ein Helligkeitsbefehl setzt die Helligkeit von Vordergrund- und Sekundärfarbe gemeinsam. Im Farbmodus \say{Polychrom} wird dadurch der gesamte Verlauf einschließlich der Minuten-LEDs gleichmäßig heller oder dunkler. Ein im Web-Frontend eingestellter Helligkeitsunterschied zwischen beiden Farben geht dabei verloren.
