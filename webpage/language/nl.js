@@ -65,6 +65,8 @@ let TRANSLATION_NL = {
 			"starfield": "Sterrenhemel",
 			"aurora": "Noorderlicht",
 			"matrix": "Matrix",
+			"firework": "Vuurwerk",
+			"snake": "Snake",
 			"symbol": "Symbool"
 		},
 		"birthdays": {

@@ -47,6 +47,8 @@ const CMD = {
 	MODE_STARFIELD: 12,
 	MODE_AURORA: 13,
 	MODE_MATRIX: 14,
+	MODE_FIREWORK: 15,
+	MODE_SNAKE: 16,
 
 	// Settings
 	SET_INITIAL_VALUES: 20,
@@ -112,6 +114,8 @@ MODE_TO_INPUT_ID.set(CMD.MODE_PLASMA, "mode-plasma");
 MODE_TO_INPUT_ID.set(CMD.MODE_STARFIELD, "mode-starfield");
 MODE_TO_INPUT_ID.set(CMD.MODE_AURORA, "mode-aurora");
 MODE_TO_INPUT_ID.set(CMD.MODE_MATRIX, "mode-matrix");
+MODE_TO_INPUT_ID.set(CMD.MODE_FIREWORK, "mode-firework");
+MODE_TO_INPUT_ID.set(CMD.MODE_SNAKE, "mode-snake");
 MODE_TO_INPUT_ID.set(CMD.MODE_TRANSITION, "mode-wordclock");
 
 const MODE_CONTROL_STATE = {
@@ -125,6 +129,8 @@ const MODE_CONTROL_STATE = {
 	"mode-starfield": { cmd: CMD.MODE_STARFIELD, bri: true, speed: true, txt: false, symbol: false, fire: false },
 	"mode-aurora": { cmd: CMD.MODE_AURORA, bri: true, speed: true, txt: false, symbol: false, fire: false },
 	"mode-matrix": { cmd: CMD.MODE_MATRIX, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-firework": { cmd: CMD.MODE_FIREWORK, bri: true, speed: true, txt: false, symbol: false, fire: false },
+	"mode-snake": { cmd: CMD.MODE_SNAKE, bri: true, speed: true, txt: false, symbol: false, fire: false },
 	"mode-color": { cmd: CMD.MODE_COLOR, bri: false, speed: false, txt: false, symbol: false, fire: false },
 	"mode-digital-clock": { cmd: CMD.MODE_DIGITAL_CLOCK, bri: false, speed: false, txt: false, symbol: false, fire: false },
 	"mode-symbol": { cmd: CMD.MODE_SYMBOL, bri: true, speed: false, txt: false, symbol: true, fire: false }

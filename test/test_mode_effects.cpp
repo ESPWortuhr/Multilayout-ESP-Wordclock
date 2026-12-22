@@ -2,6 +2,7 @@
 
 #include "support/check.h"
 #include <math.h>
+#include <stdlib.h>
 
 GLOBAL G;
 
@@ -18,7 +19,9 @@ const NamedMode MODES[] = {{COMMAND_MODE_RAINBOWCYCLE, "rainbow"},
                            {COMMAND_MODE_PLASMA, "plasma"},
                            {COMMAND_MODE_STARFIELD, "starfield"},
                            {COMMAND_MODE_AURORA, "aurora"},
-                           {COMMAND_MODE_MATRIX, "matrix"}};
+                           {COMMAND_MODE_MATRIX, "matrix"},
+                           {COMMAND_MODE_FIREWORK, "firework"},
+                           {COMMAND_MODE_SNAKE, "snake"}};
 
 EffectSettings settingsAt(float brightness) {
     return EffectSettings{brightness, FIRE_COOLING_DEFAULT,
@@ -483,6 +486,131 @@ void checkSwitchingLeavesNothingBehind() {
           "the first fire frame after the starfield shows no stars");
 }
 
+void checkFireworkRisesAndFillsTheSky() {
+    const uint8_t geometries[][2] = {{8, 8}, {10, 11}, {22, 18}};
+    char message[96];
+
+    for (const auto &geometry : geometries) {
+        FireworkShowEffect firework;
+        EffectState state;
+        start(firework, state, geometry[0], geometry[1]);
+
+        advance(firework, state, 1.f);
+        const float bottom = rowBrightness(firework, state, state.rows - 1);
+        snprintf(message, sizeof message,
+                 "the first rocket starts at the bottom of %ux%u", geometry[0],
+                 geometry[1]);
+        check(bottom > 0.f && upperHalfIsDark(firework, state), message);
+
+        bool reached[MAX_ROW_SIZE][MAX_COL_SIZE] = {};
+        uint16_t brightFrames = 0;
+        uint16_t darkFrames = 0;
+        for (uint16_t frame = 0; frame < 20000; frame++) {
+            advance(firework, state, 1.f);
+            float lit = 0.f;
+            for (uint8_t row = 0; row < state.rows; row++) {
+                for (uint8_t col = 0; col < state.cols; col++) {
+                    const float b =
+                        firework.color(state, row, col, settingsAt(1.f)).B;
+                    reached[row][col] = reached[row][col] || b > 0.3f;
+                    lit += b;
+                }
+            }
+            darkFrames += lit == 0.f ? 1 : 0;
+            brightFrames += lit > 8.f ? 1 : 0;
+        }
+
+        bool everywhere = true;
+        for (uint8_t row = 0; row < state.rows; row++) {
+            for (uint8_t col = 0; col < state.cols; col++) {
+                everywhere = everywhere && reached[row][col];
+            }
+        }
+        snprintf(message, sizeof message, "fireworks reach all of %ux%u",
+                 geometry[0], geometry[1]);
+        check(everywhere, message);
+        snprintf(message, sizeof message, "the sky over %ux%u is never empty",
+                 geometry[0], geometry[1]);
+        check(darkFrames == 0, message);
+        snprintf(message, sizeof message, "shells burst over %ux%u",
+                 geometry[0], geometry[1]);
+        check(brightFrames > 1000, message);
+    }
+}
+
+bool snakeIsIntact(const EffectState &state) {
+    const SnakeState &snake = state.data.snake;
+    for (uint8_t i = 0; i < snake.length; i++) {
+        const GridCell &cell = snake.body[i];
+        if (cell.row >= state.rows || cell.col >= state.cols ||
+            cell == snake.food) {
+            return false;
+        }
+        for (uint8_t j = 0; j < i; j++) {
+            if (snake.body[j] == cell) {
+                return false;
+            }
+        }
+        if (i > 0 && abs(cell.row - snake.body[i - 1].row) +
+                             abs(cell.col - snake.body[i - 1].col) !=
+                         1) {
+            return false;
+        }
+    }
+    return snake.food.row < state.rows && snake.food.col < state.cols;
+}
+
+void checkSnakePlaysByTheRules() {
+    const uint8_t geometries[][2] = {{8, 8}, {10, 11}, {22, 18}};
+    char message[96];
+
+    for (const auto &geometry : geometries) {
+        SnakeGameEffect effect;
+        EffectState state;
+        start(effect, state, geometry[0], geometry[1]);
+        const SnakeState &snake = state.data.snake;
+
+        bool intact = snakeIsIntact(state);
+        uint16_t meals = 0;
+        uint16_t games = 0;
+        uint32_t lengths = 0;
+        uint8_t longest = 0;
+        GridCell food = snake.food;
+
+        for (uint32_t frame = 0; frame < 50000; frame++) {
+            const bool ending = snake.ending > 0;
+            advance(effect, state, 1.f);
+            intact = intact && snakeIsIntact(state);
+            if (ending && snake.ending == 0) {
+                games++;
+            } else if (!(snake.food == food)) {
+                meals++;
+            }
+            if (!ending && snake.ending > 0) {
+                lengths += snake.length;
+            }
+            food = snake.food;
+            longest = snake.length > longest ? snake.length : longest;
+        }
+
+        snprintf(message, sizeof message,
+                 "the snake on %ux%u stays whole and on the front", geometry[0],
+                 geometry[1]);
+        check(intact, message);
+        snprintf(message, sizeof message, "the snake on %ux%u finds food",
+                 geometry[0], geometry[1]);
+        check(meals > 500, message);
+        snprintf(message, sizeof message, "the game on %ux%u starts over",
+                 geometry[0], geometry[1]);
+        check(games > 2, message);
+        snprintf(message, sizeof message, "the snake on %ux%u grows long",
+                 geometry[0], geometry[1]);
+        check(games > 0 && lengths / games >= 15, message);
+        check(longest <= SnakeGameEffect::longest(state),
+              "the snake stays within its buffer");
+    }
+}
+
 } // namespace
 
 int main() {
@@ -499,5 +627,7 @@ int main() {
     checkSelectRestartsOnlyOnChange();
     checkFireBurnsFromTheBottom();
     checkSwitchingLeavesNothingBehind();
+    checkFireworkRisesAndFillsTheSky();
+    checkSnakePlaysByTheRules();
     return report("mode effects");
 }

@@ -14,6 +14,8 @@ struct EffectSettings {
 };
 
 constexpr uint8_t MAX_STARS = 48;
+constexpr uint8_t MAX_ROCKETS = 3;
+constexpr uint8_t MAX_SNAKE_LENGTH = 40;
 
 struct FireState {
     uint8_t heat[MAX_ROW_SIZE][MAX_COL_SIZE];
@@ -58,12 +60,48 @@ struct AuroraState {
     float hueBase[MAX_COL_SIZE];
 };
 
+enum RocketStage : uint8_t { ROCKET_IDLE, ROCKET_RISING, ROCKET_BURSTING };
+
+struct Rocket {
+    RocketStage stage;
+    uint8_t row;
+    uint8_t col;
+    uint8_t apex;
+    uint8_t hue;
+    uint8_t age;
+    float radius;
+    float fade;
+};
+
+struct FireworkState {
+    Rocket rockets[MAX_ROCKETS];
+};
+
+struct GridCell {
+    uint8_t row;
+    uint8_t col;
+
+    bool operator==(const GridCell &other) const {
+        return row == other.row && col == other.col;
+    }
+};
+
+struct SnakeState {
+    GridCell body[MAX_SNAKE_LENGTH];
+    GridCell food;
+    uint8_t length;
+    uint8_t growth;
+    uint8_t ending;
+};
+
 union EffectData {
     FireState fire;
     MatrixState matrix;
     StarfieldState starfield;
     PlasmaState plasma;
     AuroraState aurora;
+    FireworkState firework;
+    SnakeState snake;
 };
 
 struct EffectState {

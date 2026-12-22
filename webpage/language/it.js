@@ -65,6 +65,8 @@ let TRANSLATION_IT = {
 			"starfield": "Cielo stellato",
 			"aurora": "Aurora boreale",
 			"matrix": "Matrix",
+			"firework": "Fuochi d'artificio",
+			"snake": "Snake",
 			"symbol": "Simbolo"
 		},
 		"birthdays": {

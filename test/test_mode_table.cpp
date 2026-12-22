@@ -15,6 +15,8 @@ const ModeEntry EXPECTED[] = {{COMMAND_MODE_WORD_CLOCK, "Wordclock"},
                               {COMMAND_MODE_STARFIELD, "Starfield"},
                               {COMMAND_MODE_AURORA, "Aurora"},
                               {COMMAND_MODE_MATRIX, "Matrix"},
+                              {COMMAND_MODE_FIREWORK, "Firework"},
+                              {COMMAND_MODE_SNAKE, "Snake"},
                               {COMMAND_MODE_COLOR, "Color"},
                               {COMMAND_MODE_DIGITAL_CLOCK, "Digitalclock"},
                               {COMMAND_MODE_SYMBOL, "Symbol"}};

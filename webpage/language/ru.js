@@ -65,6 +65,8 @@ let TRANSLATION_RU = {
 			"starfield": "Звёздное небо",
 			"aurora": "Северное сияние",
 			"matrix": "Матрица",
+			"firework": "Фейерверк",
+			"snake": "Змейка",
 			"symbol": "Символ"
 		},
 		"birthdays": {

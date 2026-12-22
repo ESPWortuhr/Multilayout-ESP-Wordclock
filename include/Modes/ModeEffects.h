@@ -2,10 +2,12 @@
 
 #include "Modes/Effects/AuroraEffect.h"
 #include "Modes/Effects/FireEffect.h"
+#include "Modes/Effects/FireworkShowEffect.h"
 #include "Modes/Effects/MatrixEffect.h"
 #include "Modes/Effects/PlasmaEffect.h"
 #include "Modes/Effects/RainbowCycleEffect.h"
 #include "Modes/Effects/RainbowEffect.h"
+#include "Modes/Effects/SnakeGameEffect.h"
 #include "Modes/Effects/StarfieldEffect.h"
 #include "Modes/ModeEffect.h"
 
@@ -17,6 +19,8 @@ inline IModeEffect *modeEffectFor(uint8_t prog) {
     static StarfieldEffect starfield;
     static AuroraEffect aurora;
     static MatrixEffect matrix;
+    static FireworkShowEffect firework;
+    static SnakeGameEffect snake;
 
     switch (prog) {
     case COMMAND_MODE_RAINBOWCYCLE:
@@ -33,6 +37,10 @@ inline IModeEffect *modeEffectFor(uint8_t prog) {
         return &aurora;
     case COMMAND_MODE_MATRIX:
         return &matrix;
+    case COMMAND_MODE_FIREWORK:
+        return &firework;
+    case COMMAND_MODE_SNAKE:
+        return &snake;
     default:
         return nullptr;
     }

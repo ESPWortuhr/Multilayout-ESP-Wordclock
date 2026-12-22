@@ -65,6 +65,8 @@ let TRANSLATION_HU = {
 			"starfield": "Csillagos ég",
 			"aurora": "Sarki fény",
 			"matrix": "Mátrix",
+			"firework": "Tűzijáték",
+			"snake": "Snake",
 			"symbol": "Szimbólum"
 		},
 		"birthdays": {
