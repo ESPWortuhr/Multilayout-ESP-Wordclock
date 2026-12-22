@@ -1966,7 +1966,9 @@ void ClockWork::loop(struct tm &tm) {
             break;
         }
         G.prog = COMMAND_IDLE;
+        break;
     }
+
     default:
         if (effect != nullptr && effectFrameDue()) {
             runModeEffect(*effect);

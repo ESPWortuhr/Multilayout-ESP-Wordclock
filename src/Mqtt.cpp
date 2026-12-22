@@ -352,7 +352,7 @@ None
 
 bool Mqtt::processEffect(const JsonDocument &doc) {
     if (doc.containsKey("effect")) {
-        const ModeEntry *mode = findMode(doc["effect"] | "");
+        const ModeEntry *mode = findModeByName(doc["effect"] | "");
         if (mode == nullptr) {
             return false;
         }

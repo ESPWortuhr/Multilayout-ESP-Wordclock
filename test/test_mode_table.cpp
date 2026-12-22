@@ -32,13 +32,13 @@ bool isExpected(uint16_t command) {
 void testNames() {
     check(modeTable().count == EXPECTED_COUNT, "table lists every mode once");
     for (const ModeEntry &mode : EXPECTED) {
-        const ModeEntry *found = findMode(mode.name);
+        const ModeEntry *found = findModeByName(mode.name);
         check(found != nullptr && found->command == mode.command, mode.name);
         const char *name = modeName(mode.command);
         check(name != nullptr && strcmp(name, mode.name) == 0, mode.name);
     }
-    check(findMode("") == nullptr, "empty name is ignored");
-    check(findMode("plasma") == nullptr, "names are case sensitive");
+    check(findModeByName("") == nullptr, "empty name is ignored");
+    check(findModeByName("plasma") == nullptr, "names are case sensitive");
     check(strcmp(modeName(COMMAND_IDLE), "Wordclock") == 0,
           "idle reports the word clock");
     check(strcmp(modeName(COMMAND_MODE_TRANSITION), "Wordclock") == 0,
@@ -67,7 +67,8 @@ void testValidity() {
         check(isValidModeCommand(command) == expected, "mode validity");
         if (command < COMMAND_SET_INITIAL_VALUES &&
             modeEffectFor(static_cast<uint8_t>(command)) != nullptr) {
-            check(findMode(command) != nullptr, "every effect is in the table");
+            check(findModeByCommand(command) != nullptr,
+                  "every effect is in the table");
         }
     }
     for (const ModeEntry &mode : modeTable()) {
