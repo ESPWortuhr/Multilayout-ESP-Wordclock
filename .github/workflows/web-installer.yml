@@ -29,17 +29,17 @@ jobs:
             ~/.platformio/.cache
             ~/.platformio/packages
             ~/.platformio/platforms
-          key: pio-${{ runner.os }}-ESP32-${{ hashFiles('platformio.ini') }}
-          restore-keys: pio-${{ runner.os }}-ESP32-
-      - name: Build ESP32 firmware
+          key: pio-${{ runner.os }}-webinstaller-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-${{ runner.os }}-webinstaller-
+      - name: Build firmware
         run: |
           python -m pip install --upgrade pip platformio
-          pio run -e ESP32
+          pio run -e ESP32 -e ESP32S3
       - name: Package installer
         run: |
-          python docs/install/package_esp32.py
+          python docs/install/package_firmware.py
           mkdir -p _site
-          cp -a dist/webinstaller-esp32 _site/install
+          cp -a dist/webinstaller _site/install
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: _site

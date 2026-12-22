@@ -34,4 +34,4 @@ jobs:
     - name: Run PlatformIO
       run: pio run
     - name: Validate installer firmware package
-      run: python docs/install/package_esp32.py
+      run: python docs/install/package_firmware.py

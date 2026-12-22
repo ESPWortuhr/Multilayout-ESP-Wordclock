@@ -1,6 +1,6 @@
 ![GitHub release (with filter)](https://img.shields.io/github/v/release/ESPWortuhr/Multilayout-ESP-Wordclock)
 ![GitHub all releases](https://img.shields.io/github/downloads/ESPWortuhr/Multilayout-ESP-Wordclock/total)
-![Platform](https://img.shields.io/badge/platform-ESP8266%20%7C%20ESP32%20%7C%20ESP32--C3-blue)
+![Platform](https://img.shields.io/badge/platform-ESP8266%20%7C%20ESP32%20%7C%20ESP32--C3%20%7C%20ESP32--S3-blue)
 ![GitHub stars](https://img.shields.io/github/stars/ESPWortuhr/Multilayout-ESP-Wordclock)
 ![GitHub contributors](https://img.shields.io/github/contributors/ESPWortuhr/Multilayout-ESP-Wordclock)
 ![License](https://img.shields.io/github/license/ESPWortuhr/Multilayout-ESP-Wordclock)
@@ -16,7 +16,7 @@
 <img src="pics/wortuhr-webpage-light.png" alt="Weboberfläche im hellen Modus, links am Desktop, rechts am Smartphone"/>
 <img src="pics/wortuhr-webpage-dark.png" alt="Weboberfläche im dunklen Modus, links am Desktop, rechts am Smartphone"/>
 
-Firmware für eine mehrsprachige Wortuhr mit ESP8266, ESP32 oder ESP32-C3 und einem LED-Streifen (WS2812 oder SK6812).
+Firmware für eine mehrsprachige Wortuhr mit ESP8266, ESP32, ESP32-C3 oder ESP32-S3 und einem LED-Streifen (WS2812 oder SK6812).
 
 ## Funktionen
 
@@ -40,7 +40,7 @@ Firmware für eine mehrsprachige Wortuhr mit ESP8266, ESP32 oder ESP32-C3 und ei
 
 ## Schnellstart
 
-1. Die passende Firmware von der [Releases-Seite](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/releases) flashen oder selbst bauen. Für den klassischen ESP32 geht es auch direkt im Browser über den [Web-Installer](https://espwortuhr.github.io/Multilayout-ESP-Wordclock/install/).
+1. Die passende Firmware von der [Releases-Seite](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/releases) flashen oder selbst bauen. Für den klassischen ESP32 und den ESP32-S3 (16 MB Flash) geht es auch direkt im Browser über den [Web-Installer](https://espwortuhr.github.io/Multilayout-ESP-Wordclock/install/).
 2. Mit dem WLAN `Connect_to_Wordclock` verbinden und im Portal das Heim-WLAN eintragen, oder dort ohne WLAN die Uhrzeit, Farbe und Front einstellen.
 3. Die Weboberfläche unter der angezeigten IP-Adresse öffnen.
 

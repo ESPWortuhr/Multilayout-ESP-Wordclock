@@ -12,7 +12,8 @@
 <body>
 <main>
   <header><div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div><div class="eyebrow">FIRMWARE CENTER</div><h1>ESP Wordclock</h1><small>Multilayout · USB Webinstaller</small></div></header>
-<section class="panel"><div class="eyebrow">FIRMWARE <span id="version">…</span></div><h2>Installiere deine Wortuhr</h2><p>Verbinde einen klassischen ESP32 (NodeMCU / DevKit) per USB-Datenkabel. Für ESP8266 und ESP32-C3 gibt es die Firmware auf der Release-Seite.</p>
+<section class="panel"><div class="eyebrow">FIRMWARE <span id="version">…</span></div><h2>Installiere deine Wortuhr</h2><p>Verbinde einen klassischen ESP32 (NodeMCU / DevKit) oder einen ESP32-S3 per USB-Datenkabel. Für ESP8266 und ESP32-C3 gibt es die Firmware auf der Release-Seite.</p>
+    <p><strong>ESP32-S3:</strong> Nur für Boards mit 16 MB Flash und Octal-PSRAM (z. B. N16R8). Auf anderen S3-Varianten startet die Firmware möglicherweise nicht. Die Speichergröße wird vor dem Flashen nicht geprüft. Der LED-Pin ist ab Werk GPIO 4.</p>
     <p id="status" role="status">Firmware-Paket wird geprüft …</p>
     <div id="installer" hidden>
       <esp-web-install-button manifest="./manifest.json"><button slot="activate">USB verbinden &amp; installieren</button><span slot="unsupported">Bitte Chrome oder Edge am Computer verwenden.</span><span slot="not-allowed">USB-Zugriff nicht verfügbar.</span></esp-web-install-button>
@@ -22,51 +23,61 @@
   <section class="panel"><h2>Firmware-Downloads</h2><div id="downloads" class="downloads"></div><details><summary>Verbindungsprobleme? BOOT / RESET</summary><p>USB trennen, BOOT gedrückt halten, USB wieder anschließen und BOOT loslassen. Danach erneut verbinden. Alternativ BOOT halten, EN kurz drücken und BOOT loslassen. Serielle Monitore schließen.</p></details><details><summary>Browser und Sicherheit</summary><p>Chrome oder Edge am Computer verwenden. Einstellungen vor dem Flashen sichern.</p></details></section><footer><a href="https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock">GitHub · Quellcode</a></footer>
 </main>
 <script>
-const board = { family: "ESP32", directory: "./", bootOffset: 0x1000 };
+const boards = [
+  { family: "ESP32", directory: "esp32/", bootOffset: 0x1000 },
+  { family: "ESP32-S3", directory: "esp32s3/", bootOffset: 0x0 }
+];
 const status = document.getElementById("status");
 const installer = document.getElementById("installer");
 const downloads = document.getElementById("downloads");
 const version = document.getElementById("version");
 
-async function loadBoard({ family, directory, bootOffset }) {
-  const manifestPath = directory + "manifest.json";
+function checkBuild(build, { family, directory, bootOffset }) {
   const offsets = {
-    "bootloader.bin": bootOffset, "partitions.bin": 0x8000,
-    "boot_app0.bin": 0xE000, "firmware.bin": 0x10000
+    [directory + "bootloader.bin"]: bootOffset, [directory + "partitions.bin"]: 0x8000,
+    [directory + "boot_app0.bin"]: 0xE000, [directory + "firmware.bin"]: 0x10000
   };
+  const parts = build?.parts;
+  if (!Array.isArray(parts) || parts.length !== Object.keys(offsets).length ||
+      new Set(parts.map(part => part.path)).size !== parts.length ||
+      parts.some(part => !Object.hasOwn(offsets, part.path) || offsets[part.path] !== part.offset)) {
+    throw new Error("Firmware und Flash-Adressen passen nicht zum " + family);
+  }
+  return parts;
+}
+
+async function loadInstaller() {
   try {
-    const response = await fetch(manifestPath, { cache: "no-store" });
+    const response = await fetch("./manifest.json", { cache: "no-store" });
     if (!response.ok) throw new Error("Manifest nicht verfügbar");
     const manifest = await response.json();
-    const build = manifest.builds?.[0];
-    const parts = build?.parts;
-    if (manifest.builds?.length !== 1 || build.chipFamily !== family ||
-        typeof manifest.version !== "string" || !Array.isArray(parts) ||
-        parts.length !== Object.keys(offsets).length ||
-        new Set(parts.map(part => part.path)).size !== parts.length ||
-        parts.some(part => !Object.hasOwn(offsets, part.path) || offsets[part.path] !== part.offset)) {
-      throw new Error("Firmware und Flash-Adressen passen nicht zum Modell");
+    if (manifest.builds?.length !== boards.length || typeof manifest.version !== "string") {
+      throw new Error("Manifest ist unvollständig");
     }
-    await Promise.all(parts.map(async part => {
-      const file = await fetch(directory + part.path, { method: "HEAD" });
-      if (!file.ok) throw new Error("Firmware-Datei fehlt: " + part.path);
+    const files = boards.flatMap(board => {
+      const build = manifest.builds.find(entry => entry.chipFamily === board.family);
+      return checkBuild(build, board).map(part => ({ family: board.family, path: part.path }));
+    });
+    await Promise.all(files.map(async ({ path }) => {
+      const file = await fetch("./" + path, { method: "HEAD" });
+      if (!file.ok) throw new Error("Firmware-Datei fehlt: " + path);
     }));
     version.textContent = "v" + manifest.version;
-    for (const part of parts) {
+    for (const { family, path } of files) {
       const link = document.createElement("a");
-      link.href = directory + part.path;
-      link.download = "";
-      link.textContent = family + " · " + part.path;
+      link.href = "./" + path;
+      link.download = path.replace("/", "-");
+      link.textContent = family + " · " + path.split("/").pop();
       downloads.appendChild(link);
     }
-    status.textContent = family + "-Firmware verfügbar.";
+    status.textContent = "Firmware für " + boards.map(board => board.family).join(" und ") + " verfügbar. Der Chip wird beim Verbinden automatisch erkannt.";
     installer.hidden = false;
   } catch (error) {
     status.textContent = "Installation gesperrt: " + error.message;
   }
 }
 
-loadBoard(board);
+loadInstaller();
 </script>
 </body>
 </html>
