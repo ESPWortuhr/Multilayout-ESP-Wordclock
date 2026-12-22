@@ -1367,7 +1367,7 @@ input[type="range"]:focus-visible,
     font-variant-numeric: tabular-nums;
 }
 
-.box-brightness br {
+.box-brightness :not(legend) > br {
     display: none;
 }
 
