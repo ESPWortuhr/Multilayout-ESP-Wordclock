@@ -359,7 +359,16 @@ Die Einschränkungen orientieren sich an den GPIO-Hinweisen der Espressif-Dokume
 \chapter{Funktionen der Uhrensoftware auf dem ESP}
 
 \section{Anzeigemodi im Web-Frontend}
-Die wichtigsten Funktionen werden im Web-Frontend unter \say{Funktionen} ausgewählt. Neben der klassischen Wortuhr stehen Sekundenanzeige, Digitaluhr, Laufschrift, Regenbogen, Farbwechsel, Feuer, feste Farbe und Symbol-Anzeige zur Verfügung. Je nach Modus werden darunter nur die jeweils passenden Einstellungen eingeblendet, zum Beispiel Geschwindigkeit, Helligkeit, Lauftext, Symbolauswahl oder die Feuer-Parameter.
+Die wichtigsten Funktionen werden im Web-Frontend unter \say{Funktionen} ausgewählt. Die Modi sind dort in vier Kategorien aufgeteilt:
+
+\begin{itemize}
+    \item \say{Uhr \& Text}: Wortuhr, Digitaluhr, Sekunden, Laufschrift und Symbol.
+    \item \say{Farben}: Farbe, Regenbogen, Farbwechsel, Plasma, Spirale und Lavalampe.
+    \item \say{Natur}: Feuer, Kerze, Sternenhimmel, Polarlicht, Wassertropfen, Meereswellen und Gewitter.
+    \item \say{Action}: Matrix, Feuerwerk, Snake, Radar, Knight Rider und EKG.
+\end{itemize}
+
+Beim Öffnen der Seite ist die Kategorie des laufenden Modus ausgewählt. Wird eine andere Kategorie angezeigt, markiert ein Punkt die Kategorie, in der sich der laufende Modus befindet. Je nach Modus werden darunter nur die jeweils passenden Einstellungen eingeblendet, zum Beispiel Geschwindigkeit, Helligkeit, Lauftext, Symbolauswahl oder die Feuer-Parameter.
 
     \begin{figure} [H]
         \centering
@@ -385,6 +394,8 @@ Im Modus \say{Feuer} zeigt die gesamte Matrix eine Flammenanimation, die von der
     \item \say{Abkühlung} (20 bis 120, Standard 65): Je höher der Wert, desto schneller kühlen die Flammen ab und desto niedriger bleiben sie.
     \item \say{Funkenflug} (40 bis 220, Standard 120): Je höher der Wert, desto häufiger entstehen am unteren Rand neue Funken und desto unruhiger wirkt das Feuer.
 \end{itemize}
+
+Auch die übrigen Effekte der Kategorien \say{Farben}, \say{Natur} und \say{Action} nutzen die gesamte Matrix und zeigen keine Uhrzeit an. Helligkeit und Geschwindigkeit lassen sich jeweils einstellen. Im Modus \say{Snake} spielt sich das Spiel von selbst. Im Modus \say{Gewitter} liegen zwischen zwei Blitzen unabhängig von der eingestellten Geschwindigkeit mindestens 0,4 Sekunden.
 
 \section{Übergänge und Animationen}
 
