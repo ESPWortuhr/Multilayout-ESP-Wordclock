@@ -1,6 +1,7 @@
 #include "WebPageAdapter.h"
 
 #include "Modes/ModeEffects.h"
+#include "Modes/ModeTable.h"
 #include "Render/ColorContext.h"        // Colorize
 #include "Transitions/TransitionType.h" // isValidTransitionType()
 #include "WordClock.h"                  // sendMQTTUpdate()

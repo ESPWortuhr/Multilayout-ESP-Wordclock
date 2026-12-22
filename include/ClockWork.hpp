@@ -2,6 +2,7 @@
 #include "Font.h"
 #include "I2CBus.h"
 #include "Modes/ModeEffects.h"
+#include "Modes/ModeTable.h"
 #include "NeoMultiFeature.hpp"
 #include "OpenWeatherMap.h"
 #include "SensitiveData.h"
@@ -122,25 +123,7 @@ void ClockWork::toggleHardwareButtonPower() {
 //------------------------------------------------------------------------------
 
 void ClockWork::nextHardwareButtonMode() {
-    static const uint8_t modes[] = {
-        COMMAND_MODE_WORD_CLOCK,    COMMAND_MODE_SECONDS,
-        COMMAND_MODE_SCROLLINGTEXT, COMMAND_MODE_RAINBOWCYCLE,
-        COMMAND_MODE_RAINBOW,       COMMAND_MODE_FIRE,
-        COMMAND_MODE_PLASMA,        COMMAND_MODE_STARFIELD,
-        COMMAND_MODE_AURORA,        COMMAND_MODE_MATRIX,
-        COMMAND_MODE_COLOR,         COMMAND_MODE_DIGITAL_CLOCK,
-        COMMAND_MODE_SYMBOL};
-
-    uint8_t nextMode = modes[0];
-    for (uint8_t i = 0; i < sizeof(modes) / sizeof(modes[0]); i++) {
-        if (G.prog == modes[i] ||
-            (G.prog == COMMAND_IDLE && modes[i] == COMMAND_MODE_WORD_CLOCK)) {
-            nextMode = modes[(i + 1) % (sizeof(modes) / sizeof(modes[0]))];
-            break;
-        }
-    }
-
-    G.prog = nextMode;
+    G.prog = nextMode(G.prog);
     G.progInit = true;
     parametersChanged = true;
     webStateChanged = true;

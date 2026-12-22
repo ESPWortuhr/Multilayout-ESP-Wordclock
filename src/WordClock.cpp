@@ -24,6 +24,7 @@
 #include <WiFiClient.h>
 #include <WiFiUdp.h>
 
+#include "Modes/ModeTable.h"
 #include "WordClockState.h"
 
 #include "ClockType.gen.h"
