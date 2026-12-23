@@ -29,6 +29,7 @@ Version 5.1.0 adds 15 effect modes, a transition that shows every effect in turn
 - All effect modes share one interface, and the valid modes, their MQTT names and the hardware button order come from a single table.
 - New host test that limits how far the brightness and hue of every effect mode may jump from frame to frame. The host tests now run on GitHub for every push and pull request.
 - Removed the migrations for settings stored by older versions.
+- Updated `domutils`, which only the HTML linter of the build pulls in, to a version without known vulnerabilities.
 - Bumped version in `package.json` to `5.1.0`.
 
 ## V5.0.1
