@@ -1,20 +1,35 @@
 # Changelog
 
-## Unreleased
+## V5.1.0
+
+Version 5.1.0 adds 15 effect modes, a transition that shows every effect in turn, a log over Telnet and an installer that flashes the clock from the browser.
+
+### Upgrade notes
+
+- Updating from 5.0.x or older resets all settings to default values (`SERNR` changed from 500 to 510). Note your hardware pins, MQTT, OpenWeatherMap and layout settings before updating. The WiFi credentials are kept.
 
 ### Added
 
 - 15 new effect modes: Plasma, Starfield, Aurora, Matrix, Firework, Snake, Candle, Radar, Spiral, Water drops, Ocean waves, Lava lamp, Thunderstorm, Knight Rider and ECG. Brightness and speed can be set for each of them, and they are also available through MQTT and the hardware button (#868).
 - The modes on the functions page are grouped into categories (#868).
+- Transition "In sequence", which shows every transition effect in turn. It is also available in Home Assistant and with the hardware button (#895).
+- Web installer that flashes the ESP8266, ESP32, ESP32-C3 and ESP32-S3 (16 MB flash) from the browser: https://espwortuhr.github.io/Multilayout-ESP-Wordclock/install/ (#887).
+- The log of the clock can be read over Telnet on port 23. It is off by default and can be enabled in the settings. Telnet has no login and no encryption, so anyone in the same network can read the log while it is enabled (#903).
 
 ### Changed
 
 - The effect list in Home Assistant follows the order of the hardware button, so `Digitalclock` moved towards the end. The names of the existing effects are unchanged.
 
+### Fixed
+
+- The help texts of the brightness settings show their line breaks.
+
 ### Internal / Maintenance
 
 - All effect modes share one interface, and the valid modes, their MQTT names and the hardware button order come from a single table.
 - New host test that limits how far the brightness and hue of every effect mode may jump from frame to frame. The host tests now run on GitHub for every push and pull request.
+- Removed the migrations for settings stored by older versions.
+- Bumped version in `package.json` to `5.1.0`.
 
 ## V5.0.1
 
