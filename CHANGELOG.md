@@ -14,6 +14,7 @@
 ### Internal / Maintenance
 
 - All effect modes share one interface, and the valid modes, their MQTT names and the hardware button order come from a single table.
+- New host test that limits how far the brightness and hue of every effect mode may jump from frame to frame. The host tests now run on GitHub for every push and pull request.
 
 ## V5.0.1
 
