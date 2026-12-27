@@ -5,6 +5,7 @@
 #include "Modes/ModeTable.h"
 #include "NeoMultiFeature.hpp"
 #include "OpenWeatherMap.h"
+#include "Render/DisplayPolicy.h"
 #include "SensitiveData.h"
 #include "TelnetLog.h"
 #include "Transitions/Transition.h"
@@ -448,10 +449,18 @@ bool ClockWork::effectFrameDue() {
         clearClockByProgInit();
     }
 
-    if (countMillisSpeed < effectInterval) {
+    const EffectFrame frame =
+        decideEffectFrame(countMillisSpeed >= effectInterval, led.getState());
+    if (frame == EffectFrame::Wait) {
         return false;
     }
     countMillisSpeed = 0;
+
+    if (frame == EffectFrame::Blank) {
+        led.clear();
+        led.show();
+        return false;
+    }
     return true;
 }
 

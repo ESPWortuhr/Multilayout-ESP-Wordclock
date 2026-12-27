@@ -147,6 +147,17 @@ void thePipelineWaitsForACalculatedFace() {
     }
 }
 
+void effectsStayDarkWhileTheClockIsOff() {
+    check(decideEffectFrame(true, false) == EffectFrame::Blank,
+          "a due frame blanks the strip while the clock is off");
+    check(decideEffectFrame(true, true) == EffectFrame::Draw,
+          "a due frame is drawn while the clock is on");
+    check(decideEffectFrame(false, false) == EffectFrame::Wait,
+          "nothing happens between frames while the clock is off");
+    check(decideEffectFrame(false, true) == EffectFrame::Wait,
+          "nothing happens between frames while the clock is on");
+}
+
 int main() {
     everyChangeHasExactlyOnePusher();
     colouringWithoutATransitionStartsNoAnimation();
@@ -156,6 +167,7 @@ int main() {
     wordChangesStartAnimations();
     matrixIsRebuiltOnlyOnARealMinuteEdge();
     thePipelineWaitsForACalculatedFace();
+    effectsStayDarkWhileTheClockIsOff();
 
     return report("display policy");
 }
