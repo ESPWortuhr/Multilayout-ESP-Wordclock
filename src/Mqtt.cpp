@@ -243,6 +243,10 @@ static const LabeledValue TRANSITION_COLORIZE[] = {
 static const LabeledValue TRANSITION_DURATION[] = {
     {"Short", 1}, {"Medium", 2}, {"Long", 3}};
 
+static const LabeledValue SYMBOLS[] = {
+    {"Heart", HEART}, {"Smiley", SMILEY}, {"Note", NOTE}, {"Snow", SNOW},
+    {"Mail", MAIL},   {"Bell", BELL},     {"Stop", STOP}, {"Standby", STBY}};
+
 // Return the label for a stored value, or fallback if the value is unknown.
 static const char *labelForValue(const LabeledValue *table, size_t count,
                                  uint8_t value, const char *fallback) {
@@ -562,6 +566,7 @@ void Mqtt::init() {
     mqttClient.subscribe(topic("scrolltext/set").c_str());
     mqttClient.subscribe(topic("effect_speed/set").c_str());
     mqttClient.subscribe(topic("auto_brightness/set").c_str());
+    mqttClient.subscribe(topic("symbol/set").c_str());
 
     // Transition settings
     mqttClient.subscribe(topic("transition_type/set").c_str());
@@ -740,6 +745,23 @@ static void applyTransitionSelect(const char *id, const char *msg,
                        true);
 }
 
+static void applySymbolSelect(const char *msg) {
+    uint8_t symbol;
+    if (valueForLabel(SYMBOLS, LABELED_VALUE_COUNT(SYMBOLS), msg, symbol)) {
+        G.bitmapSymbol = static_cast<BitmapSymbol>(symbol);
+        G.prog = COMMAND_MODE_SYMBOL;
+        G.progInit = true;
+        parametersChanged = true;
+        webStateChanged = true;
+    } else {
+        logger.print("MQTT: Unknown symbol: ");
+        logger.println(msg);
+    }
+    if (mqttInstance) {
+        mqttInstance->sendState();
+    }
+}
+
 void Mqtt::callback(char *receivedTopic, byte *payload, unsigned int length) {
     // Determine message type before parsing; not every topic uses JSON.
     String topicStr = String(receivedTopic);
@@ -814,6 +836,10 @@ void Mqtt::callback(char *receivedTopic, byte *payload, unsigned int length) {
         applyTransitionSelect("transition_duration", msg, TRANSITION_DURATION,
                               LABELED_VALUE_COUNT(TRANSITION_DURATION),
                               G.transitionDuration);
+        return;
+    }
+    if (topicStr == topic("symbol/set")) {
+        applySymbolSelect(msg);
         return;
     }
     // Remaining command topics use JSON payloads.
@@ -944,6 +970,13 @@ void Mqtt::sendState() {
     {
         mqttClient.publish(topic("auto_brightness/state").c_str(),
                            G.autoBrightEnabled ? "ON" : "OFF", true);
+    }
+
+    {
+        mqttClient.publish(topic("symbol/state").c_str(),
+                           labelForValue(SYMBOLS, LABELED_VALUE_COUNT(SYMBOLS),
+                                         G.bitmapSymbol, SYMBOLS[0].label),
+                           true);
     }
 
     // Transition settings status (selects echo their labels)
@@ -1080,6 +1113,10 @@ void Mqtt::publishDiscoveryConfigs() {
     doc["pl_off"] = "OFF";
     publishJsonStream(
         discoveryTopic("switch", discoveryNode + "_auto_brightness"), doc);
+
+    publishSelect(doc, unique_id, discoveryNode, "symbol", "Symbol",
+                  "mdi:emoticon-outline", SYMBOLS,
+                  LABELED_VALUE_COUNT(SYMBOLS));
 
     // Transition settings.
     publishSelect(doc, unique_id, discoveryNode, "transition_type",
