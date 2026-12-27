@@ -1,5 +1,26 @@
 # Changelog
 
+## V5.1.1
+
+Version 5.1.1 lets MQTT and Home Assistant choose the symbol and keeps the clock dark in every mode while it is switched off.
+
+### Upgrade notes
+
+- Updating from 5.1.0 keeps all settings (`SERNR` is still 510). Updating from 5.0.x or older resets all settings, see the notes for 5.1.0.
+
+### Added
+
+- The symbol can be chosen over MQTT with `<TOPIC>/symbol/set` and with a "Symbol" select in Home Assistant. The names are `Heart`, `Smiley`, `Note`, `Snow`, `Mail`, `Bell`, `Stop` and `Standby` (#908, #909).
+
+### Fixed
+
+- Switching the clock off now also works in the symbol mode and in the effect modes. Before, the next frame lit the LEDs again while MQTT reported the clock as off. An effect or symbol selected while the clock is off appears after switching it on (#909).
+- The bell symbol on 11x10 and larger layouts is no longer shifted in one row (#909).
+
+### Internal / Maintenance
+
+- Bumped version in `package.json` to `5.1.1`.
+
 ## V5.1.0
 
 Version 5.1.0 adds 15 effect modes, a transition that shows every effect in turn, a log over Telnet and an installer that flashes the clock from the browser.
