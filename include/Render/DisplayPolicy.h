@@ -33,6 +33,17 @@ inline bool pipelineMayRender(uint8_t prog, bool faceCalculated) {
 
 //------------------------------------------------------------------------------
 
+enum class EffectFrame { Wait, Blank, Draw };
+
+inline EffectFrame decideEffectFrame(bool frameDue, bool ledsOn) {
+    if (!frameDue) {
+        return EffectFrame::Wait;
+    }
+    return ledsOn ? EffectFrame::Draw : EffectFrame::Blank;
+}
+
+//------------------------------------------------------------------------------
+
 inline DisplayAction decideDisplayAction(WordclockChanges change,
                                          bool transitionOwnsDisplay,
                                          bool transitionAnimates,

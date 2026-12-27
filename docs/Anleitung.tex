@@ -509,8 +509,10 @@ Als Effekte stehen \say{Wordclock}, \say{Seconds}, \say{Digitalclock}, \say{Scro
     \item Ein Helligkeitsbefehl setzt die Helligkeit von Vordergrund- und Sekundärfarbe gemeinsam. Im Farbmodus \say{Polychrom} wird dadurch der gesamte Verlauf einschließlich der Minuten-LEDs gleichmäßig heller oder dunkler. Ein im Web-Frontend eingestellter Helligkeitsunterschied zwischen beiden Farben geht dabei verloren.
     \item Ist die automatische Helligkeitsregelung aktiv, werden Helligkeitsbefehle über MQTT ignoriert.
     \item Ein Farbbefehl ändert nur die Vordergrundfarbe. Die Sekundärfarbe kann ausschließlich im Web-Frontend gewählt werden.
-    \item Ein- und Ausschalten wirkt auf alle Farben; beim Einschalten wird die vorherige Helligkeit wiederhergestellt.
+    \item Ein- und Ausschalten wirkt auf alle Farben; beim Einschalten wird die vorherige Helligkeit wiederhergestellt. Solange die Uhr ausgeschaltet ist, bleibt sie in allen Modi dunkel; ein in dieser Zeit gewählter Effekt oder ein Symbol erscheint erst nach dem Einschalten.
 \end{itemize}
+
+Ein bestimmtes Symbol wird über das Topic \texttt{<Topic>/symbol/set} oder die Auswahl \say{Symbol} in Home Assistant gewählt. Als Nachricht wird der reine Name gesendet: \texttt{Heart}, \texttt{Smiley}, \texttt{Note}, \texttt{Snow}, \texttt{Mail}, \texttt{Bell}, \texttt{Stop} oder \texttt{Standby}. Die Uhr wechselt dabei in den Modus \say{Symbol} und bleibt darin, bis ein anderer Effekt gewählt wird, zum Beispiel \say{Wordclock}.
 
 Mit \say{Sende HA Discovery} sendet die Uhr die Home-Assistant-Autodiscovery-Konfiguration. Danach erscheint sie in Home Assistant als MQTT-Gerät mit Licht-Entität und zusätzlichen Steuerelementen, ohne dass die YAML-Konfiguration manuell angelegt werden muss. Voraussetzung ist ein erreichbarer MQTT-Broker und aktivierte MQTT-Discovery in Home Assistant.
 
