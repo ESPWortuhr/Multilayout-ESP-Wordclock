@@ -143,6 +143,36 @@ void configurePortal() {
     wifiManager.setCustomHeadElement(PORTAL_TIME_SCRIPT);
     wifiManager.setWebServerCallback(registerPortalRoutes);
 }
+
+#if MANUAL_WIFI_SETTINGS
+struct WifiCredentials {
+    const char *ssid;
+    const char *password;
+};
+
+const WifiCredentials MANUAL_NETWORKS[] = {
+    {WIFI_SSID, WIFI_PASSWORD},
+    {WIFI_SSID_2, WIFI_PASSWORD_2},
+    {WIFI_SSID_3, WIFI_PASSWORD_3},
+};
+
+bool connectManualNetworks() {
+    bool connected = false;
+    wifiManager.setEnableConfigPortal(false);
+    for (const WifiCredentials &network : MANUAL_NETWORKS) {
+        if (network.ssid[0] == '\0') {
+            continue;
+        }
+        wifiManager.preloadWiFi(network.ssid, network.password);
+        if (wifiManager.autoConnect()) {
+            connected = true;
+            break;
+        }
+    }
+    wifiManager.setEnableConfigPortal(true);
+    return connected;
+}
+#endif
 } // namespace
 
 void Network::info() {
@@ -192,11 +222,12 @@ void Network::setPortalHandlers(TimeHandler setTime,
 void Network::setup(const char *hostname) {
     wifiManager.setHostname(hostname);
     configurePortal();
-#if MANUAL_WIFI_SETTINGS
-    wifiManager.preloadWiFi(WIFI_SSID, WIFI_PASSWORD);
-#endif
     wifiManager.setConnectTimeout(20);
-#if CP_PROTECTED
+#if MANUAL_WIFI_SETTINGS
+    if (!connectManualNetworks()) {
+        startConfigPortal();
+    }
+#elif CP_PROTECTED
     wifiManager.autoConnect(CP_SSID, CP_PASSWORD);
 #else
     wifiManager.autoConnect(CP_SSID);
