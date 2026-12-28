@@ -332,14 +332,23 @@
  * paired with a new WiFi, but the setting made here is set again when the
  * clock is restarted.
  *
+ * Up to three networks can be stored. At startup they are tried in the given
+ * order, each for up to 20 seconds. If none of them can be reached, the captive
+ * portal is started. Leave the SSID of unused networks empty ("").
+ *
  * Valid values MANUAL_WIFI_SETTINGS [true, false]
- * Valid values WIFI_SSID [up to 64 Alphanumeric Letters]
- * Valid values WIFI_PASSWORD [up to 64 Alphanumeric Letters]
+ * Valid values WIFI_SSID, WIFI_SSID_2, WIFI_SSID_3 [up to 32 characters]
+ * Valid values WIFI_PASSWORD, WIFI_PASSWORD_2, WIFI_PASSWORD_3
+ * [up to 64 characters]
  *
  */
 #define MANUAL_WIFI_SETTINGS false
 #define WIFI_SSID "WIFI_SSID"
 #define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+#define WIFI_SSID_2 ""
+#define WIFI_PASSWORD_2 ""
+#define WIFI_SSID_3 ""
+#define WIFI_PASSWORD_3 ""
 
 //--------------------------------------------------------------------------
 // Captive portal settings
