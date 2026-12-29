@@ -7,6 +7,8 @@
 
 class Led {
 private:
+    bool bootDisplay = true;
+
     //------------------------------------------------------------------------------
     // Helper Functions
     //------------------------------------------------------------------------------
@@ -47,6 +49,7 @@ public:
     float setBrightnessAuto(float val);
     uint8_t getCurrentManualBrightnessSetting();
     HsbColor getColorbyPositionWithAppliedBrightness(ColorPosition position);
+    void finishBootDisplay();
     void shiftColumnToRight();
 
     //------------------------------------------------------------------------------

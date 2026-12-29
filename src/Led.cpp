@@ -20,6 +20,8 @@ extern RenderPipeline renderPipeline;
 extern LedStripInterface *activeLedStrip;
 
 namespace {
+constexpr float BOOT_DISPLAY_BRIGHTNESS = 0.2f; // same as the WiFi symbol
+
 const uint8_t whiteAdjR[3] = {255, 255, 255};
 const uint8_t whiteAdjG[3] = {180, 215, 107};
 const uint8_t whiteAdjB[3] = {107, 177, 253};
@@ -161,6 +163,13 @@ uint8_t Led::getCurrentManualBrightnessSetting() {
 HsbColor Led::getColorbyPositionWithAppliedBrightness(ColorPosition position) {
     HsbColor color = G.color[position];
 
+    // The time is not known during boot, so _hour is still 0 and the setting
+    // for midnight would apply, which may well be 0 %.
+    if (bootDisplay) {
+        color.B = BOOT_DISPLAY_BRIGHTNESS;
+        return color;
+    }
+
     if (G.autoBrightEnabled == 1) {
         color.B = setBrightnessAuto(color.B);
     } else {
@@ -168,6 +177,10 @@ HsbColor Led::getColorbyPositionWithAppliedBrightness(ColorPosition position) {
     }
     return color;
 }
+
+//------------------------------------------------------------------------------
+
+void Led::finishBootDisplay() { bootDisplay = false; }
 
 //------------------------------------------------------------------------------
 // Manipulate Functions
