@@ -27,10 +27,6 @@ public:
 
     //------------------------------------------------------------------------------
 
-    virtual bool hasDreiviertel() override { return true; }
-
-    //------------------------------------------------------------------------------
-
     void drawWord(FrontWord word) override {
         switch (word) {
 
@@ -51,10 +47,6 @@ public:
 
         case FrontWord::viertel:
             setFrontMatrixWord(1, 0, 6);
-            break;
-
-        case FrontWord::dreiviertel:
-            setFrontMatrixWord(2, 0, 10);
             break;
 
         case FrontWord::min_5:

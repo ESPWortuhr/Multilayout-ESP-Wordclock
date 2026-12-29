@@ -949,7 +949,10 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
 
         switch (min) {
         case 0: // full hour
-            usedClockType->show(FrontWord::uhr);
+            // Italian: "SONO LE ORE DUE", but no ORE before L'UNA
+            if (G.clockTypeDef != It10x11 || _hour % 12 != 1) {
+                usedClockType->show(FrontWord::uhr);
+            }
             fullHour = true;
             break;
         case 1:
@@ -1166,7 +1169,8 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
             break;
         }
 
-        if (G.clockTypeDef == Ru10x11) {
+        // These layouts always name the minutes after the current hour
+        if (G.clockTypeDef == Ru10x11 || G.clockTypeDef == BN9x8) {
             offsetHour = 0;
         }
     }
@@ -1283,7 +1287,7 @@ void ClockWork::setHour(uint8_t hour, const bool fullHour) {
 //------------------------------------------------------------------------------
 
 bool ClockWork::isMidnight(const uint8_t hour) {
-    return usedClockType->hasMitternacht() && hour == 0;
+    return usedClockType->hasMitternacht() && hour % 24 == 0;
 }
 
 //------------------------------------------------------------------------------
@@ -1327,7 +1331,7 @@ void ClockWork::setItIs(uint8_t min, const uint8_t offsetHour) {
     min *= 5;
 
     if (DetermineIfItIsIsShown(min)) {
-        DetermineWhichItIsToShow(_hour + offsetHour, min);
+        DetermineWhichItIsToShow(_hour + offsetHour);
     }
 }
 
@@ -1370,7 +1374,7 @@ void ClockWork::setDaytimeWords(uint8_t hour) {
 
 //------------------------------------------------------------------------------
 
-void ClockWork::DetermineWhichItIsToShow(uint8_t hour, uint8_t min) {
+void ClockWork::DetermineWhichItIsToShow(uint8_t hour) {
     hour %= 12;
     if (G.clockTypeDef == Ru10x11) {
         switch (hour) {
@@ -1386,10 +1390,10 @@ void ClockWork::DetermineWhichItIsToShow(uint8_t hour, uint8_t min) {
             usedClockType->show(FrontWord::es_ist);
             break;
         }
-    } else if (G.clockTypeDef == Es10x11 && hour == 1 && min < 35) {
+    } else if (G.clockTypeDef == Es10x11 && hour == 1) {
         usedClockType->show(FrontWord::es_ist___plural___);
-    } else if (G.clockTypeDef == Es10x11 && hour == 0 && min > 34) {
-        usedClockType->show(FrontWord::es_ist___plural___);
+    } else if (G.clockTypeDef == It10x11 && hour == 1) {
+        usedClockType->show(FrontWord::es_ist__singular__);
     } else {
         usedClockType->show(FrontWord::es_ist);
     }
