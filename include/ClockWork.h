@@ -1,5 +1,6 @@
 #pragma once
 
+#include "FaceCache.h"
 #include "HardwareButtonController.h"
 #include "Modes/ModeEffect.h"
 #include <NeoPixelBus.h>
@@ -77,6 +78,10 @@ private:
     WordclockChanges changesInClockface();
     void calcClockface();
     void setClock();
+
+    FaceCache m_faceCache;
+
+    void composeClock();
     void setDaytimeWords(uint8_t hour);
     void setItIs(uint8_t min, const uint8_t offsetHour);
     bool DetermineIfItIsIsShown(const uint8_t min);
