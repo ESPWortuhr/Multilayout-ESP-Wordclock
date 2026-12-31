@@ -28,10 +28,25 @@ const char PORTAL_TIME_SCRIPT[] =
     "x.open('GET','/clocktime?t='+Math.floor(Date.now()/1000));"
     "x.send();})();</script>";
 
+// WiFiManager restarts the portal timeout for its own pages only, so the clock
+// page requests one of them in the background.
+const char PORTAL_KEEP_OPEN_SCRIPT[] =
+    "<script>(function(){var x=new XMLHttpRequest();"
+    "x.open('GET','/status');x.send();})();</script>";
+
 const char PORTAL_MENU_HTML[] =
     "<form action='/clock' method='get'><button>Clock</button></form><br/>";
 
 constexpr time_t MIN_VALID_TIME = 1700000000;
+
+constexpr uint16_t PORTAL_TIMEOUT_SECONDS = 120;
+constexpr uint16_t PORTAL_IN_USE_TIMEOUT_SECONDS = 300;
+constexpr uint32_t RECONNECT_INTERVAL_MS = 60000;
+
+bool hasExternalRtc = false;
+bool portalHasTimeout = false;
+bool portalExitRequested = false;
+bool stationDisabled = false;
 
 void applyPortalTime(time_t utc) {
     if (utc < MIN_VALID_TIME || !portalSetTime) {
@@ -64,7 +79,16 @@ bool parseLocalTime(const String &value, time_t &utc) {
     return true;
 }
 
+// Somebody is filling in the portal: give them more time than an unused one.
+void extendPortalTimeout() {
+    if (portalHasTimeout) {
+        wifiManager.setConfigPortalTimeout(PORTAL_IN_USE_TIMEOUT_SECONDS);
+    }
+}
+
+// Requested by PORTAL_TIME_SCRIPT on every page of the portal.
 void handlePortalTime() {
+    extendPortalTimeout();
     auto &server = *wifiManager.server;
     applyPortalTime(strtoul(server.arg("t").c_str(), nullptr, 10));
     server.send(204);
@@ -102,6 +126,7 @@ void handlePortalClock() {
     page.replace(FPSTR(T_v), "Clock");
     page += FPSTR(HTTP_STYLE);
     page += PORTAL_TIME_SCRIPT;
+    page += PORTAL_KEEP_OPEN_SCRIPT;
     String headEnd = FPSTR(HTTP_HEAD_END);
     headEnd.replace(FPSTR(T_c), "");
     page += headEnd;
@@ -132,9 +157,31 @@ void handlePortalClock() {
     server.send(200, "text/html", page);
 }
 
+// Replaces the handler of WiFiManager, which does not tell whether the portal
+// was left by the user or by the timeout.
+void handlePortalExit() {
+    auto &server = *wifiManager.server;
+    String page = FPSTR(HTTP_HEAD_START);
+    page.replace(FPSTR(T_v), "Exit");
+    page += FPSTR(HTTP_STYLE);
+    String headEnd = FPSTR(HTTP_HEAD_END);
+    headEnd.replace(FPSTR(T_c), "");
+    page += headEnd;
+    page += "Exiting";
+    page += FPSTR(HTTP_END);
+
+    server.sendHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    server.send(200, "text/html", page);
+    delay(2000); // let the page reach the client before the AP goes down
+
+    portalExitRequested = true;
+    wifiManager.stopConfigPortal();
+}
+
 void registerPortalRoutes() {
     wifiManager.server->on("/clocktime", handlePortalTime);
     wifiManager.server->on("/clock", handlePortalClock);
+    wifiManager.server->on("/exit", handlePortalExit);
 }
 
 void configurePortal() {
@@ -156,7 +203,16 @@ const WifiCredentials MANUAL_NETWORKS[] = {
     {WIFI_SSID_3, WIFI_PASSWORD_3},
 };
 
-bool connectManualNetworks() {
+bool hasSavedNetwork() {
+    for (const WifiCredentials &network : MANUAL_NETWORKS) {
+        if (network.ssid[0] != '\0') {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool connectSavedNetwork() {
     bool connected = false;
     wifiManager.setEnableConfigPortal(false);
     for (const WifiCredentials &network : MANUAL_NETWORKS) {
@@ -172,7 +228,84 @@ bool connectManualNetworks() {
     wifiManager.setEnableConfigPortal(true);
     return connected;
 }
+
+// Tries one network per call, without waiting for the result.
+void beginReconnect() {
+    constexpr size_t count =
+        sizeof(MANUAL_NETWORKS) / sizeof(MANUAL_NETWORKS[0]);
+    static size_t next = 0;
+    for (size_t i = 0; i < count; i++) {
+        const WifiCredentials &network = MANUAL_NETWORKS[next];
+        next = (next + 1) % count;
+        if (network.ssid[0] != '\0') {
+            WiFi.begin(network.ssid, network.password);
+            return;
+        }
+    }
+}
+#else
+bool hasSavedNetwork() {
+#if defined(ESP32)
+    // The stored credentials can only be read once the driver is running.
+    if (WiFi.getMode() == WIFI_MODE_NULL) {
+        WiFi.mode(WIFI_STA);
+    }
 #endif
+    return wifiManager.getWiFiIsSaved();
+}
+
+bool connectSavedNetwork() {
+    wifiManager.setEnableConfigPortal(false);
+    const bool connected = wifiManager.autoConnect();
+    wifiManager.setEnableConfigPortal(true);
+    return connected;
+}
+
+void beginReconnect() { WiFi.begin(); }
+#endif
+
+/*
+ * After a power failure the clock is usually up before the router. The portal
+ * switches the station off, so without a timeout the clock would sit in it
+ * until somebody restarts it. Alternate between the saved network and the
+ * portal instead.
+ *
+ * Restarting is not an option: every boot that does not get past setup() counts
+ * as a power cycle, and six of them reset the clock to its defaults.
+ */
+void connectOrRunPortal(Network &network) {
+    while (!connectSavedNetwork()) {
+        portalExitRequested = false;
+        network.startConfigPortal();
+
+        if (WiFi.status() == WL_CONNECTED || portalExitRequested ||
+            !hasSavedNetwork()) {
+            return;
+        }
+        // The RTC provides the time: show it and let loop() reconnect.
+        if (hasExternalRtc) {
+            return;
+        }
+        logger.println("[WiFi] not connected, trying the saved network again");
+    }
+}
+
+void reconnectIfLost() {
+    static uint32_t lastAttempt = 0;
+
+    if (WiFi.status() == WL_CONNECTED) {
+        lastAttempt = millis();
+        return;
+    }
+    if (stationDisabled || millis() - lastAttempt < RECONNECT_INTERVAL_MS) {
+        return;
+    }
+    lastAttempt = millis();
+    if (hasSavedNetwork()) {
+        logger.println("[WiFi] not connected, reconnecting");
+        beginReconnect();
+    }
+}
 } // namespace
 
 void Network::info() {
@@ -186,9 +319,12 @@ int Network::getQuality() {
     return wifiManager.getRSSIasQuality(rssi);
 }
 
-void Network::rtcMode() { wifiManager.setConfigPortalTimeout(120); }
+void Network::rtcMode() { hasExternalRtc = true; }
 
-void Network::disable() { wifiManager.disconnect(); }
+void Network::disable() {
+    stationDisabled = true;
+    wifiManager.disconnect();
+}
 
 void Network::resetSettings() {
     wifiManager.resetSettings();
@@ -223,15 +359,7 @@ void Network::setup(const char *hostname) {
     wifiManager.setHostname(hostname);
     configurePortal();
     wifiManager.setConnectTimeout(20);
-#if MANUAL_WIFI_SETTINGS
-    if (!connectManualNetworks()) {
-        startConfigPortal();
-    }
-#elif CP_PROTECTED
-    wifiManager.autoConnect(CP_SSID, CP_PASSWORD);
-#else
-    wifiManager.autoConnect(CP_SSID);
-#endif
+    connectOrRunPortal(*this);
     // explicitly disable AP, esp defaults to STA+AP
     WiFi.enableAP(false);
 
@@ -247,6 +375,11 @@ void Network::setup(const char *hostname) {
 
 void Network::startConfigPortal() {
     configurePortal();
+    // Opening a page of the portal restarts and extends the timeout. Without a
+    // saved network there is nothing to go back to, so the portal stays open.
+    portalHasTimeout = hasExternalRtc || hasSavedNetwork();
+    wifiManager.setConfigPortalTimeout(portalHasTimeout ? PORTAL_TIMEOUT_SECONDS
+                                                        : 0);
 #if CP_PROTECTED
     wifiManager.startConfigPortal(CP_SSID, CP_PASSWORD);
 #else
@@ -254,4 +387,7 @@ void Network::startConfigPortal() {
 #endif
 }
 
-void Network::loop() { wifiManager.process(); }
+void Network::loop() {
+    wifiManager.process();
+    reconnectIfLost();
+}
