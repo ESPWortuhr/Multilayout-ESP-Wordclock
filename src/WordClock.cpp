@@ -891,6 +891,7 @@ void setup() {
     //-------------------------------------
     // Setup Done
     //-------------------------------------
+    led.finishBootDisplay();
     parametersChanged = true;
 }
 
