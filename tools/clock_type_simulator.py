@@ -408,6 +408,7 @@ def show_minute(
 
 def set_minute(
     clock_type: ClockType,
+    hour: int,
     minute: int,
     words: list[str],
     *,
@@ -518,6 +519,8 @@ def set_minute(
             full_hour = True
         elif clock_type.normalized_name in ROMAN_HALF_AFTER:
             words.extend(["halb", "nach"])
+        elif clock_type.normalized_name == "FR10X11" and hour % 12 != 0:
+            words.append("halb__feminine__")
         elif clock_type.normalized_name in HALF_WITHOUT_OFFSET:
             words.append("halb")
         else:
@@ -665,6 +668,7 @@ def words_for_time(
     words: list[str] = []
     offset_hour, full_hour = set_minute(
         clock_type,
+        hour,
         minute,
         words,
         minute_variant=minute_variant,
