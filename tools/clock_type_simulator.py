@@ -408,6 +408,7 @@ def show_minute(
 
 def set_minute(
     clock_type: ClockType,
+    hour: int,
     minute: int,
     words: list[str],
     *,
@@ -465,7 +466,9 @@ def set_minute(
     is_turkish = clock_type.lang == "TR"
 
     if minute == 0:
-        words.append("uhr")
+        # Italian: "SONO LE ORE DUE", but no ORE before L'UNA
+        if clock_type.normalized_name != "IT10X11" or hour % 12 != 1:
+            words.append("uhr")
         full_hour = True
     elif 1 <= minute <= 10:
         add_number_word(minute, words)
@@ -593,7 +596,7 @@ def set_minute(
         words.extend(["min_1", "minute", "vor"])
         offset_hour = 1
 
-    if clock_type.normalized_name == "RU10X11":
+    if clock_type.normalized_name in {"RU10X11", "BN9X8"}:
         offset_hour = 0
     return offset_hour, full_hour
 
@@ -641,10 +644,10 @@ def set_it_is(clock_type: ClockType, hour: int, minute: int, words: list[str], v
             words.append("es_ist___plural___")
         else:
             words.append("es_ist")
-    elif clock_type.normalized_name == "ES10X11" and hour == 1 and rounded_minute(minute) < 35:
+    elif clock_type.normalized_name == "ES10X11" and hour == 1:
         words.append("es_ist___plural___")
-    elif clock_type.normalized_name == "ES10X11" and hour == 0 and rounded_minute(minute) > 34:
-        words.append("es_ist___plural___")
+    elif clock_type.normalized_name == "IT10X11" and hour == 1:
+        words.append("es_ist__singular__")
     else:
         words.append("es_ist")
 
@@ -665,6 +668,7 @@ def words_for_time(
     words: list[str] = []
     offset_hour, full_hour = set_minute(
         clock_type,
+        hour,
         minute,
         words,
         minute_variant=minute_variant,

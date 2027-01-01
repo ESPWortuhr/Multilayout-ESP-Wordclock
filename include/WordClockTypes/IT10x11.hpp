@@ -48,9 +48,13 @@ public:
             setFrontMatrixWord(0, 4, 5);
             break;
 
-        case FrontWord::hour_1:
-            // È ĽUNA
+        case FrontWord::es_ist__singular__:
+            // È
             setFrontMatrixWord(1, 10, 10);
+            break;
+
+        case FrontWord::hour_1:
+            // ĽUNA
             setFrontMatrixWord(1, 5, 8);
             break;
 
