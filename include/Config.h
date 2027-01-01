@@ -187,6 +187,22 @@
 // layout for the Swedish language
 
 /**********************/
+/*       Danish       */
+/**********************/
+//
+// #define DEFAULT_LAYOUT  Dk10x11
+// 10 rows, 11 LED's per row + 4 LED's for minutes, with modified
+// layout for the Danish language
+
+/**********************/
+/*     Norwegian      */
+/**********************/
+//
+// #define DEFAULT_LAYOUT  No10x11
+// 10 rows, 11 LED's per row + 4 LED's for minutes, with modified
+// layout for the Norwegian language
+
+/**********************/
 /*       Bengali      */
 /**********************/
 //
