@@ -238,8 +238,19 @@ void Led::setState(const bool newState) {
     }
 
     if (newState) {
-        for (uint8_t i = 0; i < ColorPositionCount; i++) {
-            G.color[i].B = hasStoredBrightness ? storedBrightness[i] : 1.f;
+        if (hasStoredBrightness) {
+            for (uint8_t i = 0; i < ColorPositionCount; i++) {
+                G.color[i].B = storedBrightness[i];
+            }
+        } else {
+            // After a reboot the in-memory OFF backup is gone. Restoring every
+            // color slot to 100% made the background white and lit the whole
+            // matrix. Start with the normal foreground only in that case.
+            for (uint8_t i = 0; i < ColorPositionCount; i++) {
+                G.color[i].B = 0.f;
+            }
+            G.color[Foreground].B = 1.f;
+            G.color[GradientEnd].B = 1.f;
         }
     } else {
         for (uint8_t i = 0; i < ColorPositionCount; i++) {

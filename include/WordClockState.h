@@ -342,6 +342,7 @@ constexpr uint8_t MAX_SECONDS_FRAME_LED_COUNT = 200;
 extern bool frameArray[MAX_SECONDS_FRAME_LED_COUNT];
 extern bool parametersChanged;
 extern bool colorChangedByWebsite;
+extern uint32_t colorChangedAt;
 extern bool webStateChanged;
 extern uint8_t i2cScanSdaPin;
 extern uint8_t i2cScanSclPin;
@@ -449,6 +450,7 @@ enum CommandWords : uint8_t {
     COMMAND_SET_SECONDS_FRAME = 110,
     COMMAND_SET_FIRE = 111,
     COMMAND_SET_TELNET = 112,
+    COMMAND_EDIT_SYMBOL = 113,
 
     COMMAND_SPEED = 152,
 
@@ -461,6 +463,7 @@ enum CommandWords : uint8_t {
     COMMAND_REQUEST_MQTT_VALUES = 205,
     COMMAND_REQUEST_BIRTHDAYS = 206,
     COMMAND_REQUEST_I2C_SCAN = 207,
+    COMMAND_REQUEST_SYMBOLS = 208,
 
     PLACEHOLDER_MAX_REQUEST = 255,
 };

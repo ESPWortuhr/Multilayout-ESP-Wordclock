@@ -18,6 +18,7 @@
 #include <ESP8266WiFi.h>
 #elif defined(ESP32)
 #include <WiFi.h>
+#include <esp_system.h>
 #endif
 
 // EEPROMAnything.h defines its functions in the header (still part of the unity
@@ -83,6 +84,37 @@ static const char *failureForState(int state) {
     default:
         return "unreachable";
     }
+}
+
+static const char *resetReason() {
+#ifdef ESP32
+    switch (esp_reset_reason()) {
+    case ESP_RST_POWERON:
+        return "power-on";
+    case ESP_RST_EXT:
+        return "external";
+    case ESP_RST_SW:
+        return "software";
+    case ESP_RST_PANIC:
+        return "panic";
+    case ESP_RST_INT_WDT:
+        return "interrupt-watchdog";
+    case ESP_RST_TASK_WDT:
+        return "task-watchdog";
+    case ESP_RST_WDT:
+        return "other-watchdog";
+    case ESP_RST_DEEPSLEEP:
+        return "deep-sleep";
+    case ESP_RST_BROWNOUT:
+        return "brownout";
+    case ESP_RST_SDIO:
+        return "sdio";
+    default:
+        return "unknown";
+    }
+#else
+    return "unknown";
+#endif
 }
 
 static bool connectToBroker() {
@@ -853,6 +885,18 @@ void Mqtt::callback(char *receivedTopic, byte *payload, unsigned int length) {
 
     // Process remaining messages
     if (topicStr == topic("cmd")) {
+        // Home Assistant can send state, effect, color and brightness in one
+        // JSON object. OFF must be terminal; otherwise a sibling brightness
+        // field immediately turns the clock back on.
+        if (doc["state"].is<const char *>() &&
+            !strcmp(doc["state"].as<const char *>(), "OFF")) {
+            const bool stateChanged = processState(doc);
+            if (stateChanged && mqttInstance) {
+                mqttInstance->sendState();
+            }
+            return;
+        }
+
         bool stateChanged = processState(doc);
         stateChanged |= processEffect(doc);
         processScrollingText(doc);
@@ -946,6 +990,7 @@ void Mqtt::sendState() {
         doc["rssi"] = WiFi.RSSI();             // WiFi signal strength
         doc["ip"] = WiFi.localIP().toString(); // Current IP address
         doc["uptime"] = millis() / 1000;       // Seconds since boot
+        doc["reset_reason"] = resetReason();
         char buffer[320];
         serializeJson(doc, buffer);
         mqttClient.publish(topic("diagnostics").c_str(), buffer, true);

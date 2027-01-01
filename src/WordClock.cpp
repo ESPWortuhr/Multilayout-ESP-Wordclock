@@ -29,6 +29,7 @@
 #include "WordClockState.h"
 
 #include "ClockType.gen.h"
+#include "CustomSymbols.h"
 #include "WebPageAdapter.h"
 
 #include "EEPROMAnything.h"
@@ -693,6 +694,9 @@ void setup() {
 
     usedClockType = clockWork.getPointer(G.clockTypeDef);
     clockWork.normalizeMinuteVariant();
+
+    customSymbols.begin();
+    customSymbols.select(CustomSymbols::builtinName(G.bitmapSymbol));
 
     // Area that will be animated:
     //         LED frame horizontal

@@ -2,6 +2,7 @@
 
 #include "HardwareButtonController.h"
 #include "Modes/ModeEffect.h"
+#include "CustomSymbols.h"
 #include <NeoPixelBus.h>
 
 class ClockWork {

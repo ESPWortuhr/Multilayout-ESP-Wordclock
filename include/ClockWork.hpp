@@ -635,6 +635,23 @@ void ClockWork::scrollingText(const char *buf) {
 //------------------------------------------------------------------------------
 
 void ClockWork::displaySymbols(BitmapSymbol symbolNum) {
+    (void)symbolNum;
+
+    if (!customSymbols.renderActive()) {
+        return;
+    }
+
+    // Custom symbols and built-in overrides use the logical front matrix. The
+    // built-in fallback below keeps the existing gradient rendering intact.
+    if (customSymbols.activeIsCustom()) {
+        HsbColor color = G.color[Foreground];
+        color.B = G.effectBri / 100.f;
+        led.setbyFrontMatrixGradient(color, color);
+        led.setbyFrontMatrix(Background, false);
+        led.show();
+        return;
+    }
+
     if (symbolNum >= BitmapSymbol::MAX_BITMAP_SYMBOLS) {
         symbolNum = BitmapSymbol::HEART;
     }
@@ -1431,6 +1448,15 @@ void ClockWork::loop(struct tm &tm) {
     previousMillis = currentMillis;
     loopHardwareButtons();
 
+    // WebSocket color changes can arrive as a rapid stream while a slider is
+    // being dragged. Persist once the user has stopped changing the color so
+    // a reboot shortly afterwards cannot restore the previous background.
+    if (colorChangedByWebsite && millis() - colorChangedAt >= 2000) {
+        eeprom::write();
+        colorChangedByWebsite = false;
+        logger.println("Saved Color");
+    }
+
     // Faster runtime for demo
     renderPipeline.demoMode(_hour, _minute, _second);
 
@@ -1605,6 +1631,24 @@ void ClockWork::loop(struct tm &tm) {
         }
 
         sendJsonToClient(G.client_nr, config);
+        break;
+    }
+
+    case COMMAND_REQUEST_SYMBOLS: {
+        DynamicJsonDocument symbols(1024);
+        symbols["command"] = "symbols";
+        symbols["activeSymbol"] = customSymbols.activeName();
+        symbols["rows"] = usedClockType->rowsWordMatrix();
+        symbols["cols"] = usedClockType->colsWordMatrix();
+        JsonArray customNames = symbols.createNestedArray("customSymbols");
+        for (uint8_t i = 0; i < customSymbols.customCount(); ++i) {
+            customNames.add(customSymbols.customName(i));
+        }
+        JsonArray activeBitmap = symbols.createNestedArray("activeBitmap");
+        customSymbols.appendRowMasks(customSymbols.activeName(), activeBitmap,
+                                     usedClockType->rowsWordMatrix(),
+                                     usedClockType->colsWordMatrix());
+        sendJsonToClient(G.client_nr, symbols);
         break;
     }
 
