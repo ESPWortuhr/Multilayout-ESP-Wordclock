@@ -20,7 +20,7 @@ Firmware für eine mehrsprachige Wortuhr mit ESP8266, ESP32, ESP32-C3 oder ESP32
 
 ## Funktionen
 
-- **17 Sprachen und Dialekte** mit über 30 Frontlayouts
+- **19 Sprachen und Dialekte** mit über 30 Frontlayouts
 - **Weboberfläche** im Liquid-Glass-Stil mit hellem und dunklem Modus, Seitenleiste am Desktop und Tab-Leiste am Smartphone, in sieben Sprachen
 - **Farben:** Farbrad mit Helligkeit, Farbtemperatur und Favoriten. Farbmodi einfarbig, „Polychrom“ (Verlauf von Haupt- zu Zweitfarbe) und „Zufällig pro Wort“. RGB- und RGBW-LEDs
 - **Modi:** Wortuhr, Digitaluhr, Laufschrift, Symbole, Farbe, Regenbogen, Feuer, Sekundenanzeige und Sekundenrahmen

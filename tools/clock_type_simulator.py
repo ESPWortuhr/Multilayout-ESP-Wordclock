@@ -48,6 +48,7 @@ ROMAN_HALF_AFTER = {
     "RO10X11",
     "ES08X08CUARTO",
     "ES10X11",
+    "GR10X11",
 }
 
 HALF_WITHOUT_OFFSET = {"FR10X11", "RU10X11"}
@@ -214,7 +215,7 @@ def parse_layout(text: str, rows: int, cols: int) -> list[str]:
         chars = "".join(raw.split())
         if not chars:
             continue
-        if not re.search(r"[A-Za-zÄÖÜäöüẞß°]", chars):
+        if not re.search(r"[A-Za-zÄÖÜäöüẞß°Α-Ω]", chars):
             continue
 
         layout.append(chars.ljust(cols)[:cols])
@@ -598,7 +599,7 @@ def set_minute(
         words.extend(["min_1", "minute", "vor"])
         offset_hour = 1
 
-    if clock_type.normalized_name in {"RU10X11", "BN9X8"}:
+    if clock_type.normalized_name in {"RU10X11", "BN9X8", "CZ10X11"}:
         offset_hour = 0
     return offset_hour, full_hour
 
@@ -639,7 +640,7 @@ def set_it_is(clock_type: ClockType, hour: int, minute: int, words: list[str], v
         return
 
     hour %= 12
-    if clock_type.normalized_name == "RU10X11":
+    if clock_type.normalized_name in {"RU10X11", "CZ10X11"}:
         if hour == 1:
             words.append("es_ist__singular__")
         elif hour in {2, 3, 4}:

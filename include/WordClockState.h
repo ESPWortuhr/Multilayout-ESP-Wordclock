@@ -63,7 +63,11 @@
     /* DK (Danish) */                                                          \
     X(Dk10x11, 34, _dk10x11, "dk-10-11")                                       \
     /* NO (Norwegian) */                                                       \
-    X(No10x11, 35, _no10x11, "no-10-11")
+    X(No10x11, 35, _no10x11, "no-10-11")                                       \
+    /* GR (Greek) */                                                           \
+    X(Gr10x11, 36, _gr10x11, "gr-10-11")                                       \
+    /* CZ (Czech) */                                                           \
+    X(Cz10x11, 37, _cz10x11, "cz-10-11")
 
 struct MqttData {
     bool state;

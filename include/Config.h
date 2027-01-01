@@ -203,6 +203,22 @@
 // layout for the Norwegian language
 
 /**********************/
+/*       Greek        */
+/**********************/
+//
+// #define DEFAULT_LAYOUT  Gr10x11
+// 10 rows, 11 LED's per row + 4 LED's for minutes, with modified
+// layout for the Greek language
+
+/**********************/
+/*       Czech        */
+/**********************/
+//
+// #define DEFAULT_LAYOUT  Cz10x11
+// 10 rows, 11 LED's per row + 4 LED's for minutes, with modified
+// layout for the Czech language
+
+/**********************/
 /*       Bengali      */
 /**********************/
 //
