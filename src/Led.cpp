@@ -17,6 +17,7 @@ extern ClockType *usedClockType;
 
 extern Led led;
 extern RenderPipeline renderPipeline;
+extern ColorStage colorStage;
 extern LedStripInterface *activeLedStrip;
 
 namespace {
@@ -460,6 +461,28 @@ void Led::drawBitmapSymbol(BitmapSymbol symbolNum) {
 
 void Led::setBitmapSymbol(BitmapSymbol symbolNum, HsbColor color) {
     setBitmapSymbol(symbolNum, color, color);
+}
+
+//------------------------------------------------------------------------------
+
+void Led::setLogicalSymbol(HsbColor color) {
+    setbyFrontMatrixGradient(color, color);
+    setbyFrontMatrix(Background, false);
+    show();
+    renderPipeline.syncStaticTarget();
+}
+
+void Led::setImmediate() {
+    setbyFrontMatrix(Foreground);
+    setbyFrontMatrix(Background, false);
+
+    if (G.minuteVariant != MinuteVariant::Off)
+        setbyMinuteArray(colorStage.minutePosition());
+    if (G.secondVariant != SecondVariant::Off)
+        setbySecondArray(Frame);
+
+    show();
+    renderPipeline.syncStaticTarget();
 }
 
 //------------------------------------------------------------------------------

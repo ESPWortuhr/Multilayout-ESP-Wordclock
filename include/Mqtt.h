@@ -17,7 +17,9 @@ private:
     static void processScrollingText(const JsonDocument &doc);
     static bool processColor(const JsonDocument &doc);
     static bool processBrightness(const JsonDocument &doc);
+    static void processSpeed(const JsonDocument &doc);
     static bool checkIfMqttUserIsEmpty();
+    void sendSymbolCapabilities();
 
 public:
     Mqtt(ClockWork &cw);
@@ -27,6 +29,7 @@ public:
     void loop();
     void sendState();
     void sendDiscovery();
+    void sendCapabilities();
 
     bool isConnected();
     const char *status();

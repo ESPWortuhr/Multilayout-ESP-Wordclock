@@ -221,6 +221,7 @@ const char *loggablePayload(WStype_t type, const uint8_t *payload,
 
 void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
                     size_t length) {
+    bool mqttUpdateRequired = false;
     payload = (payload == NULL) ? (uint8_t *)"" : payload;
     logger.printf("Client-Nr.: [%u]  WStype: %u length: %u payload: %s\n", num,
                   type, static_cast<unsigned>(length),
@@ -245,6 +246,7 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
 
         uint8_t command = split(payload, length, 0);
         G.param1 = 0;
+        mqttUpdateRequired = command < PLACEHOLDER_MAX_SET;
 
         if (modeNeedsInit(command, payload, length)) {
             G.progInit = true;
@@ -264,6 +266,8 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
         case COMMAND_MODE_SECONDS:
         case COMMAND_MODE_SCROLLINGTEXT:
         case COMMAND_MODE_SYMBOL: {
+            if (command == COMMAND_MODE_SYMBOL)
+                parametersChanged = true;
             parseColor(payload, length);
             break;
         }
@@ -777,5 +781,6 @@ void webSocketEvent(uint8_t num, WStype_t type, uint8_t *payload,
         break;
     }
 
-    sendMQTTUpdate();
+    if (mqttUpdateRequired)
+        sendMQTTUpdate();
 }

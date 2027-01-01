@@ -38,6 +38,30 @@ Firmware für eine mehrsprachige Wortuhr mit ESP8266, ESP32, ESP32-C3 oder ESP32
 <img src="pics/SecondsInFrame.gif" alt="FrameSeconds" width="300"/>
 </p>
 
+## MQTT: benannte und benutzerdefinierte Symbole
+
+Ein vorhandenes Symbol wird über seinen Namen ausgewählt:
+
+```json
+{"state":"ON","effect":"Symbol","symbol":"Heart"}
+```
+
+Mit `leds` wird ein Custom-Symbol neu angelegt oder unter demselben Namen
+geändert. Die Werte sind nullbasierte logische Matrixpositionen in
+Zeilenreihenfolge (`Position = Zeile * Spalten + Spalte`), keine physischen
+LED-Strip-Indizes. Ein leeres `leds`-Array löscht ein Custom-Symbol.
+
+```json
+{"state":"ON","effect":"Symbol","symbol":"MySymbol","leds":[1,2,3,10,11,12]}
+```
+
+Es sind bis zu acht Custom-Symbole mit maximal 24 Buchstaben, Ziffern,
+Bindestrichen oder Unterstrichen möglich. Die Firmware veröffentlicht die
+verfügbaren Symbole und Beispiele retained unter
+`<TOPIC>/capabilities/effects/Symbol/state`. Das Feld `speed` in `/cmd`
+akzeptiert Werte von 1 bis 10. Bei `state: "OFF"` werden alle weiteren Felder
+derselben MQTT-Nachricht ignoriert.
+
 ## Schnellstart
 
 1. Die passende Firmware von der [Releases-Seite](https://github.com/ESPWortuhr/Multilayout-ESP-Wordclock/releases) flashen oder selbst bauen. Am einfachsten geht es direkt im Browser über den [Web-Installer](https://espwortuhr.github.io/Multilayout-ESP-Wordclock/install/?lang=de), beim ESP32-S3 nur für Boards mit 16 MB Flash.
