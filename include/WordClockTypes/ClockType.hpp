@@ -20,7 +20,9 @@ enum class LanguageAbbreviation {
     BN,
     TR,
     DK,
-    NO
+    NO,
+    GR,
+    CZ
 };
 
 class ClockType {

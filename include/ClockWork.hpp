@@ -1044,7 +1044,8 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
                        G.clockTypeDef == Eng08x08 ||
                        G.clockTypeDef == It10x11 || G.clockTypeDef == Ro10x11 ||
                        G.clockTypeDef == Es10x11 ||
-                       G.clockTypeDef == Es08x08Cuarto) {
+                       G.clockTypeDef == Es08x08Cuarto ||
+                       G.clockTypeDef == Gr10x11) {
                 usedClockType->show(FrontWord::halb);
                 usedClockType->show(FrontWord::nach);
             } else {
@@ -1173,7 +1174,8 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
         }
 
         // These layouts always name the minutes after the current hour
-        if (G.clockTypeDef == Ru10x11 || G.clockTypeDef == BN9x8) {
+        if (G.clockTypeDef == Ru10x11 || G.clockTypeDef == BN9x8 ||
+            G.clockTypeDef == Cz10x11) {
             offsetHour = 0;
         }
     }
@@ -1379,7 +1381,7 @@ void ClockWork::setDaytimeWords(uint8_t hour) {
 
 void ClockWork::DetermineWhichItIsToShow(uint8_t hour) {
     hour %= 12;
-    if (G.clockTypeDef == Ru10x11) {
+    if (G.clockTypeDef == Ru10x11 || G.clockTypeDef == Cz10x11) {
         switch (hour) {
         case 1:
             usedClockType->show(FrontWord::es_ist__singular__);
