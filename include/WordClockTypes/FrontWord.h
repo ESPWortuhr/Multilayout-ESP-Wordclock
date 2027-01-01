@@ -75,6 +75,7 @@ enum class FrontWord {
     dreiviertel,
     uhr,
     halb,
+    halb__feminine__,
     eins,
     minute,
     minuten,

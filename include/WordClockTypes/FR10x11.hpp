@@ -155,6 +155,12 @@ public:
             setFrontMatrixWord(9, 4, 7);
             break;
 
+        case FrontWord::halb__feminine__:
+            // ET DEMIE
+            setFrontMatrixWord(9, 9, 10);
+            setFrontMatrixWord(9, 3, 7);
+            break;
+
         case FrontWord::nach:
         case FrontWord::v_nach:
             // ET ("UND")

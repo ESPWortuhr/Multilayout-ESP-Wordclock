@@ -521,6 +521,8 @@ def set_minute(
             full_hour = True
         elif clock_type.normalized_name in ROMAN_HALF_AFTER:
             words.extend(["halb", "nach"])
+        elif clock_type.normalized_name == "FR10X11" and hour % 12 != 0:
+            words.append("halb__feminine__")
         elif clock_type.normalized_name in HALF_WITHOUT_OFFSET:
             words.append("halb")
         else:
