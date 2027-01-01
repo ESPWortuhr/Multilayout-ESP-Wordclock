@@ -46,7 +46,11 @@ OUTLINE_RADIUS_MM = 20
 MINUTE_STRIP_OFFSET_MM = 32.3
 
 TEXT_FONT = "'Helvetica'"
-BENGALI_FONT = "'Kohinoor Bangla', 'Bangla MN', sans-serif"
+SCRIPT_FONTS = (
+    (r"[\u0980-\u09FF]", "'Kohinoor Bangla', 'Bangla MN', sans-serif"),
+    (r"[\u3040-\u30FF\u4E00-\u9FFF]",
+     "'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif"),
+)
 STENCIL_FONT = "'DIN Next Stencil';font-weight:300"
 STENCIL_FONT_SIZE = 34
 
@@ -635,8 +639,9 @@ def main():
         if args and name not in args:
             continue
         rows, cols, has_led4x, cells = read_layout(header)
-        bengali = any(re.search(r"[\u0980-\u09FF]", row) for row in rows)
-        font = BENGALI_FONT if bengali else TEXT_FONT
+        script_font = next((font for pattern, font in SCRIPT_FONTS
+                            if re.search(pattern, "".join(rows))), None)
+        font = script_font or TEXT_FONT
 
         for strip in STRIPS:
             if "rows" in strip and (len(rows) not in strip["rows"]
@@ -663,7 +668,7 @@ def main():
                     handle.write(svg)
                 print(f"{name}: {os.path.relpath(editable, ROOT)}")
 
-            if bengali or not have_inkscape:
+            if script_font or not have_inkscape:
                 continue
             stencil_dir = os.path.join(folder, "SVG_withStancilFontNonEditable")
             stencil = os.path.join(stencil_dir, f"{name}Stencil_{size}.svg")
