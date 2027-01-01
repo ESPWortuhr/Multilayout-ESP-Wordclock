@@ -1,5 +1,31 @@
 # Changelog
 
+## V5.1.2
+
+Version 5.1.2 adds front layouts for Danish, Norwegian, Greek, Czech and Japanese and corrects the words on five existing layouts.
+
+### Upgrade notes
+
+- Updating from 5.1.x keeps all settings (`SERNR` is still 510). Updating from 5.0.x or older resets all settings, see the notes for 5.1.0.
+- No native speaker has checked the five new layouts yet. Please have the words checked before you make a front plate, and report corrections as an issue.
+
+### Added
+
+- Front layouts with 10 x 11 letters for Danish, Norwegian (#923), Greek, Czech (#924) and Japanese (#925), with front plates in 250, 300, 400 and 500 mm. The Japanese plates are only available as editable drawings, because the stencil font has no Japanese characters.
+- `MANUAL_WIFI_SETTINGS` in `Config.h` accepts up to three WiFi networks. At startup the clock tries them in the given order, each for up to 20 seconds (#913).
+
+### Fixed
+
+- Bengali: the hour is no longer one too high from :30 to :34 and from :40 to :59 (#914).
+- German (Mrrioes): a quarter to shows `VIERTEL VOR` instead of `ZWANZIGKVOR` (#914).
+- French: the minutes before midnight name `MINUIT` instead of `MIDI` (#914), and the half hour after `HEURE` and `HEURES` shows `DEMIE` instead of `DEMI` (#922).
+- Spanish: `ES LA` and `SON LAS` match the hour at 11:55 and 12:55 (#914).
+- Italian: one o'clock reads `È L'UNA` without `SONO LE ORE` (#914).
+
+### Internal / Maintenance
+
+- Bumped version in `package.json` to `5.1.2`.
+
 ## V5.1.1
 
 Version 5.1.1 lets MQTT and Home Assistant choose the symbol and keeps the clock dark in every mode while it is switched off.
