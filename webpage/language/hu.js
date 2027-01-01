@@ -189,6 +189,7 @@ let TRANSLATION_HU = {
 			"no-10-11": "🇳🇴 10 × 11",
 			"gr-10-11": "🇬🇷 10 × 11",
 			"cz-10-11": "🇨🇿 10 × 11",
+			"jp-10-11": "🇯🇵 10 × 11",
 			"ch-10-11-v2": "🇨🇭 10 x 11 verzió 2",
 			"ch-10-11-zh": "🇨🇭 10 x 11 Züridütsch",
 			"invert-min-dir": "Percszámláló-irány megfordítása",
