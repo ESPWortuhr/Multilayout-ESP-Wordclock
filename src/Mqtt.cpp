@@ -10,6 +10,7 @@
 #include "Modes/ModeTable.h"
 #include "TelnetLog.h"
 #include "WebPageAdapter.h"
+#include "WordClock.h"
 #include <ArduinoJson.h>
 #include <PubSubClient.h>
 #include <WiFiClient.h>
@@ -18,6 +19,7 @@
 #include <ESP8266WiFi.h>
 #elif defined(ESP32)
 #include <WiFi.h>
+#include <esp_system.h>
 #endif
 
 // EEPROMAnything.h defines its functions in the header (still part of the unity
@@ -30,6 +32,7 @@ void write();
 
 extern Led led;
 extern WiFiClient client;
+extern ClockType *usedClockType;
 
 #define HOMEASSISTANT_DISCOVERY_TOPIC "homeassistant"
 
@@ -63,7 +66,10 @@ static void broadcastToWeb(const char *command, const char *key, T value) {
 
 // Keep inbound payloads bounded; PubSubClient's default buffer is smaller, but
 // discovery raises it and callbacks should still avoid variable-length stacks.
-static constexpr unsigned int MQTT_MAX_PAYLOAD_LENGTH = 512;
+static constexpr unsigned int MQTT_MAX_PAYLOAD_LENGTH = 2048;
+static constexpr size_t MQTT_JSON_CAPACITY =
+    JSON_OBJECT_SIZE(8) + JSON_ARRAY_SIZE(MAX_ROW_SIZE * MAX_COL_SIZE) + 512;
+static constexpr size_t MQTT_PLAIN_PAYLOAD_LENGTH = 32;
 
 static constexpr int32_t MQTT_CONNECT_TIMEOUT_MS = 2000;
 
@@ -83,6 +89,37 @@ static const char *failureForState(int state) {
     default:
         return "unreachable";
     }
+}
+
+static const char *resetReason() {
+#ifdef ESP32
+    switch (esp_reset_reason()) {
+    case ESP_RST_POWERON:
+        return "power-on";
+    case ESP_RST_EXT:
+        return "external";
+    case ESP_RST_SW:
+        return "software";
+    case ESP_RST_PANIC:
+        return "panic";
+    case ESP_RST_INT_WDT:
+        return "interrupt-watchdog";
+    case ESP_RST_TASK_WDT:
+        return "task-watchdog";
+    case ESP_RST_WDT:
+        return "other-watchdog";
+    case ESP_RST_DEEPSLEEP:
+        return "deep-sleep";
+    case ESP_RST_BROWNOUT:
+        return "brownout";
+    case ESP_RST_SDIO:
+        return "sdio";
+    default:
+        return "unknown";
+    }
+#else
+    return "unknown";
+#endif
 }
 
 static bool connectToBroker() {
@@ -138,6 +175,31 @@ static bool publishJsonStream(const String &topic, const JsonDocument &doc) {
     }
     serializeJson(doc, mqttClient);
     return mqttClient.endPublish();
+}
+
+static bool publishCapabilityJson(const String &topic,
+                                  const JsonDocument &doc) {
+    static constexpr size_t MAX_CAPABILITY_PAYLOAD_LENGTH = 1200;
+    if (doc.overflowed()) {
+        logger.println("MQTT: Capability document overflowed");
+        return false;
+    }
+    const size_t length = measureJson(doc);
+    if (length > MAX_CAPABILITY_PAYLOAD_LENGTH) {
+        logger.println("MQTT: Capability payload exceeds safe limit");
+        return false;
+    }
+    String payload;
+    if (!payload.reserve(length + 1)) {
+        logger.println("MQTT: Failed to allocate capability payload");
+        return false;
+    }
+    serializeJson(doc, payload);
+    const bool published = mqttClient.publish(topic.c_str(), payload.c_str(), true);
+    if (!published)
+        logger.println("MQTT: Failed to publish capability topic");
+    delay(5);
+    return published;
 }
 
 static String discoveryTopic(const char *platform, const String &node) {
@@ -330,9 +392,8 @@ bool Mqtt::processState(const JsonDocument &doc) {
             led.setState(false);
             stateChanged = true;
         }
-        if (stateChanged) {
-            webStateChanged = true;
-        }
+        if (stateChanged)
+            sendMQTTUpdate();
         return stateChanged;
     }
     return false;
@@ -364,10 +425,53 @@ bool Mqtt::processEffect(const JsonDocument &doc) {
         G.prog = mode->command;
         G.progInit = true;
         parametersChanged = true;
-        webStateChanged = true;
+        sendMQTTUpdate();
         return true;
     }
     return false;
+}
+
+bool Mqtt::processSymbol(const JsonDocument &doc) {
+    if (!doc.containsKey("symbol"))
+        return true;
+    if (!doc["symbol"].is<const char *>()) {
+        logger.println("MQTT: Symbol name must be a string");
+        return false;
+    }
+
+    const char *name = doc["symbol"].as<const char *>();
+    if (doc.containsKey("leds")) {
+        if (!doc["leds"].is<JsonArrayConst>()) {
+            logger.println("MQTT: 'leds' must be an array of logical indices");
+            return false;
+        }
+        JsonArrayConst leds = doc["leds"].as<JsonArrayConst>();
+        if (leds.size() == 0) {
+            BitmapSymbol builtin;
+            const bool isBuiltin = CustomSymbols::findBuiltin(name, builtin);
+            if (!customSymbols.remove(name))
+                return false;
+            customSymbols.select(isBuiltin ? name : "Heart");
+        } else if (!usedClockType) {
+            logger.println("MQTT: Matrix layout is not initialized");
+            return false;
+        } else if (!customSymbols.upsert(name, leds,
+                                         usedClockType->rowsWordMatrix(),
+                                         usedClockType->colsWordMatrix())) {
+            return false;
+        }
+        if (mqttInstance)
+            mqttInstance->sendSymbolCapabilities();
+    } else if (!customSymbols.select(name)) {
+        logger.print("MQTT: Unknown symbol without LED data: ");
+        logger.println(name);
+        return false;
+    }
+
+    G.prog = COMMAND_MODE_SYMBOL;
+    G.progInit = true;
+    parametersChanged = true;
+    return true;
 }
 
 //------------------------------------------------------------------------------
@@ -391,6 +495,9 @@ void Mqtt::processScrollingText(const JsonDocument &doc) {
     if (doc.containsKey("scrolling_text")) {
         strlcpy(G.scrollingText, doc["scrolling_text"] | "",
                 sizeof(G.scrollingText));
+
+        if (G.prog == COMMAND_MODE_SCROLLINGTEXT)
+            G.progInit = true;
 
         broadcastToWeb("scrolltext", "scrolling_text", G.scrollingText);
     }
@@ -424,7 +531,7 @@ bool Mqtt::processColor(const JsonDocument &doc) {
         // Keep current brightness
         G.color[Foreground] = HsbColor(h, s, G.color[Foreground].B);
         parametersChanged = true;
-        webStateChanged = true;
+        sendMQTTUpdate();
         return true;
     }
     return false;
@@ -464,14 +571,40 @@ bool Mqtt::processBrightness(const JsonDocument &doc) {
         G.color[Foreground] =
             HsbColor(G.color[Foreground].H, G.color[Foreground].S, brightness);
         G.color[GradientEnd].B = brightness;
+        if (G.prog == COMMAND_MODE_SCROLLINGTEXT ||
+            G.prog == COMMAND_MODE_RAINBOWCYCLE ||
+            G.prog == COMMAND_MODE_RAINBOW || G.prog == COMMAND_MODE_SYMBOL)
+            G.effectBri = round(brightness * 100.0f);
         logger.print("MQTT: Setting manual brightness: ");
         logger.println(brightness);
 
         parametersChanged = true;
-        webStateChanged = true;
+        sendMQTTUpdate();
         return true;
     }
     return false;
+}
+
+void Mqtt::processSpeed(const JsonDocument &doc) {
+    if (!doc.containsKey("speed"))
+        return;
+    if (!doc["speed"].is<int>()) {
+        logger.println("MQTT: Speed must be an integer from 1 to 10");
+        return;
+    }
+    const int speed = doc["speed"].as<int>();
+    if (speed < EFFECT_SPEED_MIN || speed > EFFECT_SPEED_MAX) {
+        logger.println("MQTT: Speed outside range 1 to 10");
+        return;
+    }
+    if (G.effectSpeed != speed) {
+        G.effectSpeed = speed;
+        G.progInit = true;
+        parametersChanged = true;
+        eeprom::write();
+    }
+    mqttClient.publish((topic("effect_speed/state")).c_str(),
+                       String(G.effectSpeed).c_str(), true);
 }
 
 //------------------------------------------------------------------------------
@@ -518,6 +651,8 @@ None
 */
 
 void Mqtt::init() {
+    if (!mqttClient.setBufferSize(MQTT_MAX_PAYLOAD_LENGTH))
+        logger.println("MQTT: Failed to allocate command buffer");
     mqttClient.setServer(G.mqtt.serverAdress, G.mqtt.port);
     mqttClient.setCallback(callback);
 
@@ -577,6 +712,7 @@ void Mqtt::init() {
     sendDiscovery(); // Re-announce entities so they self-heal after a
                      // broker restart or purge of retained config
     sendState();     // Send initial state
+    sendCapabilities();
 }
 
 //------------------------------------------------------------------------------
@@ -733,7 +869,7 @@ static void applyTransitionSelect(const char *id, const char *msg,
         field = value;
         G.progInit = true;
         eeprom::write();
-        webStateChanged = true;
+        sendMQTTUpdate();
     } else {
         logger.print("MQTT: Unknown option for ");
         logger.print(id);
@@ -746,19 +882,22 @@ static void applyTransitionSelect(const char *id, const char *msg,
 }
 
 static void applySymbolSelect(const char *msg) {
+    bool selected = customSymbols.select(msg);
     uint8_t symbol;
-    if (valueForLabel(SYMBOLS, LABELED_VALUE_COUNT(SYMBOLS), msg, symbol)) {
+    if (!selected &&
+        valueForLabel(SYMBOLS, LABELED_VALUE_COUNT(SYMBOLS), msg, symbol)) {
         G.bitmapSymbol = static_cast<BitmapSymbol>(symbol);
+        selected = customSymbols.select(CustomSymbols::builtinName(
+            static_cast<BitmapSymbol>(symbol)));
+    }
+    if (selected) {
         G.prog = COMMAND_MODE_SYMBOL;
         G.progInit = true;
         parametersChanged = true;
-        webStateChanged = true;
+        sendMQTTUpdate();
     } else {
         logger.print("MQTT: Unknown symbol: ");
         logger.println(msg);
-    }
-    if (mqttInstance) {
-        mqttInstance->sendState();
     }
 }
 
@@ -766,31 +905,33 @@ void Mqtt::callback(char *receivedTopic, byte *payload, unsigned int length) {
     // Determine message type before parsing; not every topic uses JSON.
     String topicStr = String(receivedTopic);
 
-    // Copy into a fixed buffer so hostile or malformed MQTT payloads cannot
-    // allocate arbitrarily large stack frames.
+    // Keep hostile or malformed MQTT payloads bounded. JSON is parsed directly
+    // from PubSubClient's buffer so a bitmap does not also consume the stack.
     if (length >= MQTT_MAX_PAYLOAD_LENGTH) {
         logger.print("MQTT: Ignoring oversized payload on topic ");
         logger.println(topicStr);
         return;
     }
 
-    char msg[MQTT_MAX_PAYLOAD_LENGTH];
-    memcpy(msg, payload, length);
-    msg[length] = '\0';
-
     // Home Assistant's birth message: re-announce discovery and state so the
     // device repopulates after an HA restart, even if retained config was lost.
     if (topicStr == HOMEASSISTANT_STATUS_TOPIC) {
-        if (strcmp(msg, "online") == 0 && mqttInstance) {
+        if (length == strlen("online") && !memcmp(payload, "online", length) &&
+            mqttInstance) {
             logger.println("MQTT: Home Assistant online, re-announcing");
             mqttInstance->sendDiscovery();
             mqttInstance->sendState();
+            mqttInstance->sendCapabilities();
         }
         return;
     }
 
     // MQTT switch commands are plain ON/OFF payloads, not JSON.
     if (topicStr == topic("auto_brightness/set")) {
+        if (length >= MQTT_PLAIN_PAYLOAD_LENGTH)
+            return;
+        char msg[MQTT_PLAIN_PAYLOAD_LENGTH] = {0};
+        memcpy(msg, payload, length);
         bool autoBrightnessChanged = false;
         if (strcmp(msg, "ON") == 0) {
             G.autoBrightEnabled = 1;
@@ -820,31 +961,45 @@ void Mqtt::callback(char *receivedTopic, byte *payload, unsigned int length) {
     // Transition selects/number/switch are plain payloads, not JSON. Each
     // applies the setting, persists it, re-inits so it takes effect, and echoes
     // the resulting state back to Home Assistant.
+    char plainPayload[MQTT_PLAIN_PAYLOAD_LENGTH] = {0};
+    const bool isPlainTransition =
+        topicStr == topic("transition_type/set") ||
+        topicStr == topic("transition_colorize/set") ||
+        topicStr == topic("transition_duration/set") ||
+        topicStr == topic("symbol/set");
+    if (isPlainTransition) {
+        if (length >= sizeof(plainPayload))
+            return;
+        memcpy(plainPayload, payload, length);
+    }
     if (topicStr == topic("transition_type/set")) {
-        applyTransitionSelect("transition_type", msg, TRANSITION_TYPES,
+        applyTransitionSelect("transition_type", plainPayload, TRANSITION_TYPES,
                               LABELED_VALUE_COUNT(TRANSITION_TYPES),
                               G.transitionType);
         return;
     }
     if (topicStr == topic("transition_colorize/set")) {
-        applyTransitionSelect("transition_colorize", msg, TRANSITION_COLORIZE,
+        applyTransitionSelect("transition_colorize", plainPayload,
+                              TRANSITION_COLORIZE,
                               LABELED_VALUE_COUNT(TRANSITION_COLORIZE),
                               G.colorize);
         return;
     }
     if (topicStr == topic("transition_duration/set")) {
-        applyTransitionSelect("transition_duration", msg, TRANSITION_DURATION,
+        applyTransitionSelect("transition_duration", plainPayload,
+                              TRANSITION_DURATION,
                               LABELED_VALUE_COUNT(TRANSITION_DURATION),
                               G.transitionDuration);
         return;
     }
     if (topicStr == topic("symbol/set")) {
-        applySymbolSelect(msg);
+        applySymbolSelect(plainPayload);
         return;
     }
     // Remaining command topics use JSON payloads.
-    StaticJsonDocument<512> doc;
-    DeserializationError error = deserializeJson(doc, msg);
+    DynamicJsonDocument doc(MQTT_JSON_CAPACITY);
+    DeserializationError error = deserializeJson(
+        doc, static_cast<const byte *>(payload), length);
     if (error) {
         logger.print(F("deserializeJson() failed: "));
         logger.println(error.c_str());
@@ -853,18 +1008,34 @@ void Mqtt::callback(char *receivedTopic, byte *payload, unsigned int length) {
 
     // Process remaining messages
     if (topicStr == topic("cmd")) {
-        bool stateChanged = processState(doc);
-        stateChanged |= processEffect(doc);
-        processScrollingText(doc);
-        stateChanged |= processColor(doc);
-        stateChanged |= processBrightness(doc);
-        if (stateChanged && mqttInstance) {
-            mqttInstance->sendState();
+        // Home Assistant can send state, effect, color and brightness in one
+        // JSON object. OFF must be terminal; otherwise a sibling brightness
+        // field immediately turns the clock back on.
+        if (doc["state"].is<const char *>() &&
+            !strcmp(doc["state"].as<const char *>(), "OFF")) {
+            const bool stateChanged = processState(doc);
+            if (stateChanged && mqttInstance) {
+                mqttInstance->sendState();
+            }
+            return;
         }
+
+        processState(doc);
+        if (!processSymbol(doc))
+            return;
+        processEffect(doc);
+        processScrollingText(doc);
+        processColor(doc);
+        processBrightness(doc);
+        processSpeed(doc);
     } else if (topicStr == topic("scrolltext/set")) {
         processScrollingText(doc);
     } else if (topicStr == topic("effect_speed/set")) {
         // Process direct string value
+        if (length >= MQTT_PLAIN_PAYLOAD_LENGTH)
+            return;
+        char msg[MQTT_PLAIN_PAYLOAD_LENGTH] = {0};
+        memcpy(msg, payload, length);
         int speed = atoi(msg);
         if (speed >= EFFECT_SPEED_MIN && speed <= EFFECT_SPEED_MAX) {
             G.effectSpeed = speed;
@@ -882,7 +1053,7 @@ void Mqtt::callback(char *receivedTopic, byte *payload, unsigned int length) {
             mqttClient.publish(topic("effect_speed/state").c_str(),
                                String(G.effectSpeed).c_str(), true);
 
-            webStateChanged = true;
+            sendMQTTUpdate();
         }
     }
 }
@@ -908,15 +1079,23 @@ None
 void Mqtt::sendState() {
     // Main status
     {
-        StaticJsonDocument<200> doc;
+        StaticJsonDocument<256> doc;
         doc["state"] = (led.getState()) ? "ON" : "OFF";
 
         // Calculate actual brightness value
+        const bool usesEffectBrightness =
+            G.prog == COMMAND_MODE_SCROLLINGTEXT ||
+            G.prog == COMMAND_MODE_RAINBOWCYCLE ||
+            G.prog == COMMAND_MODE_RAINBOW ||
+            G.prog == COMMAND_MODE_SYMBOL;
+        const float configuredBrightness =
+            usesEffectBrightness ? G.effectBri / 100.0f
+                                 : G.color[Foreground].B;
         float actualBrightness;
         if (G.autoBrightEnabled) {
-            actualBrightness = (ledGain / 100.0f) * G.color[Foreground].B;
+            actualBrightness = (ledGain / 100.0f) * configuredBrightness;
         } else {
-            actualBrightness = G.color[Foreground].B;
+            actualBrightness = configuredBrightness;
         }
         doc["brightness"] = round(actualBrightness * 255);
         doc["color_mode"] = "hs";
@@ -930,8 +1109,10 @@ void Mqtt::sendState() {
         if (effect) {
             doc["effect"] = effect;
         }
+        if (G.prog == COMMAND_MODE_SYMBOL)
+            doc["symbol"] = customSymbols.activeName();
 
-        char buffer[200];
+        char buffer[256];
         serializeJson(doc, buffer);
         mqttClient.publish(topic("status").c_str(), buffer, true);
     }
@@ -946,6 +1127,7 @@ void Mqtt::sendState() {
         doc["rssi"] = WiFi.RSSI();             // WiFi signal strength
         doc["ip"] = WiFi.localIP().toString(); // Current IP address
         doc["uptime"] = millis() / 1000;       // Seconds since boot
+        doc["reset_reason"] = resetReason();
         char buffer[320];
         serializeJson(doc, buffer);
         mqttClient.publish(topic("diagnostics").c_str(), buffer, true);
@@ -1003,6 +1185,99 @@ void Mqtt::sendState() {
 
     // Update online status
     mqttClient.publish(topic("availability").c_str(), "online", true);
+}
+
+void Mqtt::sendCapabilities() {
+    const String base = topic("capabilities");
+    StaticJsonDocument<768> root;
+    root["command_topic"] = topic("cmd");
+    JsonArray effects = root.createNestedArray("effects");
+    const char *const effectNames[] = {
+        "Wordclock", "Seconds",       "Digitalclock", "Color",
+        "Rainbow",   "Rainbowcycle", "Scrollingtext", "Symbol"};
+    for (const char *effect : effectNames)
+        effects.add(effect);
+    root["brightness"] = "0..255";
+    root["color_h"] = "0..360";
+    root["color_s"] = "0..100";
+    root["speed"] = "1..10";
+    JsonObject offExample = root.createNestedObject("off_example");
+    offExample["state"] = "OFF";
+    root["off_semantics"] = "all sibling fields are ignored";
+    publishCapabilityJson(base + "/state", root);
+
+    auto publishExample = [&base](const char *effect, uint16_t hue,
+                                  uint8_t saturation, bool includeSpeed) {
+        StaticJsonDocument<384> doc;
+        JsonObject example = doc.createNestedObject("example");
+        example["state"] = "ON";
+        example["effect"] = effect;
+        example["brightness"] = 128;
+        if (includeSpeed)
+            example["speed"] = 5;
+        JsonObject color = example.createNestedObject("color");
+        color["h"] = hue;
+        color["s"] = saturation;
+        publishCapabilityJson(base + "/effects/" + effect + "/state", doc);
+    };
+    publishExample("Wordclock", 235, 80, false);
+    publishExample("Seconds", 0, 100, false);
+    publishExample("Digitalclock", 120, 100, false);
+    publishExample("Color", 240, 100, false);
+    publishExample("Rainbow", 0, 100, true);
+    publishExample("Rainbowcycle", 0, 100, true);
+
+    StaticJsonDocument<512> scrolling;
+    scrolling["scrolling_text"] = "required string";
+    JsonObject scrollingExample = scrolling.createNestedObject("example");
+    scrollingExample["state"] = "ON";
+    scrollingExample["effect"] = "Scrollingtext";
+    scrollingExample["scrolling_text"] = "Hello World!";
+    scrollingExample["brightness"] = 128;
+    scrollingExample["speed"] = 5;
+    JsonObject scrollingColor = scrollingExample.createNestedObject("color");
+    scrollingColor["h"] = 120;
+    scrollingColor["s"] = 100;
+    publishCapabilityJson(base + "/effects/Scrollingtext/state", scrolling);
+
+    sendSymbolCapabilities();
+}
+
+void Mqtt::sendSymbolCapabilities() {
+    const String capabilityTopic =
+        topic("capabilities") + "/effects/Symbol/state";
+    DynamicJsonDocument doc(2048);
+    doc["symbol"] = "required string";
+    doc["leds"] =
+        "omit=select, non-empty=create/update, empty=delete custom/reset built-in";
+    JsonArray builtins = doc.createNestedArray("builtin_symbols");
+    for (uint8_t i = 0; i < BitmapSymbol::MAX_BITMAP_SYMBOLS; ++i)
+        builtins.add(CustomSymbols::builtinName(static_cast<BitmapSymbol>(i)));
+    JsonArray custom = doc.createNestedArray("custom_symbols");
+    for (uint8_t i = 0; i < customSymbols.customCount(); ++i)
+        custom.add(customSymbols.customName(i));
+
+    JsonObject example = doc.createNestedObject("example");
+    example["state"] = "ON";
+    example["effect"] = "Symbol";
+    example["symbol"] = "Heart";
+    example["brightness"] = 128;
+
+    JsonObject create = doc.createNestedObject("create_or_update_example");
+    create["state"] = "ON";
+    create["effect"] = "Symbol";
+    create["symbol"] = "MySymbol";
+    JsonArray leds = create.createNestedArray("leds");
+    const uint8_t ledExamples[] = {1, 2, 3, 10, 11, 12};
+    for (uint8_t ledIndex : ledExamples)
+        leds.add(ledIndex);
+
+    JsonObject remove = doc.createNestedObject("delete_example");
+    remove["state"] = "ON";
+    remove["effect"] = "Symbol";
+    remove["symbol"] = "MySymbol";
+    remove.createNestedArray("leds");
+    publishCapabilityJson(capabilityTopic, doc);
 }
 
 //------------------------------------------------------------------------------

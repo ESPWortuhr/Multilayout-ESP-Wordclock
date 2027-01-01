@@ -213,6 +213,18 @@ void RenderPipeline::present(const ColorMatrix &matrix, bool withMinutes,
 
 bool RenderPipeline::hasMinuteChanged() const { return m_minuteChanged; }
 
+void RenderPipeline::syncStaticTarget() {
+    // A symbol or other non-clock mode owns the strip directly. Drop the
+    // previous clock transition buffers so returning to the word clock starts
+    // from the newly visible target instead of an obsolete animation.
+    releaseTransition();
+    releaseFace();
+    m_faceCalculated = false;
+    m_matrixChanged = true;
+    m_redrawPending = false;
+    m_startPending = false;
+}
+
 //------------------------------------------------------------------------------
 
 void RenderPipeline::applyDisplayAction(const DisplayAction &action,

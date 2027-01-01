@@ -22,6 +22,7 @@ public:
     bool animates() const;
     bool hasMinuteChanged() const;
     void applyDisplayAction(const DisplayAction &action, uint8_t minute);
+    void syncStaticTarget();
 
     //--------------------------------------------------------------------------
     // Main loop

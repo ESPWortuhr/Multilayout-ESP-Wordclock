@@ -370,6 +370,7 @@ void fillColorValues(JsonDocument &config) {
     config["hasSecondsFrame"] = usedClockType->hasSecondsFrame();
     config["prog"] = G.prog;
     config["bitmapSymbol"] = static_cast<uint8_t>(G.bitmapSymbol);
+    config["activeSymbol"] = customSymbols.activeName();
 }
 
 //------------------------------------------------------------------------------
@@ -574,9 +575,14 @@ void ClockWork::displayStaticScrollingText(const char *buf,
 
 //------------------------------------------------------------------------------
 
-void ClockWork::scrollingText(const char *buf) {
+void ClockWork::scrollingText(const char *buf, bool restart) {
     static uint8_t i = 0, ii = 0;
     StaticScrollingText staticText;
+
+    if (restart) {
+        i = 0;
+        ii = 0;
+    }
 
     if (getStaticScrollingTextInfo(buf, staticText)) {
         i = 0;
@@ -634,24 +640,20 @@ void ClockWork::scrollingText(const char *buf) {
 
 //------------------------------------------------------------------------------
 
-void ClockWork::displaySymbols(BitmapSymbol symbolNum) {
-    if (symbolNum >= BitmapSymbol::MAX_BITMAP_SYMBOLS) {
-        symbolNum = BitmapSymbol::HEART;
-    }
-
-    // This mode has its own brightness, so both ends of the ramp are dimmed to
-    // it rather than read through the display brightness.
-    HsbColor color = G.color[Foreground];
-    color.B = G.effectBri / 100.f;
-
-    if (colorStage.foregroundIsGradient()) {
-        HsbColor gradientEnd = G.color[GradientEnd];
-        gradientEnd.B = color.B;
-        led.setBitmapSymbol(symbolNum, color, gradientEnd);
+void ClockWork::displaySymbols(bool force) {
+    if (!force && !parametersChanged)
+        return;
+    if (!customSymbols.renderActive()) {
+        parametersChanged = false;
         return;
     }
 
-    led.setBitmapSymbol(symbolNum, color);
+    // Built-in and custom symbols use the same logical front matrix. This is
+    // important for dense symbols and for the transition/color pipeline.
+    HsbColor color = G.color[Foreground];
+    color.B = G.effectBri / 100.f;
+    led.setLogicalSymbol(color);
+    parametersChanged = false;
 }
 
 //------------------------------------------------------------------------------
@@ -1431,6 +1433,15 @@ void ClockWork::loop(struct tm &tm) {
     previousMillis = currentMillis;
     loopHardwareButtons();
 
+    // WebSocket color changes can arrive as a rapid stream while a slider is
+    // being dragged. Persist once the user has stopped changing the color so
+    // a reboot shortly afterwards cannot restore the previous background.
+    if (colorChangedByWebsite && millis() - colorChangedAt >= 2000) {
+        eeprom::write();
+        colorChangedByWebsite = false;
+        logger.println("Saved Color");
+    }
+
     // Faster runtime for demo
     renderPipeline.demoMode(_hour, _minute, _second);
 
@@ -1559,6 +1570,7 @@ void ClockWork::loop(struct tm &tm) {
         config["wType"] = static_cast<uint8_t>(G.wType);
         config["clockTypeDef"] = G.clockTypeDef;
         config["bitmapSymbol"] = static_cast<uint8_t>(G.bitmapSymbol);
+        config["activeSymbol"] = customSymbols.activeName();
         config["bootLedBlink"] = G.bootLedBlink;
         config["bootLedSweep"] = G.bootLedSweep;
         config["bootShowWifi"] = G.bootShowWifi;
@@ -1605,6 +1617,41 @@ void ClockWork::loop(struct tm &tm) {
         }
 
         sendJsonToClient(G.client_nr, config);
+        break;
+    }
+
+    case COMMAND_REQUEST_SYMBOLS: {
+        DynamicJsonDocument symbols(1024);
+        symbols["command"] = "symbols";
+        symbols["activeSymbol"] = customSymbols.activeName();
+        symbols["rows"] = usedClockType->rowsWordMatrix();
+        symbols["cols"] = usedClockType->colsWordMatrix();
+        JsonArray customNames = symbols.createNestedArray("customSymbols");
+        for (uint8_t i = 0; i < customSymbols.customCount(); ++i) {
+            customNames.add(customSymbols.customName(i));
+        }
+        JsonArray activeBitmap = symbols.createNestedArray("activeBitmap");
+        customSymbols.appendRowMasks(customSymbols.activeName(), activeBitmap,
+                                     usedClockType->rowsWordMatrix(),
+                                     usedClockType->colsWordMatrix());
+        sendJsonToClient(G.client_nr, symbols);
+
+        auto sendPreview = [&](const char *name) {
+            DynamicJsonDocument preview(768);
+            preview["command"] = "symbolPreview";
+            preview["name"] = name;
+            preview["cols"] = usedClockType->colsWordMatrix();
+            JsonArray bitmap = preview.createNestedArray("bitmap");
+            customSymbols.appendRowMasks(name, bitmap,
+                                         usedClockType->rowsWordMatrix(),
+                                         usedClockType->colsWordMatrix());
+            sendJsonToClient(G.client_nr, preview);
+        };
+        for (uint8_t i = 0; i < BitmapSymbol::MAX_BITMAP_SYMBOLS; ++i)
+            sendPreview(CustomSymbols::builtinName(
+                static_cast<BitmapSymbol>(i)));
+        for (uint8_t i = 0; i < customSymbols.customCount(); ++i)
+            sendPreview(customSymbols.customName(i));
         break;
     }
 
@@ -1924,15 +1971,19 @@ void ClockWork::loop(struct tm &tm) {
     }
 
     case COMMAND_MODE_SCROLLINGTEXT: {
+        const bool restart = G.progInit;
         if (effectFrameDue()) {
-            scrollingText(G.scrollingText);
+            scrollingText(G.scrollingText, restart);
         }
         break;
     }
 
     case COMMAND_MODE_SYMBOL: {
-        if (effectFrameDue()) {
-            displaySymbols(G.bitmapSymbol);
+        if (G.progInit) {
+            G.progInit = false;
+            displaySymbols(true);
+        } else {
+            displaySymbols(false);
         }
         break;
     }
@@ -1965,8 +2016,20 @@ void ClockWork::loop(struct tm &tm) {
     }
 
     case COMMAND_MODE_WORD_CLOCK: {
+        const bool enteringWordClock = G.progInit;
         clearClockByProgInit();
         calcClockface();
+
+        // Returning from another display mode is a mode switch, not a time
+        // delta. Paint the current face immediately instead of waiting for a
+        // minute/word change that may never arrive.
+        if (enteringWordClock) {
+            lastMinuteArray = minuteArray;
+            memcpy(&lastFrontMatrix, &frontMatrix, sizeof lastFrontMatrix);
+            led.setImmediate();
+            G.prog = COMMAND_IDLE;
+            break;
+        }
 
         switch (changesInClockface()) {
         case WordclockChanges::Minute:

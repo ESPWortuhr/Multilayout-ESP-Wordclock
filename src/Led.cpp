@@ -17,6 +17,7 @@ extern ClockType *usedClockType;
 
 extern Led led;
 extern RenderPipeline renderPipeline;
+extern ColorStage colorStage;
 extern LedStripInterface *activeLedStrip;
 
 namespace {
@@ -238,8 +239,19 @@ void Led::setState(const bool newState) {
     }
 
     if (newState) {
-        for (uint8_t i = 0; i < ColorPositionCount; i++) {
-            G.color[i].B = hasStoredBrightness ? storedBrightness[i] : 1.f;
+        if (hasStoredBrightness) {
+            for (uint8_t i = 0; i < ColorPositionCount; i++) {
+                G.color[i].B = storedBrightness[i];
+            }
+        } else {
+            // After a reboot the in-memory OFF backup is gone. Restoring every
+            // color slot to 100% made the background white and lit the whole
+            // matrix. Start with the normal foreground only in that case.
+            for (uint8_t i = 0; i < ColorPositionCount; i++) {
+                G.color[i].B = 0.f;
+            }
+            G.color[Foreground].B = 1.f;
+            G.color[GradientEnd].B = 1.f;
         }
     } else {
         for (uint8_t i = 0; i < ColorPositionCount; i++) {
@@ -449,6 +461,28 @@ void Led::drawBitmapSymbol(BitmapSymbol symbolNum) {
 
 void Led::setBitmapSymbol(BitmapSymbol symbolNum, HsbColor color) {
     setBitmapSymbol(symbolNum, color, color);
+}
+
+//------------------------------------------------------------------------------
+
+void Led::setLogicalSymbol(HsbColor color) {
+    setbyFrontMatrixGradient(color, color);
+    setbyFrontMatrix(Background, false);
+    show();
+    renderPipeline.syncStaticTarget();
+}
+
+void Led::setImmediate() {
+    setbyFrontMatrix(Foreground);
+    setbyFrontMatrix(Background, false);
+
+    if (G.minuteVariant != MinuteVariant::Off)
+        setbyMinuteArray(colorStage.minutePosition());
+    if (G.secondVariant != SecondVariant::Off)
+        setbySecondArray(Frame);
+
+    show();
+    renderPipeline.syncStaticTarget();
 }
 
 //------------------------------------------------------------------------------

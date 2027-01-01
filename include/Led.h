@@ -63,6 +63,8 @@ public:
     void setbySecondArray(ColorPosition position = Foreground);
     void setbyColorMatrix(const ColorMatrix &matrix);
     void setBitmapSymbol(BitmapSymbol symbolNum, HsbColor color);
+    void setLogicalSymbol(HsbColor color);
+    void setImmediate();
     void setBitmapSymbol(BitmapSymbol symbolNum, HsbColor from, HsbColor to);
     void setSingle(uint8_t wait);
     void setPixelForChar(uint8_t col, uint8_t row, uint8_t offsetCol,
