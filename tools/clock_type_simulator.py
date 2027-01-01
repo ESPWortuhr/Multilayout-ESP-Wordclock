@@ -51,7 +51,7 @@ ROMAN_HALF_AFTER = {
     "GR10X11",
 }
 
-HALF_WITHOUT_OFFSET = {"FR10X11", "RU10X11"}
+HALF_WITHOUT_OFFSET = {"FR10X11", "RU10X11", "JP10X11"}
 
 MINUTE_VARIANTS = {
     "off": 0,
@@ -215,7 +215,7 @@ def parse_layout(text: str, rows: int, cols: int) -> list[str]:
         chars = "".join(raw.split())
         if not chars:
             continue
-        if not re.search(r"[A-Za-zÄÖÜäöüẞß°Α-Ω]", chars):
+        if not re.search(r"[A-Za-zÄÖÜäöüẞß°Α-Ω\u3040-\u30FF\u4E00-\u9FFF]", chars):
             continue
 
         layout.append(chars.ljust(cols)[:cols])

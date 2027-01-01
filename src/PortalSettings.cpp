@@ -52,6 +52,7 @@ const ClockTypeLabel CLOCK_TYPE_LABELS[] = {
     {"no-10-11", "🇳🇴 10 × 11"},
     {"gr-10-11", "🇬🇷 10 × 11"},
     {"cz-10-11", "🇨🇿 10 × 11"},
+    {"jp-10-11", "🇯🇵 10 × 11"},
 };
 
 struct ClockTypeOption {

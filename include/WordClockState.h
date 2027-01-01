@@ -67,7 +67,9 @@
     /* GR (Greek) */                                                           \
     X(Gr10x11, 36, _gr10x11, "gr-10-11")                                       \
     /* CZ (Czech) */                                                           \
-    X(Cz10x11, 37, _cz10x11, "cz-10-11")
+    X(Cz10x11, 37, _cz10x11, "cz-10-11")                                       \
+    /* JP (Japanese) */                                                        \
+    X(Jp10x11, 38, _jp10x11, "jp-10-11")
 
 struct MqttData {
     bool state;

@@ -191,6 +191,7 @@ let TRANSLATION_DE_DE = {
 			"no-10-11": "🇳🇴 10 × 11",
 			"gr-10-11": "🇬🇷 10 × 11",
 			"cz-10-11": "🇨🇿 10 × 11",
+			"jp-10-11": "🇯🇵 10 × 11",
 			"invert-min-dir": "Minutenzählrichtung invertieren",
 			"mirror-vertically": "Wortuhr vertikal spiegeln",
 			"mirror-horizontally": "Wortuhr horizontal spiegeln",

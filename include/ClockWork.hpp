@@ -1052,7 +1052,8 @@ void ClockWork::setMinute(uint8_t min, uint8_t &offsetHour, bool &fullHour) {
                 if (G.clockTypeDef == Fr10x11 && _hour % 12 != 0) {
                     usedClockType->show(FrontWord::halb__feminine__);
                 } else if (G.clockTypeDef == Fr10x11 ||
-                           G.clockTypeDef == Ru10x11) {
+                           G.clockTypeDef == Ru10x11 ||
+                           G.clockTypeDef == Jp10x11) {
                     usedClockType->show(FrontWord::halb);
                 } else {
                     usedClockType->show(FrontWord::halb);

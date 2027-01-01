@@ -219,6 +219,14 @@
 // layout for the Czech language
 
 /**********************/
+/*      Japanese      */
+/**********************/
+//
+// #define DEFAULT_LAYOUT  Jp10x11
+// 10 rows, 11 LED's per row + 4 LED's for minutes, with modified
+// layout for the Japanese language
+
+/**********************/
 /*       Bengali      */
 /**********************/
 //

@@ -20,7 +20,7 @@ Firmware for a multilingual word clock with an ESP8266, ESP32, ESP32-C3 or ESP32
 
 ## Features
 
-- **19 languages and dialects** with more than 30 front layouts
+- **20 languages and dialects** with more than 30 front layouts
 - **Web interface** in a liquid glass look with light and dark mode, a sidebar on desktop and a tab bar on phones, in seven languages
 - **Colours:** colour wheel with brightness, colour temperature and favourites. Colour modes single colour, "Polychrome" (gradient from a primary to a secondary colour) and "Random per word". RGB and RGBW LEDs
 - **Modes:** word clock, digital clock, scrolling text, symbols, colour, rainbow, fire, seconds and seconds frame
